@@ -1,0 +1,29 @@
+# Two containers: the app (Node 22) and PostgreSQL 16. They share one network, so the app reaches
+# the database at localhost:5432. The database is kept in a volume until the codespace is deleted.
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    network_mode: service:db
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: postgres
+      SYSTOHM_DB_PASSWORD: systohm-demo-db   # demo only; the database is not reachable from outside the codespace
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../docker/postgres-init.sh:/docker-entrypoint-initdb.d/10-systohm.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d systohm"]
+      interval: 3s
+      retries: 40
+
+volumes:
+  pgdata:

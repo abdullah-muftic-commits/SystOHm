@@ -35,6 +35,11 @@ Demo accounts (all fictional, password `systohm-demo-2026`) are listed on the si
 `robin.faye@guest.example`, all `@demo.systohm.example`. The demo role switcher is disabled
 when `DEMO_MODE` is not `true`.
 
+## Try it in GitHub Codespaces
+
+On GitHub: **Code → Codespaces → Create codespace on main**. Everything is set up and started
+automatically with fictional demo data; see [.devcontainer/README.md](.devcontainer/README.md).
+
 ## Production
 
 `docker compose up -d --build`. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).

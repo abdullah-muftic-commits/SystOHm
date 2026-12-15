@@ -1,0 +1,22 @@
+// GitHub Codespaces / VS Code Dev Container for a ready-to-use SystOHm Connect demo.
+// Creating a codespace installs everything, loads fictional demo data, builds the app and starts
+// the web app (port 3000), the realtime server (port 1234) and the worker. See .devcontainer/README.md.
+{
+  "name": "SystOHm Connect demo",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "shutdownAction": "stopCompose",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "forwardPorts": [3000, 1234],
+  "portsAttributes": {
+    "3000": { "label": "SystOHm web app", "onAutoForward": "notify" },
+    "1234": { "label": "Live editing (realtime)", "onAutoForward": "silent" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "silent" },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "hostRequirements": { "cpus": 2, "memory": "8gb" }
+}

@@ -16,7 +16,10 @@
     "restore": "bash scripts/restore.sh",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test --trace off"
+    "test:e2e": "playwright test --trace off",
+    "demo": "bash .devcontainer/start.sh",
+    "demo:stop": "bash .devcontainer/stop.sh",
+    "demo:reset": "bash .devcontainer/reset.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
