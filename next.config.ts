@@ -8,10 +8,23 @@ const securityHeaders = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
 ];
 
+/**
+ * Next.js rejects form submissions (server actions) whose Origin differs from the host the server sees.
+ * Behind a forwarding proxy such as GitHub Codespaces, list the public address here:
+ *   SERVER_ACTIONS_ALLOWED_ORIGINS=my-host.example.org,*.example.org   (comma-separated, in .env)
+ * In a codespace, its own forwarded address for port 3000 is added automatically.
+ */
+const allowedOrigins = [
+  ...(process.env.SERVER_ACTIONS_ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+  ...(process.env.CODESPACE_NAME
+    ? [`${process.env.CODESPACE_NAME}-3000.${process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN || 'app.github.dev'}`]
+    : []),
+];
+
 const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ['@node-rs/argon2', 'postgres', 'nodemailer', 'mammoth', 'archiver', 'docx', 'unpdf'],
-  experimental: { serverActions: { bodySizeLimit: '4mb' } },
+  experimental: { serverActions: { bodySizeLimit: '4mb', ...(allowedOrigins.length ? { allowedOrigins } : {}) } },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

@@ -57,6 +57,9 @@ realtime.connect.example.org {
 }
 ```
 
+If the proxy does not pass the public host name on (`Host` or `X-Forwarded-Host`), sign-in fails with
+“Invalid Server Actions request”: set `SERVER_ACTIONS_ALLOWED_ORIGINS=connect.example.org` in `.env`.
+
 With nginx, enable WebSocket upgrades for the realtime host (`proxy_http_version 1.1`,
 `Upgrade`/`Connection` headers) and allow uploads of your maximum file size (`client_max_body_size`).
 
