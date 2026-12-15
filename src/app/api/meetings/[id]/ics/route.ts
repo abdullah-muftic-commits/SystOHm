@@ -1,3 +1,4 @@
+import { publicOrigin } from '@/lib/http';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
@@ -8,7 +9,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   const u = await getCurrentUser();
   if (!u) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const origin = new URL(req.url).origin;
+  const origin = publicOrigin(req);
   const m = await asUser(u.id, async (tx) => (await tx<{ id: string; title: string; startsAt: Date | null; endsAt: Date | null; allDay: boolean; location: string | null; videoUrl: string | null; meetingType: string; icalUid: string; meetingStatus: string; updatedAt: Date }[]>`
     select r.id, r.title, m.starts_at, m.ends_at, m.all_day, m.location, m.video_url, m.meeting_type, m.ical_uid, m.meeting_status, r.updated_at
       from meetings m join resources r on r.id = m.resource_id where r.id = ${/^[0-9a-f-]{36}$/i.test(id) ? id : null} and r.deleted_at is null`)[0]);

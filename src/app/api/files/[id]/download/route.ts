@@ -1,3 +1,4 @@
+import { redirectTo } from '@/lib/http';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
@@ -30,5 +31,5 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   if (out.status === 403) return new NextResponse('Downloading this file is restricted to its editors. You can still preview it.', { status: 403 });
   if (out.status === 451) return new NextResponse('This file was flagged by the malware scanner and cannot be downloaded.', { status: 451 });
   if (out.status !== 200) return new NextResponse('Not found', { status: 404 });
-  return NextResponse.redirect(new URL(out.url, req.url), 302);
+  return redirectTo(out.url, 302);
 }

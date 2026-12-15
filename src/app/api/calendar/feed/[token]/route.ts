@@ -1,3 +1,4 @@
+import { publicOrigin } from '@/lib/http';
 import { NextResponse } from 'next/server';
 import { sys, asUser } from '@/lib/db';
 import { sha256, safeEqual } from '@/lib/crypto';
@@ -17,7 +18,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     select up.calendar_feed_hash as hash, (u.status = 'active' and (not u.is_guest or u.guest_expires_at is null or u.guest_expires_at > now())) as ok
       from user_preferences up join users u on u.id = up.user_id where up.user_id = ${userId}`;
   if (!p?.hash || !p.ok || !safeEqual(p.hash, sha256(key))) return new NextResponse('Not found', { status: 404 });
-  const origin = new URL(req.url).origin;
+  const origin = publicOrigin(req);
   const events = await asUser(userId, async (tx) => {
     const meetings = await tx<{ id: string; title: string; startsAt: Date; endsAt: Date | null; allDay: boolean; location: string | null; videoUrl: string | null; meetingType: string; icalUid: string; meetingStatus: string; updatedAt: Date }[]>`
       select r.id, r.title, m.starts_at, m.ends_at, m.all_day, m.location, m.video_url, m.meeting_type, m.ical_uid, m.meeting_status, r.updated_at
