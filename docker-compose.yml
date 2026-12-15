@@ -1,0 +1,72 @@
+# SystOHm Connect — production-style stack.
+#   cp .env.example .env   # then set the secrets and APP_URL
+#   docker compose up -d --build
+#   docker compose run --rm web npm run db:seed     # optional: demonstration data (DEMO_MODE=true only)
+# Put a TLS reverse proxy in front (see docs/DEPLOYMENT.md): web on port 3000, realtime on port 1234.
+name: systohm
+
+x-app: &app
+  build: .
+  image: systohm-connect:latest
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://systohm_owner:${SYSTOHM_DB_PASSWORD}@db:5432/systohm
+    STORAGE_LOCAL_DIR: /app/storage
+    CLAMAV_HOST: ${CLAMAV_HOST:-}
+  volumes:
+    - storage:/app/storage
+    - backups:/app/backups
+  depends_on:
+    db: { condition: service_healthy }
+    migrate: { condition: service_completed_successfully }
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD}
+      SYSTOHM_DB_PASSWORD: ${SYSTOHM_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init.sh:/docker-entrypoint-initdb.d/10-systohm.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d systohm"]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    build: .
+    image: systohm-connect:latest
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://systohm_owner:${SYSTOHM_DB_PASSWORD}@db:5432/systohm
+    command: ["npm", "run", "db:migrate"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    <<: *app
+    command: ["npm", "start"]
+    ports: ["127.0.0.1:3000:3000"]
+
+  realtime:
+    <<: *app
+    command: ["npm", "run", "realtime"]
+    ports: ["127.0.0.1:1234:1234"]
+
+  worker:
+    <<: *app
+    command: ["npm", "run", "worker"]
+
+  # Optional malware scanning of uploads: docker compose --profile clamav up -d, and set CLAMAV_HOST=clamav in .env.
+  clamav:
+    image: clamav/clamav:stable
+    profiles: ["clamav"]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  storage:
+  backups:
