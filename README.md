@@ -37,8 +37,9 @@ when `DEMO_MODE` is not `true`.
 
 ## Try it in GitHub Codespaces
 
-On GitHub: **Code → Codespaces → Create codespace on main**. Everything is set up and started
-automatically with fictional demo data; see [.devcontainer/README.md](.devcontainer/README.md).
+[Open the redesigned SystOHm Connect demo in Codespaces](https://codespaces.new/abdullah-muftic-commits/SystOHm/tree/codex/workspace-redesign).
+Setup runs automatically. Open port **3000** and choose a fictional account on the sign-in page.
+See the [demo guide](.devcontainer/README.md) for existing Codespaces and sharing.
 
 ## Production
 

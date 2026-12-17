@@ -2,7 +2,7 @@
 // Creating a codespace installs everything, loads fictional demo data, builds the app and starts
 // the web app (port 3000), the realtime server (port 1234) and the worker. See .devcontainer/README.md.
 {
-  "name": "SystOHm Connect demo",
+  "name": "SystOHm Connect · Workspace demo",
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
@@ -17,6 +17,7 @@
   },
   "otherPortsAttributes": { "onAutoForward": "silent" },
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  "postStartCommand": "bash .devcontainer/start.sh",
+  "postStartCommand": "bash .devcontainer/start.sh --ensure",
+  "postAttachCommand": "bash .devcontainer/start.sh --attach",
   "hostRequirements": { "cpus": 2, "memory": "8gb" }
 }

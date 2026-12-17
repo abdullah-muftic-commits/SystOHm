@@ -2,6 +2,8 @@
 # Deletes all demo data and loads fresh demo data, then restarts the demo.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source .devcontainer/demo.sh
+load_demo_env
 bash .devcontainer/stop.sh
 rm -rf storage/*
 npx tsx scripts/reset.ts

@@ -19,12 +19,6 @@ import { getSettings } from '@/lib/settings';
 
 export const metadata = { title: 'Home' };
 
-
-function greeting(tz: string) {
-  const h = Number(fmtDateTime(new Date(), tz, 'H'));
-  return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-}
-
 export default async function Home({ searchParams }: { searchParams: Promise<{ welcome?: string; all?: string }> }) {
   const user = await requireUser();
   if (user.isGuest) redirect('/guest');
@@ -130,7 +124,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     )),
   ];
   const attentionCount = actions.length;
-  const firstName = user.fullName.split(' ')[0];
 
   const followup = data.deadlines?.overdue ?? [];
   const widgets: Record<string, React.ReactNode> = {
@@ -269,14 +262,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     <div>
       {sp.welcome && (
         <div className="mb-6 rounded-2xl border border-accent/30 bg-accent-soft/60 p-5 animate-rise">
-          <p className="font-display text-xl font-semibold text-ink">Welcome to SystOHm Connect, {firstName}!</p>
+          <p className="font-display text-xl font-semibold text-ink">Getting started</p>
           <p className="mt-1 text-sm text-ink-2">Three quick steps: <Link href="/settings" className="underline">complete your profile</Link> so colleagues can find your expertise, open your <Link href={user.groups[0] ? `/wg/${user.groups[0].slug}` : '/people'} className="underline">Working Group</Link>, and read the <Link href="/help" className="underline">short guide</Link>.</p>
         </div>
       )}
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-line bg-gradient-to-br from-primary-soft/70 to-surface p-5 sm:p-7 animate-rise [&>div:first-child]:flex-[1_1_24rem]">
         <div>
           <p className="text-sm text-muted">{fmtDateTime(new Date(), tz, 'EEEE d MMMM yyyy')}</p>
-          <h1 className="mt-1 font-display text-[1.9rem] leading-tight font-medium text-ink sm:text-[2.8rem]">{greeting(tz)}, {firstName}.</h1>
+          <h1 className="mt-1 font-display text-[1.9rem] leading-tight font-medium text-ink sm:text-[2.8rem]">Welcome to SystOHm Connect</h1>
           <p className="mt-1.5 text-ink-2">
             {attentionCount > 0 ? <>You have <b className="text-accent">{attentionCount} item{attentionCount === 1 ? '' : 's'}</b> waiting for you</> : 'No personal replies are due'}
             {data.meetings[0] ? <>, and your next confirmed meeting is <Link className="underline-grow font-medium text-ink" href={`/meetings/${data.meetings[0].id}`}>{data.meetings[0].title}</Link> on {fmtDateTime(data.meetings[0].startsAt, tz, 'EEEE d MMM, HH:mm')}.</> : '.'}

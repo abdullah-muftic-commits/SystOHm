@@ -5,22 +5,42 @@ Not for real data: the database, files and settings live inside the codespace.
 
 ## Start a demo
 
-1. On the repository page: **Code → Codespaces → Create codespace on main**.
-2. Wait until the terminal shows “SystOHm Connect is running” (about 5–8 minutes the first time:
-   it installs everything, loads the demo data and builds the app).
-3. To share it: **Ports** tab → right-click **3000** and **1234** → **Port Visibility → Public**
-   (the setup tries to do this automatically; GitHub sometimes does not allow it).
-4. Open the address shown in the terminal — `https://<codespace-name>-3000.app.github.dev` — and sign
-   in with a demo account, for example `wg1.leader@demo.systohm.example`, password
-   `systohm-demo-2026`. The sign-in page lists every demo account and role.
+1. [Open the redesigned demo](https://codespaces.new/abdullah-muftic-commits/SystOHm/tree/codex/workspace-redesign)
+   and choose **Create codespace** on `codex/workspace-redesign`.
+2. Wait for “SystOHm Connect is running”. The first launch installs dependencies, loads the
+   fictional data and builds the app. It can take several minutes.
+3. In **Ports**, open **3000** in your browser. Sign in as `wg1.leader@demo.systohm.example`
+   with the password `systohm-demo-2026`. The sign-in page lists every demo account and role.
 
-Use that `app.github.dev` address rather than `localhost:3000`: live editing connects to the
-codespace address for port 1234.
+Use the forwarded `app.github.dev` address. Live editing connects through port **1234**.
+
+## Update an existing demo
+
+Save any local changes first. In the Codespace terminal, run these commands once.
+
+```bash
+git fetch origin
+git switch codex/workspace-redesign
+git pull --ff-only
+```
+
+Run **Codespaces: Rebuild Container** from the command palette to pick up the new startup hooks.
+The normal rebuild keeps the database volume and workspace files. To try the app immediately
+without rebuilding the container, run `npm run demo`.
 
 ## Every time after that
 
-Open the codespace again from <https://github.com/codespaces>. The app starts by itself (about
-20 seconds), with your demo data as you left it.
+Reopen it from [your Codespaces](https://github.com/codespaces). The app starts automatically
+with your saved data. Reconnecting checks the web app, live editing and worker. Healthy services
+keep running. A manual stop lasts until you run `npm run demo` or restart the Codespace.
+
+## Share the demo
+
+The startup scripts leave port visibility unchanged by default. To share with colleagues,
+right-click **3000** and **1234** in **Ports** and choose **Port Visibility → Public** for each.
+You can also run `SYSTOHM_DEMO_PUBLIC=true npm run demo` to request public ports automatically.
+Anyone with the link can use the listed accounts. Use fictional data only and set both ports
+back to **Private** when finished.
 
 ## Commands
 
@@ -37,7 +57,5 @@ Logs: `.devcontainer/logs/` (`web.log`, `realtime.log`, `worker.log`, `build.log
 - The codespace stops after 30 minutes without use (Settings → Codespaces → Default idle timeout).
   Stop it yourself from <https://github.com/codespaces> to save your free monthly hours.
 - Deleting the codespace deletes the demo data. A new codespace sets everything up again.
-- Anyone with the public link can sign in with the listed demo accounts — fine for fictional data,
-  but do not upload real documents.
 - To work on the code with instant reloads instead: `npm run demo:stop`, then `npm run dev`,
   `npm run realtime` and `npm run worker` in three terminals.
