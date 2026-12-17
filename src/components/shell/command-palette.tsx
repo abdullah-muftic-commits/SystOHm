@@ -14,6 +14,7 @@ const QUICK = [
   { label: 'Decision register', href: '/decisions' }, { label: 'Work plan & deliverables', href: '/deliverables' }, { label: 'Systems maps', href: '/maps' },
   { label: 'People directory', href: '/people' }, { label: 'Coordination centre', href: '/coordination' }, { label: 'Settings', href: '/settings' },
   { label: 'New document', href: '/docs/new' }, { label: 'New meeting', href: '/calendar/new' }, { label: 'New collaboration request', href: '/hub/requests/new' },
+  { label: 'Pages', href: '/pages' }, { label: 'Databases', href: '/databases' }, { label: 'My contributions', href: '/contributions' },
   { label: 'Advanced search', href: '/search' },
 ];
 

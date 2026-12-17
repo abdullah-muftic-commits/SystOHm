@@ -59,6 +59,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   const next = r.level >= 3 ? (FLOW[x.requestStatus] ?? []).filter((s) => requesterSide || !['completed', 'cancelled', 'open'].includes(s)) : [];
   const steps = ['open', 'acknowledged', 'in_progress', 'responded', 'completed'];
   const stepIdx = steps.indexOf(x.requestStatus === 'awaiting_input' ? 'in_progress' : x.requestStatus);
+  const relatedOutput = ctx.links.find(l => l.direction === 'out' && l.kind === 'deliverable' && l.relation === 'Informs');
   const taskGroups = u.groups.filter((g) => g.role !== 'observer' && (g.groupId === x.requestingGroupId || d.targets.some((t) => t.groupId === g.groupId))).map((g) => ({ id: g.groupId, code: g.code, name: g.name }));
 
   return (
@@ -134,7 +135,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
           )}
 
           <Card>
-            <CardHeader title="Follow-up tasks" icon={<ListChecks />} action={r.level >= 2 && !u.isGuest && taskGroups.length ? <NewTaskButton label="Add task" groups={taskGroups} defaultGroup={taskGroups.find((g) => g.id !== x.requestingGroupId)?.id ?? taskGroups[0].id} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items} projects={[]} origin={{ id }} defaults={{ title: r.title.slice(0, 200) }} /> : undefined} />
+            <CardHeader title="Follow-up tasks" icon={<ListChecks />} action={r.level >= 2 && !u.isGuest && taskGroups.length ? <NewTaskButton label="Add task" groups={taskGroups} defaultGroup={taskGroups.find((g) => g.id !== x.requestingGroupId)?.id ?? taskGroups[0].id} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items} projects={[]} origin={{ id }} defaults={{ title: r.title.slice(0, 200), deliverableId: relatedOutput?.id }} /> : undefined} />
             <ul className="px-3 pb-3">
               {d.tasks.length === 0 && <li className="px-2 pb-2 text-sm text-muted">No tasks yet. Break the work down so each side knows who does what.</li>}
               {d.tasks.map((t) => <li key={t.id} className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-surface-2"><TaskStatusDot id={t.id} status={t.taskStatus} color={settings.task_statuses.items.find((s) => s.key === t.taskStatus)?.color ?? '#999'} canEdit={t.level >= 3} /><Link href={`/tasks/${t.id}`} className="flex-1 truncate text-sm text-ink hover:underline">{t.title}</Link><GroupTag code={t.groupCode} color={t.groupColor} /><span className="text-xs text-muted">{t.responsibleName}{t.dueDate && ` · ${fmtDay(t.dueDate)}`}</span></li>)}

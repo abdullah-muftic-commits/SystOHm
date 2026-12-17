@@ -23,34 +23,37 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
   const since = RANGES[range].days ? new Date(Date.now() - RANGES[range].days! * 86400e3) : new Date(u.catchUpFrom ?? Date.now() - 7 * 86400e3);
   const myGroupIds = u.groups.map((g) => g.groupId);
 
+  const expanded = sp.show === 'all';
   const d = await asUser(u.id, async (tx) => {
     const activity = await listActivity(tx, { since, limit: 400 });
-    const changed = await tx<{ id: string; kind: string; title: string; groupCode: string | null; groupColor: string | null; isNew: boolean; updatedAt: Date; byName: string | null }[]>`
-      select r.id, r.kind::text, r.title, g.code as group_code, g.color as group_color, r.created_at > ${since} as is_new, r.updated_at, app.display_name(r.updated_by) as by_name
+    const changed = await tx<{ total: number; id: string; kind: string; title: string; groupCode: string | null; groupColor: string | null; isNew: boolean; updatedAt: Date; byName: string | null }[]>`
+      select count(*) over()::int as total, r.id, r.kind::text, r.title, g.code as group_code, g.color as group_color, r.created_at > ${since} as is_new, r.updated_at, app.display_name(r.updated_by) as by_name
         from resources r left join groups g on g.id = r.owner_group_id
        where r.deleted_at is null and r.kind in ('document','file','map','page') and r.updated_at > ${since}
-       order by (r.owner_group_id = any(${myGroupIds}::uuid[])) desc nulls last, r.updated_at desc limit 12`;
-    const decisions = await tx<{ id: string; title: string; status: string; groupCode: string | null; groupColor: string | null }[]>`
-      select r.id, r.title, d.decision_status as status, g.code as group_code, g.color as group_color
+       order by (r.owner_group_id = any(${myGroupIds}::uuid[])) desc nulls last, r.updated_at desc limit ${expanded ? null : 12}`;
+    const decisions = await tx<{ total: number; id: string; title: string; status: string; groupCode: string | null; groupColor: string | null }[]>`
+      select count(*) over()::int as total, r.id, r.title, d.decision_status as status, g.code as group_code, g.color as group_color
         from decisions d join resources r on r.id = d.resource_id left join groups g on g.id = r.owner_group_id
-       where r.deleted_at is null and r.updated_at > ${since} order by r.updated_at desc limit 8`;
-    const announcements = await tx<{ id: string; title: string; importance: string; groupCode: string | null; groupColor: string | null; requiresAck: boolean; acked: boolean }[]>`
-      select r.id, r.title, a.importance, g.code as group_code, g.color as group_color, a.requires_ack,
+       where r.deleted_at is null and r.updated_at > ${since} order by r.updated_at desc limit ${expanded ? null : 8}`;
+    const announcements = await tx<{ total: number; id: string; title: string; importance: string; groupCode: string | null; groupColor: string | null; requiresAck: boolean; acked: boolean }[]>`
+      select count(*) over()::int as total, r.id, r.title, a.importance, g.code as group_code, g.color as group_color, a.requires_ack,
              exists (select 1 from announcement_acks k where k.announcement_id = r.id and k.user_id = ${u.id}) as acked
         from announcements a join resources r on r.id = a.resource_id left join groups g on g.id = r.owner_group_id
-       where r.deleted_at is null and a.published_at > ${since} order by a.published_at desc limit 8`;
-    const channels = await tx<{ id: string; title: string; channelType: string; n: number; people: number; lastBody: string | null; lastAt: Date; groupCode: string | null; groupColor: string | null }[]>`
-      select r.id, r.title, c.channel_type, count(m.id)::int as n, count(distinct m.author_id)::int as people, max(m.created_at) as last_at,
+       where r.deleted_at is null and a.published_at > ${since} and (cardinality(a.target_role_keys) = 0 or r.created_by = ${u.id} or exists (
+         select 1 from user_roles ur join roles ro on ro.id = ur.role_id where ur.user_id = ${u.id} and ro.key = any(a.target_role_keys)))
+       order by a.published_at desc limit ${expanded ? null : 8}`;
+    const channels = await tx<{ total: number; messages: number; id: string; title: string; channelType: string; n: number; people: number; lastBody: string | null; lastAt: Date; groupCode: string | null; groupColor: string | null }[]>`
+      select count(*) over()::int as total, sum(count(m.id)) over()::int as messages, r.id, r.title, c.channel_type, count(m.id)::int as n, count(distinct m.author_id)::int as people, max(m.created_at) as last_at,
              (select m2.body from messages m2 where m2.channel_id = r.id and m2.deleted_at is null order by m2.created_at desc limit 1) as last_body,
              g.code as group_code, g.color as group_color
         from messages m join resources r on r.id = m.channel_id join channels c on c.resource_id = r.id left join groups g on g.id = r.owner_group_id
        where m.created_at > ${since} and m.deleted_at is null and r.deleted_at is null and c.channel_type not in ('dm','group_dm')
-       group by r.id, r.title, c.channel_type, g.code, g.color order by n desc limit 6`;
-    const questions = await tx<{ id: string; channelId: string; channel: string; body: string; authorName: string | null; createdAt: Date }[]>`
-      select m.id, m.channel_id, r.title as channel, m.body, app.display_name(m.author_id) as author_name, m.created_at
+       group by r.id, r.title, c.channel_type, g.code, g.color order by n desc limit ${expanded ? null : 6}`;
+    const questions = await tx<{ total: number; id: string; channelId: string; channel: string; body: string; authorName: string | null; createdAt: Date }[]>`
+      select count(*) over()::int as total, m.id, m.channel_id, r.title as channel, m.body, app.display_name(m.author_id) as author_name, m.created_at
         from messages m join resources r on r.id = m.channel_id
        where m.is_question and m.answered_at is null and m.deleted_at is null and m.created_at > ${since} and r.deleted_at is null and m.author_id <> ${u.id}
-       order by m.created_at desc limit 5`;
+       order by m.created_at desc limit ${expanded ? null : 5}`;
     const meetings = await tx<{ id: string; title: string; startsAt: Date; minutesId: string | null; groupCode: string | null; groupColor: string | null }[]>`
       select r.id, r.title, m.starts_at, m.minutes_doc_id as minutes_id, g.code as group_code, g.color as group_color
         from meetings m join resources r on r.id = m.resource_id left join groups g on g.id = r.owner_group_id
@@ -65,7 +68,9 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
     return { activity, changed, decisions, announcements, channels, questions, meetings, tasks, joined };
   });
 
-  const msgCount = d.channels.reduce((a, c) => a + c.n, 0);
+  const msgCount = d.channels[0]?.messages ?? 0;
+  const total = (rows: { total: number }[]) => rows[0]?.total ?? 0;
+  const more = [d.changed, d.decisions, d.channels, d.announcements, d.questions].some(rows => total(rows) > rows.length);
   const byGroup = new Map<string, { color: string | null; items: ActivityRow[] }>();
   for (const a of d.activity) {
     const k = a.groupCode ?? 'Across the Action';
@@ -74,13 +79,13 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
   }
   const groupOrder = [...byGroup.keys()].sort((a, b) => (u.groups.some((g) => g.code === b) ? 1 : 0) - (u.groups.some((g) => g.code === a) ? 1 : 0) || byGroup.get(b)!.items.length - byGroup.get(a)!.items.length);
   const parts = [
-    d.changed.length && `${d.changed.length} document${d.changed.length === 1 ? '' : 's'} or file${d.changed.length === 1 ? '' : 's'} changed`,
-    d.decisions.length && `${d.decisions.length} decision${d.decisions.length === 1 ? '' : 's'} moved forward`,
-    d.announcements.length && `${d.announcements.length} announcement${d.announcements.length === 1 ? '' : 's'}`,
-    msgCount && `${msgCount} message${msgCount === 1 ? '' : 's'} in ${d.channels.length} discussion${d.channels.length === 1 ? '' : 's'}`,
+    total(d.changed) && `${total(d.changed)} document${total(d.changed) === 1 ? '' : 's'} or file${total(d.changed) === 1 ? '' : 's'} changed`,
+    total(d.decisions) && `${total(d.decisions)} decision${total(d.decisions) === 1 ? '' : 's'} moved forward`,
+    total(d.announcements) && `${total(d.announcements)} announcement${total(d.announcements) === 1 ? '' : 's'}`,
+    msgCount && `${msgCount} message${msgCount === 1 ? '' : 's'} in ${total(d.channels)} discussion${total(d.channels) === 1 ? '' : 's'}`,
     d.tasks.done && `${d.tasks.done} task${d.tasks.done === 1 ? '' : 's'} completed in your groups`,
   ].filter(Boolean) as string[];
-  const nothing = parts.length === 0 && d.activity.length === 0;
+  const nothing = parts.length === 0 && !d.activity.length && !d.joined.length && !d.meetings.length && !d.questions.length && !d.tasks.assigned;
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -104,15 +109,16 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
               <h2 className="font-display text-xl font-semibold text-ink">In short</h2>
               <p className="mt-1 max-w-3xl text-[15px] leading-relaxed text-ink-2">{parts.length ? `${parts.join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : 'A few small changes.'}
                 {d.tasks.assigned > 0 && <> <Link href="/tasks" className="font-medium text-accent hover:underline">{d.tasks.assigned} new task{d.tasks.assigned === 1 ? ' was' : 's were'} assigned to you.</Link></>}
-                {d.questions.length > 0 && <> {d.questions.length} question{d.questions.length === 1 ? ' is' : 's are'} still waiting for an answer.</>}
+                {total(d.questions) > 0 && <> {total(d.questions)} question{total(d.questions) === 1 ? ' is' : 's are'} still waiting for an answer.</>}
               </p>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
-                {[[FileText, d.changed.length, 'documents & files'], [Gavel, d.decisions.length, 'decisions'], [Megaphone, d.announcements.length, 'announcements'], [MessagesSquare, msgCount, 'messages'], [ListChecks, d.tasks.done, 'tasks done']].map(([Icon, n, l], i) => {
+                {[[FileText, total(d.changed), 'documents & files'], [Gavel, total(d.decisions), 'decisions'], [Megaphone, total(d.announcements), 'announcements'], [MessagesSquare, msgCount, 'messages'], [ListChecks, d.tasks.done, 'tasks done']].map(([Icon, n, l], i) => {
                   const I = Icon as typeof FileText;
                   return <div key={i} className="rounded-xl bg-surface/70 p-3 backdrop-blur animate-rise" style={{ animationDelay: `${80 + i * 50}ms` }}><I className="h-4 w-4 text-accent" /><div className="mt-1 font-display text-2xl font-semibold tabular-nums text-ink">{n as number}</div><div className="text-[11px] text-muted">{l as string}</div></div>;
                 })}
               </div>
             </div>
+            {(more || expanded) && <Link className="mt-4 inline-block text-sm font-semibold text-primary underline" href={'/catch-up?range=' + range + (expanded ? '' : '&show=all')}>{expanded ? 'Show highlights' : 'View all documents, discussions, decisions, questions and announcements →'}</Link>}
           </Card>
 
           <div className="grid gap-5 lg:grid-cols-2">

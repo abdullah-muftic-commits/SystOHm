@@ -38,8 +38,20 @@ export default async function DeliverablePage({ params }: { params: Promise<{ id
     const periods = await tx<{ id: string; code: string }[]>`select id, code from grant_periods order by starts_on`;
     const outputs = await tx<{ id: string; title: string }[]>`select id, title from resources where kind in ('document','file') and deleted_at is null and (owner_group_id = ${r.ownerGroupId} or ${r.ownerGroupId}::uuid is null) order by updated_at desc limit 100`;
     const ctx = await loadResourceContext(tx, u.id, r);
+    // Each resource is joined under the viewer's own row-level permissions.
+    const outcomes = await tx<{ id: string; title: string; outcome: string; sources: { id: string; title: string; version: string | null; relation: string }[] }[]>`
+      select r.id, r.title, c.outcome, coalesce((
+        select json_agg(json_build_object('id', src.id, 'title', src.title, 'version', dv.id, 'relation', ref.relation))
+        from resource_links ref join resources src on src.id = ref.to_id and src.deleted_at is null
+        left join document_versions dv on dv.resource_id = src.id and ref.relation = 'Evidence v' || dv.version_number
+        where ref.from_id = r.id and ((ref.relation = 'Decision' and src.kind = 'decision') or dv.id is not null)
+      ), '[]') as sources
+      from resource_links l join collab_requests c on c.resource_id = l.from_id
+      join resources r on r.id = l.from_id and r.deleted_at is null
+      where l.to_id = ${id} and l.relation = 'Informs' and c.request_status = 'completed' and c.outcome is not null
+      order by c.closed_at desc`;
     const deps = await loadItemDependencies(tx, id);
-    return { r, x, progress, tasks, milestones, contributors, periods, outputs, ctx, deps };
+    return { r, x, progress, tasks, milestones, contributors, periods, outputs, ctx, outcomes, deps };
   });
   if (!d) notFound();
   const { r, x, ctx, progress } = d;
@@ -76,6 +88,16 @@ export default async function DeliverablePage({ params }: { params: Promise<{ id
             <CardHeader title="Milestones" icon={<MilestoneIcon />} />
             <ul className="px-3 pb-3">{d.milestones.length === 0 ? <li className="px-2 pb-2 text-sm text-muted">No milestones linked.</li> : d.milestones.map((m) => <li key={m.id}><Link href={`/deliverables/milestones/${m.id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2"><span className={`h-3 w-3 rotate-45 border-2 border-primary ${m.achievedAt ? 'bg-primary' : ''}`} /><span className="flex-1">{m.title}</span><span className="text-xs text-muted">{fmtDay(m.dueDate)}</span></Link></li>)}</ul>
           </Card>
+          {d.outcomes.length > 0 && <Card><CardHeader title="Collaboration outcomes" />
+            <ul className="divide-y divide-line px-5 pb-4">{d.outcomes.map(o => <li key={o.id} className="space-y-2 py-3 text-sm">
+              <Link href={'/hub/requests/' + o.id} className="font-semibold text-primary hover:underline">{o.title}</Link>
+              <p className="whitespace-pre-wrap">{o.outcome}</p>
+              {o.sources.map(src => <Link key={src.id + src.relation} className="block text-primary underline"
+                href={src.version ? '/docs/' + src.id + '/versions?view=' + src.version : '/decisions/' + src.id}>
+                {src.relation} · {src.title}
+              </Link>)}
+            </li>)}</ul>
+          </Card>}
           <Card><CardHeader title="Discussion" /><div className="px-5 pb-5"><CommentsPanel resourceId={id} comments={ctx.comments} canComment={r.level >= 2} userId={u.id} canResolveAll={canEdit} /></div></Card>
         </div>
         <aside className="space-y-5">

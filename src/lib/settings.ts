@@ -1,3 +1,4 @@
+import { DEFAULT_TYPEFACE } from './typefaces';
 import 'server-only';
 import { cache } from 'react';
 import { sys, type Tx } from './db';
@@ -11,7 +12,7 @@ export const SETTING_DEFAULTS = {
     primaryColor: '#163020',
     accentColor: '#AA4927',
     logoText: 'S',
-    typeface: 'plex' as string,
+    typeface: DEFAULT_TYPEFACE as string,
     logoDataUrl: null as string | null,
   },
   modules: {

@@ -69,13 +69,21 @@ export function NewMeetingButton({ groups, defaultGroup, tz, openInitially, defa
 
 export function RsvpButtons({ id, current }: { id: string; current: string | null }) {
   const [v, setV] = useState(current);
-  const [, start] = useTransition();
+  const [error, setError] = useState('');
+  const [pending, start] = useTransition();
   const router = useRouter();
   const opts: [('yes' | 'maybe' | 'no'), string, string][] = [['yes', 'Going', 'bg-success'], ['maybe', 'Maybe', 'bg-ochre'], ['no', 'Can’t make it', 'bg-danger']];
   return (
     <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Your reply">
+      {error && <span role="alert" className="text-sm text-danger">{error}</span>}
       {opts.map(([k, l, c]) => (
-        <button key={k} role="radio" aria-checked={v === k} onClick={() => { setV(k); start(async () => { await rsvp(id, k); router.refresh(); }); }}
+        <button key={k} role="radio" aria-checked={v === k} disabled={pending} onClick={() => start(async () => {
+          setError('');
+          const result = await rsvp(id, k);
+          if (!result.ok) return setError(result.error);
+          setV(k);
+          router.refresh();
+        })}
           className={cn('flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-sm transition', v === k ? 'border-transparent bg-ink text-bg shadow-sm' : 'border-line text-ink-2 hover:border-line-strong')}>
           <span className={cn('h-2 w-2 rounded-full', c)} />{l}
         </button>

@@ -11,7 +11,7 @@ import { RestoreItem } from './repository-client';
 
 /** One record of the repository index, serialised for the client. Everything here was already visible to the viewer. */
 export type IndexRow = {
-  id: string; kind: string; title: string; description: string | null; status: string; category: string | null; tags: string[]; locked: boolean; pinned: boolean;
+  id: string; kind: string; visibility: string; title: string; description: string | null; status: string; category: string | null; tags: string[]; locked: boolean; pinned: boolean;
   createdAt: string; updatedAt: string; deletedAt: string | null; createdByName: string | null; updatedByName: string | null;
   groupCode: string | null; groupColor: string | null; shared: string[] | null; mime: string | null; size: string | null; versions: number | null;
   scan: string | null; children: number | null; doi: string | null; licence: string | null; citation: string | null; href: string;
@@ -62,8 +62,8 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
   const { done, copy } = useCopy();
   return (
     <>
-      <div className="border border-line bg-surface">
-        <div aria-hidden className="eyebrow hidden grid-cols-[7.5rem_minmax(0,1fr)_14rem_7.5rem] gap-x-4 border-b border-line bg-surface-2 px-4 py-2 lg:grid">
+      <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div aria-hidden className="eyebrow hidden grid-cols-[7.5rem_minmax(0,1fr)_14rem_7.5rem] gap-x-4 border-b border-line bg-surface-2 px-4 py-2 2xl:grid">
           <span>Reference</span><span>Title</span><span>Record</span><span className="text-right">Actions</span>
         </div>
         <ul role="list" aria-label="Repository records" className="divide-y divide-line">
@@ -71,7 +71,7 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
             const fmt = formatOf(r);
             const canDownload = r.kind === 'file' && r.scan !== 'infected' && !trash;
             return (
-              <li key={r.id} className="row-archival grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 md:grid-cols-[7.5rem_minmax(0,1fr)_auto] lg:grid-cols-[7.5rem_minmax(0,1fr)_14rem_7.5rem]">
+              <li key={r.id} className="row-archival grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 md:grid-cols-[7.5rem_minmax(0,1fr)_auto] 2xl:grid-cols-[7.5rem_minmax(0,1fr)_14rem_7.5rem]">
                 {/* 1 · reference */}
                 <div className="hidden min-w-0 font-mono text-[11px] leading-5 text-muted md:block">
                   <div className="truncate text-ink-2">{r.groupCode ?? 'ACTION'}</div>
@@ -81,7 +81,7 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
                 <div className="min-w-0">
                   <div className="flex min-w-0 items-center gap-2">
                     {r.pinned && <Pin className="h-3 w-3 shrink-0 text-accent" aria-label="Pinned" />}
-                    <Link href={r.href} className={cn('truncate text-[0.95rem] font-medium text-ink outline-none after:absolute after:inset-0 after:content-[""] focus-visible:outline-none', r.kind === 'folder' && 'font-semibold')}>
+                    <Link href={r.href} className={cn('line-clamp-2 break-words text-[0.95rem] font-medium text-ink outline-none after:absolute after:inset-0 after:content-[""] focus-visible:outline-none', r.kind === 'folder' && 'font-semibold')}>
                       {r.title}
                     </Link>
                     <span className="shrink-0 md:hidden"><GroupTag code={r.groupCode} color={r.groupColor} /></span>
@@ -90,14 +90,15 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted">
                     {r.kind === 'document' && <DocStatus status={r.status} locked={r.locked} />}
                     {r.kind === 'file' && r.status !== 'working' && <Badge tone={r.status === 'approved' ? 'success' : 'info'}>{r.status}</Badge>}
-                    {r.versions && r.versions > 1 ? <span className="font-mono">v{r.versions}</span> : null}
+                    <span className="capitalize">{r.visibility.replaceAll('_', ' ')}</span>
+                    {r.versions ? <span className="font-mono">v{r.versions}</span> : null}
                     {r.kind === 'file' && (r.scan === 'clean' ? <span title="Malware scan passed"><ShieldCheck className="h-3.5 w-3.5 text-success" /></span> : r.scan === 'infected' ? <span title="Blocked by the malware scan"><ShieldAlert className="h-3.5 w-3.5 text-danger" /></span> : r.scan === 'not_scanned' ? <span title="Not scanned — no scanner configured"><ShieldQuestion className="h-3.5 w-3.5" /></span> : null)}
                     {r.shared?.length ? <span className="font-mono" title="Appears in these group repositories (same item, no copies)">↔ {r.shared.join(' · ')}</span> : null}
                     {r.tags.slice(0, 3).map((t) => <span key={t} className="font-mono">#{t}</span>)}
                   </div>
                 </div>
                 {/* 3 · record metadata */}
-                <div className="hidden min-w-0 lg:block">
+                <div className="hidden min-w-0 2xl:block">
                   {r.category ? <span className="inline-block max-w-full truncate rounded-sm border border-line bg-surface-2 px-1.5 py-px text-[11px] text-ink-2">{r.category}</span> : <span className="text-[11px] text-muted">Uncategorised</span>}
                   <div className="mt-1 truncate font-mono text-[11px] tabular-nums text-muted" title={`${trash ? 'Deleted' : 'Updated'}${r.updatedByName && !trash ? ` by ${r.updatedByName}` : ''}`}>
                     <time dateTime={trash ? r.deletedAt ?? undefined : r.updatedAt}>{isoDay(trash ? r.deletedAt : r.updatedAt)}</time>
@@ -115,8 +116,8 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
                     </button>
                     {canDownload
                       ? <a className={iconBtn} href={`/api/files/${r.id}/download`} download aria-label={`Download ${r.title}`} title="Download"><Download className="h-4 w-4" /></a>
-                      : <span className="hidden w-8 lg:block" aria-hidden />}
-                    <ArrowRight aria-hidden className="row-arrow ml-1 hidden h-4 w-4 text-muted lg:block" />
+                      : <span className="hidden w-8 2xl:block" aria-hidden />}
+                    <ArrowRight aria-hidden className="row-arrow ml-1 hidden h-4 w-4 text-muted 2xl:block" />
                   </>}
                 </div>
               </li>

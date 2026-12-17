@@ -113,10 +113,22 @@ test('7 · a collaboration request is created, assigned, discussed and completed
   await asker.page.reload();
   await asker.page.getByRole('button', { name: 'Close as completed' }).click();
   await asker.page.getByRole('dialog').getByLabel('Outcome').fill('Comments received and incorporated.');
+  const outputId = await rid('[Example] Report on uses of systems thinking in One Health implementation');
+  const docId = await rid(PROTOCOL);
+  const [version] = await db<{ id: string }[]>`select id from document_versions where resource_id = ${docId} order by version_number limit 1`;
+  await dlg.getByLabel('Supporting document').selectOption(docId);
+  await dlg.getByLabel('Saved version').selectOption(version.id);
+  await dlg.getByLabel('Related decision').selectOption(await rid('Adopt the JBI methodology for the WG1 scoping review'));
+  await dlg.getByLabel('Related deliverable').selectOption(outputId);
   await asker.page.getByRole('dialog').getByRole('button', { name: 'Confirm' }).click();
   await expect.poll(async () => (await db<{ s: string }[]>`select request_status as s from collab_requests where resource_id = ${req.id}`)[0].s).toBe('completed');
   const [{ n }] = await db<{ n: number }[]>`select count(*)::int as n from messages where channel_id = ${req.channelId} and deleted_at is null`;
   expect(n).toBeGreaterThan(0);
+  await asker.page.goto('/deliverables/' + outputId);
+  await expect(asker.page.getByText('Comments received and incorporated.').first()).toBeVisible();
+  await expect(asker.page.locator('a[href="/docs/' + docId + '/versions?view=' + version.id + '"]').first()).toBeVisible();
+  await helper.page.goto('/deliverables/' + outputId);
+  await expect(helper.page.locator('a[href*="' + docId + '"]')).toHaveCount(0);
   await asker.ctx.close(); await helper.ctx.close();
 });
 
@@ -200,9 +212,19 @@ test('12 · documents and metadata can be exported', async ({ page }) => {
 
 test('13 · core workflows work on a phone', async ({ browser }) => {
   const { ctx, page } = await session(browser, 'hanna.kowal', { ...devices['iPhone 13'] });
-  for (const path of ['/', '/repository', '/tasks', '/messages', '/calendar']) {
-    await page.goto(path, { waitUntil: 'networkidle' });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(1);
+  for (const width of [320, 430, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ['/', '/wg/wg1', '/repository', '/tasks', '/messages', '/calendar']) {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await expect(page.locator('main')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path + ' at ' + width).toBeLessThanOrEqual(width + 1);
+      if (path === '/') {
+        const button = page.getByRole('button', { name: 'Acknowledge', exact: true }).first();
+        await expect(button).toBeInViewport();
+      }
+      if (path === '/tasks') await expect(page.getByRole('tab', { name: 'List' })).toHaveAttribute('aria-selected', 'true');
+      if (path === '/calendar') await expect(page).toHaveURL(/view=list/);
+    }
   }
   await expect(page.getByRole('navigation', { name: 'Quick' })).toBeVisible();
   await page.getByRole('button', { name: 'Open navigation' }).click();
@@ -251,5 +273,72 @@ test('16 · permission changes during editing do not leave unauthorised access',
   } finally {
     await db`insert into group_memberships ${db(m as Record<string, unknown>)}`;
     await ctx.close();
+  }
+});
+
+test('17 · Home separates invitations, confirmed meetings and visible group events', async ({ page }) => {
+  await login(page, 'coordinator');
+  const header = page.locator('main header').first();
+  await expect(header).toContainText('Cross-WG methods alignment');
+  await expect(header).not.toContainText('WG1 monthly call');
+  await expect(page.getByRole('heading', { name: 'Needs follow-up' })).toBeVisible();
+
+  await login(page, 'hanna.kowal');
+  const user = await uid('hanna.kowal');
+  const meeting = await rid('WG1 monthly call');
+  const invitation = page.locator('li').filter({ has: page.getByRole('link', { name: /WG1 monthly call/ }) }).filter({ has: page.getByRole('radiogroup') });
+  try {
+    await expect(header).not.toContainText('WG1 monthly call');
+    await invitation.getByRole('radio', { name: 'Going' }).click();
+    await expect(header).toContainText('WG1 monthly call');
+    await expect(invitation).toHaveCount(0);
+    await db`update meeting_participants set rsvp='no' where meeting_id=${meeting} and user_id=${user}`;
+    await page.reload();
+    await expect(header).not.toContainText('WG1 monthly call');
+  } finally {
+    await db`update meeting_participants set rsvp='invited' where meeting_id=${meeting} and user_id=${user}`;
+  }
+});
+
+test('18 · repository browses root documents and respects folder search scope', async ({ page }) => {
+  await login(page, 'hanna.kowal');
+  await page.goto('/repository');
+  const list = page.getByRole('list', { name: 'Repository records' });
+  await expect(list.getByRole('link', { name: PROTOCOL })).toBeVisible();
+  await page.getByRole('link', { name: 'Folders', exact: true }).click();
+  await list.getByRole('link', { name: 'Literature and search strategy' }).click();
+  await expect(page.getByRole('navigation', { name: 'Folder path' })).toContainText('Literature and search strategy');
+  await expect(page.locator('input[name="folder"]')).toHaveValue(await rid('Literature and search strategy'));
+  await page.getByRole('textbox', { name: 'Search the repository' }).fill('Glossary');
+  await page.getByRole('button', { name: 'Run search' }).click();
+  await expect(page.getByText('No records match these filters')).toBeVisible();
+  await page.getByLabel('Search scope').selectOption('all');
+  await page.getByRole('button', { name: 'Run search' }).click();
+  await expect(list.getByRole('link', { name: GLOSSARY })).toBeVisible();
+});
+
+test('19 · personal order survives reload and view choices persist on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page, 'hanna.kowal');
+  const user = await uid('hanna.kowal');
+  const [original] = await db`select home_layout from user_preferences where user_id=${user}`;
+  try {
+    await page.getByRole('button', { name: 'Customise', exact: true }).click();
+    const up = page.getByLabel('Move up Confirmed meetings');
+    while (await up.isEnabled()) await up.click();
+    await page.getByRole('button', { name: 'Save layout' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.reload();
+    const meetings = await page.getByRole('heading', { name: 'Confirmed meetings' }).boundingBox();
+    const actions = await page.getByRole('heading', { name: 'Needs a response' }).boundingBox();
+    expect(meetings!.y).toBeLessThan(actions!.y);
+    await page.goto('/tasks');
+    await expect(page).toHaveURL(/view=list/);
+    await page.getByRole('tab', { name: 'Board' }).click();
+    await expect(page).toHaveURL(/view=board/);
+    await page.goto('/tasks');
+    await expect(page).toHaveURL(/view=board/);
+  } finally {
+    await db`update user_preferences set home_layout=${original.homeLayout ? db.json(original.homeLayout) : null} where user_id=${user}`;
   }
 });

@@ -104,13 +104,22 @@ export function Shell({ children, user, branding, navigation, modules, archival,
   const myGroups = groups.filter((g) => g.mine || g.coord);
   const otherGroups = groups.filter((g) => !g.mine && !g.coord && g.kind === 'wg');
 
+  const navigationItems = NAV.filter(n => navOrder.includes(n.key) && (!n.module || modules[n.module] !== false))
+    .sort((a, b) => navOrder.indexOf(a.key) - navOrder.indexOf(b.key));
+  const everyday = new Set(['home', 'inbox', 'messages', 'tasks', 'calendar', 'repository']);
+  const primary = navigationItems.filter(n => everyday.has(n.key));
+  const more = navigationItems.filter(n => !everyday.has(n.key));
+  const navItem = (n: typeof NAV[number]) => (
+    <NavItem key={n.key} href={n.href} label={n.label} icon={n.icon} active={isActive(n.href)} count={n.count ? counts[n.count] : 0} />
+  );
+
   const sidebar = (
     <nav aria-label="Main" className="flex h-full flex-col">
       <div className="flex h-14 items-center border-b border-line px-4">
         <Link href="/" className="flex items-center gap-2.5">
           {branding.logoDataUrl
             ? <img src={branding.logoDataUrl} alt="" className="h-8 w-8 object-cover" />
-            : <span className="flex h-8 w-8 items-center justify-center bg-primary font-display text-lg text-primary-fg">{branding.logoText}</span>}
+            : <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary font-display text-lg text-primary-fg">{branding.logoText}</span>}
           <span className="leading-tight">
             <span className="block font-display text-[1.1rem] text-ink">{branding.platformName}</span>
             <span className="block font-mono text-[10px] tracking-[0.06em] text-muted">{ACTION.code} · {ACTION.short.toUpperCase()}</span>
@@ -126,20 +135,8 @@ export function Shell({ children, user, branding, navigation, modules, archival,
           </ul>
         ) : (
           <>
-            <ul className="space-y-px">
-              {NAV.filter((n) => navOrder.includes(n.key) && (!n.module || modules[n.module] !== false))
-                .sort((a, b) => navOrder.indexOf(a.key) - navOrder.indexOf(b.key)).map((n) => (
-                <NavItem key={n.key} href={n.href} label={n.label} icon={n.icon} active={isActive(n.href)} count={n.count ? counts[n.count] : 0} />
-              ))}
-            </ul>
-            {(flags.coordination || flags.outputs || flags.assistant || modules.contributions !== false) && (
-              <ul className="mt-3 space-y-0.5 border-t border-line pt-3">
-                {flags.coordination && modules.coordination !== false && <NavItem href="/coordination" label="Coordination centre" icon={Radar} active={isActive('/coordination')} />}
-                {flags.assistant && <NavItem href="/assistant" label="Assistant" icon={Bot} active={isActive('/assistant')} />}
-                {flags.outputs && <NavItem href="/outputs" label="Public outputs" icon={FileUp} active={isActive('/outputs')} />}
-                {modules.contributions !== false && <NavItem href="/contributions" label="My contributions" icon={Award} active={isActive('/contributions')} />}
-              </ul>
-            )}
+            <ul className="space-y-1">{primary.map(navItem)}</ul>
+            {flags.coordination && modules.coordination !== false && <NavItem href="/coordination" label="Coordination centre" icon={Radar} active={isActive('/coordination')} />}
             <div className="eyebrow mb-2 mt-6 px-2">My groups</div>
             <ul className="space-y-0.5">
               {myGroups.length === 0 && <li className="px-2 text-xs text-muted">You are not in a group yet.</li>}
@@ -152,6 +149,21 @@ export function Shell({ children, user, branding, navigation, modules, archival,
                 </summary>
                 <ul className="mt-1 space-y-0.5">{otherGroups.map((g) => <GroupItem key={g.id} g={g} active={pathname.startsWith(`/wg/${g.slug}`)} />)}</ul>
               </details>
+            )}
+            {more.length > 0 && (
+              <details className="group/more mt-5 border-t border-line pt-3" open={more.some(n => isActive(n.href)) || counts.requests > 0}>
+                <summary className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-2 text-sm font-semibold hover:bg-surface-2">
+                  More tools <ChevronDown className="h-4 w-4 group-open/more:rotate-180" />
+                </summary>
+                <ul>{more.map(navItem)}</ul>
+              </details>
+            )}
+            {(flags.outputs || flags.assistant || modules.contributions !== false) && (
+              <ul className="mt-3 space-y-0.5 border-t border-line pt-3">
+                {flags.assistant && <NavItem href="/assistant" label="Assistant" icon={Bot} active={isActive('/assistant')} />}
+                {flags.outputs && <NavItem href="/outputs" label="Public outputs" icon={FileUp} active={isActive('/outputs')} />}
+                {modules.contributions !== false && <NavItem href="/contributions" label="My contributions" icon={Award} active={isActive('/contributions')} />}
+              </ul>
             )}
           </>
         )}
@@ -170,7 +182,7 @@ export function Shell({ children, user, branding, navigation, modules, archival,
   return (
     <div className="min-h-dvh bg-bg">
       {/* Desktop sidebar */}
-      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-[264px] border-r border-line bg-bg lg:block">{sidebar}</aside>
+      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-[264px] border-r border-line bg-surface lg:block">{sidebar}</aside>
       {/* Mobile drawer */}
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
@@ -191,24 +203,24 @@ export function Shell({ children, user, branding, navigation, modules, archival,
               className="hidden shrink-0 border border-cobalt/35 bg-cobalt-soft px-1.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.06em] text-cobalt transition-colors hover:border-cobalt sm:inline-block">{ACTION.code}</a>
             <div className="hidden min-w-0 flex-col justify-center md:flex">
               <span className="hidden truncate font-display text-[1rem] leading-tight text-ink xl:block" title={`${ACTION.title} (${ACTION.short})`}>{ACTION.title}</span>
-              <span className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-2 text-[10.5px] leading-[1.1rem] text-muted xl:mt-1" title="Funded by COST (European Cooperation in Science and Technology) under Horizon Europe">
+              <span className="hidden xl:inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-2 text-[10.5px] leading-[1.1rem] text-muted xl:mt-1" title="Funded by COST (European Cooperation in Science and Technology) under Horizon Europe">
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-cobalt" />Supported by COST · Horizon Europe
               </span>
             </div>
           </div>
-          <button onClick={() => setPalette(true)}
-            className="group flex h-8 w-9 shrink-0 items-center justify-center gap-2 border border-line bg-surface text-sm text-muted transition-colors duration-200 hover:border-line-strong hover:text-ink sm:w-56 sm:justify-start sm:px-2.5">
+          <button aria-label="Search or jump to" onClick={() => setPalette(true)}
+            className="group flex h-9 w-9 rounded-lg shrink-0 items-center justify-center gap-2 border border-line bg-surface text-sm text-muted transition-colors duration-200 hover:border-line-strong hover:text-ink sm:w-56 sm:justify-start sm:px-2.5">
             <Search className="h-4 w-4" />
             <span className="hidden min-w-0 flex-1 truncate whitespace-nowrap text-left sm:inline">Search<span className="hidden 2xl:inline"> or jump to</span>…</span>
             <span className="hidden gap-1 sm:flex"><Kbd>Ctrl</Kbd><Kbd>K</Kbd></span>
           </button>
           <div className="flex shrink-0 items-center gap-1.5">
             <a href={ACTION.url} target="_blank" rel="noopener noreferrer" title="The Memorandum of Understanding is published on the official COST Action page"
-              className="hidden h-8 items-center gap-1.5 border border-primary px-2.5 text-[13px] font-medium text-primary transition-colors duration-200 hover:bg-primary hover:text-primary-fg md:inline-flex">
+              className="hidden h-9 items-center gap-1.5 rounded-lg border border-primary px-2.5 text-[13px] font-medium text-primary transition-colors duration-200 hover:bg-primary hover:text-primary-fg md:inline-flex">
               <BookOpenText className="h-3.5 w-3.5" /><span className="2xl:hidden">MoU</span><span className="hidden 2xl:inline">Memorandum of Understanding</span><ExternalLink className="h-3 w-3 opacity-60" />
             </a>
             {!user.isGuest && !archival && (
-              <Menu trigger={<button className="flex h-8 items-center gap-1.5 border border-primary bg-primary px-3 text-[13px] font-medium text-primary-fg transition-colors duration-200 hover:bg-primary-hover"><Plus className="h-4 w-4" aria-hidden /><span className="sr-only sm:not-sr-only">New</span></button>}>
+              <Menu trigger={<button className="flex h-9 items-center gap-1.5 rounded-lg border border-primary bg-primary px-3 text-[13px] font-medium text-primary-fg transition-colors duration-200 hover:bg-primary-hover"><Plus className="h-4 w-4" aria-hidden /><span className="sr-only sm:not-sr-only">New</span></button>}>
                 <MenuLabel>Create</MenuLabel>
                 <MenuItem icon={<FileText />} onSelect={() => router.push('/docs/new')}>Document</MenuItem>
                 <MenuItem icon={<Upload />} onSelect={() => router.push('/repository?upload=1')}>Upload files</MenuItem>

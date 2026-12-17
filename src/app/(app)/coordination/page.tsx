@@ -53,7 +53,7 @@ export default async function CoordinationPage({ searchParams }: { searchParams:
         </div>} />
       <AccessNote u={u} />
       <Tabs items={tabs} active={tab} />
-      {tab === 'overview' && <Overview userId={u.id} tz={u.timezone} />}
+      {tab === 'overview' && <Overview userId={u.id} tz={u.timezone} expanded={sp.show === 'all'} />}
       {tab === 'activity' && <Feed userId={u.id} tz={u.timezone} sp={sp} />}
       {tab === 'map' && <MapTab userId={u.id} />}
     </div>
@@ -86,7 +86,7 @@ async function AccessNote({ u }: { u: Awaited<ReturnType<typeof requireMember>> 
 }
 
 /* ----------------------------------------------------------------------------------------------- Overview */
-async function Overview({ userId, tz }: { userId: string; tz: string }) {
+async function Overview({ userId, tz, expanded }: { userId: string; tz: string; expanded: boolean }) {
   const d = await asUser(userId, async (tx) => {
     const groups = await loadGroupStatus(tx);
     const [deadlines, signals, requests, decisions, meetings, awaiting, review, updates] = await Promise.all([
@@ -132,6 +132,28 @@ async function Overview({ userId, tz }: { userId: string; tz: string }) {
 
   return (
     <div className="space-y-6">
+      {(on('stuck') || on('deadlines')) && <div className={on('stuck') && on('deadlines') ? 'grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]' : 'grid items-start gap-6'}>
+        {on('stuck') && <Card className="overflow-hidden">
+          <CardHeader icon={<AlertTriangle className="text-accent" />} title="Needs follow-up" subtitle="Blocked dependencies, unanswered requests, overdue work and quiet discussions — with the people to contact." />
+          {d.signals.length === 0 ? <p className="px-5 pb-5 text-sm text-muted">Nothing looks stuck right now.</p> : (
+            <ul className="divide-y divide-line">
+              {d.signals.slice(0, 10).map((s) => <SignalRow key={s.key} s={s} />)}
+            </ul>
+          )}
+        </Card>}
+        {on('deadlines') && <div className="space-y-6">
+          <Card id="overdue" className="scroll-mt-20">
+            <CardHeader icon={<Clock className="text-danger" />} title="Overdue" subtitle="Past their due date and not finished." action={<Badge tone={d.deadlines.overdue.length ? 'danger' : 'success'}>{d.deadlines.overdue.length}</Badge>} />
+            <DatedList items={expanded ? d.deadlines.overdue : d.deadlines.overdue.slice(0, 6)} empty="Nothing is overdue." overdue />
+            {d.deadlines.overdue.length > 6 && <Link className="block px-5 pb-4 text-sm font-semibold text-primary" href={expanded ? "/coordination#overdue" : "/coordination?show=all#overdue"}>{expanded ? "Show fewer" : "View all overdue items →"}</Link>}
+          </Card>
+          <Card>
+            <CardHeader icon={<Timer className="text-ochre" />} title="Due in the next 30 days" />
+            <DatedList items={d.deadlines.upcoming.slice(0, 7)} empty="No deadlines in the next 30 days." />
+          </Card>
+        </div>}
+      </div>}
+
       {on('groups') && <section aria-label="Working Group status" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {wgs.map((g, i) => <GroupCard key={g.id} g={g} max={maxWeek} delay={i * 60} tz={tz} />)}
       </section>}
@@ -145,27 +167,6 @@ async function Overview({ userId, tz }: { userId: string; tz: string }) {
           ))}
         </div>
       )}
-
-      {(on('stuck') || on('deadlines')) && <div className={on('stuck') && on('deadlines') ? 'grid items-start gap-6 lg:grid-cols-[1.3fr_1fr]' : 'grid items-start gap-6'}>
-        {on('stuck') && <Card className="overflow-hidden">
-          <CardHeader icon={<AlertTriangle className="text-accent" />} title="Where things are stuck" subtitle="Blocked dependencies, unanswered requests, overdue work and quiet discussions — with the people to contact." />
-          {d.signals.length === 0 ? <p className="px-5 pb-5 text-sm text-muted">Nothing looks stuck right now.</p> : (
-            <ul className="divide-y divide-line">
-              {d.signals.slice(0, 10).map((s) => <SignalRow key={s.key} s={s} />)}
-            </ul>
-          )}
-        </Card>}
-        {on('deadlines') && <div className="space-y-6">
-          <Card>
-            <CardHeader icon={<Clock className="text-danger" />} title="Overdue" subtitle="Past their due date and not finished." action={<Badge tone={d.deadlines.overdue.length ? 'danger' : 'success'}>{d.deadlines.overdue.length}</Badge>} />
-            <DatedList items={d.deadlines.overdue.slice(0, 6)} empty="Nothing is overdue." overdue />
-          </Card>
-          <Card>
-            <CardHeader icon={<Timer className="text-ochre" />} title="Due in the next 30 days" />
-            <DatedList items={d.deadlines.upcoming.slice(0, 7)} empty="No deadlines in the next 30 days." />
-          </Card>
-        </div>}
-      </div>}
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
         {on('requests') && <Card>
@@ -285,7 +286,7 @@ function GroupCard({ g, max, delay, tz }: { g: GroupStatus; max: number; delay: 
             <polyline points={pts} fill="none" stroke={g.color} strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round" className="animate-[draw_1.2s_ease-out]" pathLength={1} strokeDasharray="1" />
           </svg>
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-3 text-xs">
+        <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-line pt-3 text-xs">
           <div className="whitespace-nowrap text-muted" title="Open cross-WG requests to and from this group">Requests <strong className="text-ink">{g.incomingOpen}</strong> in · <strong className="text-ink">{g.outgoingOpen}</strong> out</div>
           <div className="truncate text-right text-muted" title={g.nextMeeting?.title}>{g.nextMeeting ? <>Meets {fmtDateTime(g.nextMeeting.startsAt, tz, 'd MMM')}</> : 'No meeting planned'}</div>
         </div>

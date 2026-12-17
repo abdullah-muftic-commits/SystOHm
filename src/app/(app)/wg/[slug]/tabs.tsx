@@ -12,22 +12,27 @@ const LABELS: Record<string, string> = {
 export function WgTabs({ slug, hidden, pages }: { slug: string; hidden: string[]; pages: { id: string; title: string; icon: string | null }[] }) {
   const path = usePathname();
   const items = Object.keys(LABELS).filter((k) => k === 'overview' || !hidden.includes(k));
+  const links = [
+    ...items.map(k => ({ key: k, label: LABELS[k], href: k === 'overview' ? '/wg/' + slug : '/wg/' + slug + '/' + k })),
+    ...pages.map(p => ({ key: p.id, label: [p.icon, p.title].filter(Boolean).join(' '), href: '/pages/' + p.id })),
+  ];
+  const main = ['overview', 'discussions', 'documents', 'tasks'];
+  const extra = links.filter(l => !main.includes(l.key));
+  const active = extra.find(l => path === l.href);
   return (
-    <nav className="relative -mb-px mt-5 flex gap-0.5 overflow-x-auto" aria-label="Workspace sections">
-      {items.map((k) => {
-        const href = k === 'overview' ? `/wg/${slug}` : `/wg/${slug}/${k}`;
-        const active = k === 'overview' ? path === href : path.startsWith(href);
-        return (
-          <Link key={k} href={href} aria-current={active ? 'page' : undefined}
-            className={cn('whitespace-nowrap border-b-2 px-3 py-2.5 text-sm transition-colors', active ? 'border-accent font-medium text-ink' : 'border-transparent text-muted hover:border-line-strong hover:text-ink')}>
-            {LABELS[k]}
-          </Link>
-        );
-      })}
-      {pages.map((p) => {
-        const href = `/pages/${p.id}`;
-        return <Link key={p.id} href={href} className="whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm text-muted hover:text-ink">{p.icon} {p.title}</Link>;
-      })}
+    <nav className="relative -mb-px mt-5 flex flex-wrap items-center gap-1" aria-label="Workspace sections">
+      {main.map(key => links.find(l => l.key === key)).map(l => l && (
+        <Link key={l.key} href={l.href} aria-current={path === l.href ? 'page' : undefined}
+          className={cn('border-b-2 px-2 py-2.5 text-sm sm:px-3', path === l.href ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:text-ink')}>
+          {l.label}
+        </Link>
+      ))}
+      {extra.length > 0 && <details key={path} className="group">
+        <summary className="cursor-pointer rounded-lg bg-surface px-3 py-2 text-sm font-semibold">{active?.label ?? 'More'} ▾</summary>
+        <div className="absolute left-0 z-20 mt-1 grid max-h-[55vh] w-full grid-cols-2 gap-1 overflow-auto rounded-xl border border-line bg-surface p-2 shadow-lg sm:grid-cols-3">
+          {extra.map(l => <Link key={l.key} href={l.href} aria-current={path === l.href ? 'page' : undefined} className="rounded-lg p-2 text-sm hover:bg-surface-2" onClick={e => e.currentTarget.closest('details')?.removeAttribute('open')}>{l.label}</Link>)}
+        </div>
+      </details>}
     </nav>
   );
 }

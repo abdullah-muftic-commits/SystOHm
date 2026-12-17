@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { TaskStatusDot } from './views/tasks-client';
 import { FileText, File, Folder, MessagesSquare, ListChecks, CalendarDays, Gavel, Flag, Network, Megaphone, Waypoints, LayoutTemplate, Database, FolderKanban, Lock, Pin, Clock, Video, MapPin, Milestone, Users } from 'lucide-react';
 import { cn, resourceHref, KIND_LABEL, formatBytes } from '@/lib/utils';
 import { ago, fmtDay, daysUntil, fmtDateTime } from '@/lib/time';
@@ -37,13 +38,15 @@ export function DocStatus({ status, locked }: { status: string; locked?: boolean
   );
 }
 
-export function TaskItem({ t, showGroup = true }: { t: TaskRow; showGroup?: boolean }) {
+export function TaskItem({ t, showGroup = true, interactive = false }: { t: TaskRow; showGroup?: boolean; interactive?: boolean }) {
   const done = t.taskStatus === 'completed';
   return (
-    <Link href={`/tasks/${t.id}`} className="row-archival group flex items-start gap-3 rounded-sm px-3 py-2.5">
-      <span className={cn('mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm border-[1.5px] transition-colors duration-200', done ? 'border-success bg-success text-white' : 'border-line-strong group-hover:border-primary')}>
+    <div className="row-archival group flex items-start gap-3 rounded-sm px-3 py-2.5">
+      {interactive && t.level >= 3 && <TaskStatusDot id={t.id} status={t.taskStatus} canEdit color="var(--primary)" />}
+      <Link className="flex min-w-0 flex-1 items-start gap-3" href={`/tasks/${t.id}`}>
+      {(!interactive || t.level < 3) && <span className={cn('mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm border-[1.5px] transition-colors duration-200', done ? 'border-success bg-success text-white' : 'border-line-strong group-hover:border-primary')}>
         {done && <svg viewBox="0 0 12 12" className="h-2.5 w-2.5"><path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>}
-      </span>
+      </span>}
       <span className="min-w-0 flex-1">
         <span className={cn('block text-sm font-medium leading-snug', done ? 'text-muted line-through' : 'text-ink')}>{t.title}</span>
         <span className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -56,7 +59,8 @@ export function TaskItem({ t, showGroup = true }: { t: TaskRow; showGroup?: bool
         </span>
       </span>
       {t.responsibleName && <Avatar id={t.responsibleId ?? undefined} name={t.responsibleName} size={24} />}
-    </Link>
+      </Link>
+    </div>
   );
 }
 

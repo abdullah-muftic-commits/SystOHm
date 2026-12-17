@@ -67,7 +67,7 @@ export default async function ChannelPage({ params, searchParams }: { params: Pr
     groups: u.groups.filter((g) => g.role !== 'observer').map((g) => ({ id: g.groupId, code: g.code, name: g.name })),
     statuses: settings.task_statuses.items, priorities: settings.task_priorities.items,
   };
-  const me = { id: u.id, name: u.name };
+  const me = { id: u.id, name: u.name, timezone: u.timezone };
   return (
     <div className="flex min-w-0 flex-1">
       <div className={`min-w-0 flex-1 flex-col ${data.thread ? 'hidden lg:flex' : 'flex'}`}>

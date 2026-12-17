@@ -6,7 +6,7 @@ import { ActionForm, SubmitButton, useToast } from '@/components/ui-client';
 import { Field, Input, btn } from '@/components/ui';
 import { saveBranding, saveNavigation, saveModules, saveDashboards } from '../actions';
 import { cn } from '@/lib/utils';
-import { TYPEFACES, TYPEFACE_KEYS, isTypeface } from '@/lib/typefaces';
+import { DEFAULT_TYPEFACE, TYPEFACES, TYPEFACE_KEYS, isTypeface } from '@/lib/typefaces';
 
 type Branding = { platformName: string; actionName: string; tagline: string; primaryColor: string; accentColor: string; logoText: string; logoDataUrl: string | null; typeface: string };
 
@@ -33,7 +33,7 @@ export function BrandingForm({ b }: { b: Branding }) {
           <p className="mb-2 text-xs text-muted">Applies to everyone. Each pairing sets the text, heading and data (codes, dates, sizes) faces.</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {TYPEFACE_KEYS.map((k) => {
-              const t = TYPEFACES[k]; const on = (isTypeface(v.typeface) ? v.typeface : 'plex') === k;
+              const t = TYPEFACES[k]; const on = (isTypeface(v.typeface) ? v.typeface : DEFAULT_TYPEFACE) === k;
               return (
                 <label key={k} className={cn('relative flex cursor-pointer flex-col gap-1 rounded-sm border bg-surface p-3 transition-colors duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring', on ? 'border-primary shadow-[inset_3px_0_0_var(--primary)]' : 'border-line hover:border-line-strong')}>
                   <input type="radio" name="typeface" value={k} checked={on} onChange={() => setV({ ...v, typeface: k })} className="sr-only" />

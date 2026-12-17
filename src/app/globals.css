@@ -7,10 +7,14 @@
    SystOHm Connect design tokens — "Modern European Scientific Archive".
    Alabaster canvas, white elevated surfaces, botanical forest-green primary,
    European cobalt for institutional marks and focus, terracotta for highlights.
-   Hairline borders instead of shadows; 2–4px corners.
+   Hairline borders instead of shadows; soft corners.
    --------------------------------------------------------------------------- */
-/* Typeface pairings (Admin → Appearance). The <html data-type> attribute selects one; IBM Plex is the default. */
-:root, [data-type="plex"] {
+/* Typeface pairings (Admin → Appearance). The <html data-type> attribute selects one; Newsreader and Source Sans are the default. */
+:root, [data-type="humanist"] {
+  --type-sans: var(--font-source-sans); --type-display: var(--font-newsreader); --type-mono: var(--font-plex-mono);
+  --display-weight: 550; --display-tracking: -0.028em;
+}
+[data-type="plex"] {
   --type-sans: var(--font-plex-sans); --type-display: var(--font-plex-sans); --type-mono: var(--font-plex-mono);
   --display-weight: 600; --display-tracking: -0.022em;
 }
@@ -28,7 +32,7 @@
 }
 
 :root {
-  --bg: #F7F8F5;
+  --bg: #F7F8F4;
   --bg-grain: #F2F4EF;
   --surface: #FFFFFF;
   --surface-2: #EEF1EC;
@@ -126,13 +130,13 @@
   --font-display: var(--type-display), ui-sans-serif, system-ui, Georgia, serif;
   --font-mono: var(--type-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   /* Archival geometry: every radius utility resolves to 2–4px (rounded-full stays round for avatars and dots). */
-  --radius-xs: 1px;
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 3px;
-  --radius-xl: 4px;
-  --radius-2xl: 4px;
-  --radius-3xl: 4px;
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
   /* No drop shadows on the page: hairline borders and tonal surfaces carry the hierarchy. */
   --shadow-2xs: 0 0 #0000;
   --shadow-xs: 0 0 #0000;
@@ -193,7 +197,7 @@
 @layer components {
   .font-display { font-family: var(--font-display); font-optical-sizing: auto; font-weight: var(--display-weight); letter-spacing: var(--display-tracking); }
   .paper { background-color: var(--bg); }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 2px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 3px 12px rgb(22 48 32 / 0.035); }
   .card-hover { transition: background-color 0.2s ease-out, border-color 0.2s ease-out; }
   .card-hover:hover { background-color: var(--surface-2); border-color: var(--border-strong); }
   /* Archival index row: tint on hover and a 3px forest-green rule drawn in from the left edge. */
@@ -292,4 +296,16 @@
    so filled accent elements switch to dark text there (WCAG AA). */
 @layer utilities {
   .dark .bg-accent.text-white, .dark .bg-accent .text-white { color: #1A0F0A; }
+}
+
+@layer components {
+  [data-type="humanist"] .eyebrow { font-family: var(--font-sans); letter-spacing: .105em; font-weight: 650; }
+  [data-type="humanist"] main h1 { text-wrap: balance; overflow-wrap: anywhere; }
+  [data-type="humanist"] .home-stream .card h2 { font-size: 1.05rem; letter-spacing: -.01em; }
+  .home-stream > * { min-width: 0; }
+  @media (max-width: 639px) {
+    main .card { overflow-wrap: anywhere; }
+    .home-stream .truncate { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .home-stream [role="radio"] { min-height: 40px; padding-inline: .6rem; }
+  }
 }

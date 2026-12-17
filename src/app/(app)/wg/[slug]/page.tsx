@@ -44,8 +44,8 @@ export default async function WgOverview({ params }: { params: Promise<{ slug: s
   const overdue = open.filter((t) => t.dueDate && t.dueDate < new Date().toISOString().slice(0, 10));
   const hiddenSet = new Set((g.settings as { hiddenSections?: string[] }).hiddenSections ?? []);
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      <div className="space-y-5 stagger">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="min-w-0 space-y-5 stagger">
         {(g.settings as { welcome?: string | null }).welcome && (
           <Card className="relative overflow-hidden p-5" style={{ borderLeft: `3px solid ${g.color}` }}>
             <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: `color-mix(in oklab, ${g.color} 45%, var(--text))` }}>From the group leaders</div>
@@ -97,7 +97,7 @@ export default async function WgOverview({ params }: { params: Promise<{ slug: s
           <div className="px-2 pb-3"><ActivityFeed items={d.activity} tz={u.timezone} /></div>
         </Card>)}
       </div>
-      <div className="space-y-5 stagger">
+      <div className="min-w-0 space-y-5 stagger">
         <Card>
           <CardHeader title="Leadership" icon={<Users />} action={<Link href={`/wg/${g.slug}/members`} className="text-xs text-primary hover:underline">Members →</Link>} />
           <ul className="space-y-1 px-3 pb-3">

@@ -10,7 +10,7 @@ export type TaskRow = {
   deliverableId: string | null; level: number; sortOrder: number; description: string | null;
 };
 
-export async function listTasks(tx: Tx, f: { userId?: string; groupId?: string; projectId?: string; deliverableId?: string; includeDone?: boolean; crossGroup?: boolean; limit?: number } = {}) {
+export async function listTasks(tx: Tx, f: { userId?: string; groupId?: string; projectId?: string; deliverableId?: string; includeDone?: boolean; crossGroup?: boolean; overdueBefore?: string; limit?: number | null } = {}) {
   return tx<TaskRow[]>`
     select r.id, r.title, r.description, t.task_status, t.priority, t.due_date::text, t.start_date::text, t.responsible_id, app.display_name(t.responsible_id) as responsible_name,
            g.code as group_code, g.color as group_color, r.owner_group_id, r.project_id, pr.title as project_title, t.completed_at, t.deliverable_id, t.sort_order,
@@ -27,16 +27,17 @@ export async function listTasks(tx: Tx, f: { userId?: string; groupId?: string; 
        and (${f.projectId ?? null}::uuid is null or r.project_id = ${f.projectId ?? null}::uuid)
        and (${f.deliverableId ?? null}::uuid is null or t.deliverable_id = ${f.deliverableId ?? null}::uuid)
        and (${f.includeDone ?? false} or t.task_status <> 'completed')
+       and (${f.overdueBefore ?? null}::date is null or t.due_date < ${f.overdueBefore ?? null}::date)
        and (not ${f.crossGroup ?? false} or r.visibility in ('selected_groups','action'))
      order by (t.task_status = 'completed'), t.due_date nulls last, t.sort_order, r.created_at
-     limit ${f.limit ?? 500}`;
+     limit ${f.limit === undefined ? 500 : f.limit}`;
 }
 
 export type MeetingRow = {
   id: string; title: string; meetingType: string; startsAt: Date | null; endsAt: Date | null; allDay: boolean; location: string | null; videoUrl: string | null;
   groupCode: string | null; groupColor: string | null; meetingStatus: string; rsvp: string | null; participantCount: number;
 };
-export async function listMeetings(tx: Tx, userId: string, f: { from?: Date; to?: Date; groupId?: string; mine?: boolean; limit?: number } = {}) {
+export async function listMeetings(tx: Tx, userId: string, f: { from?: Date; to?: Date; groupId?: string; mine?: boolean; confirmed?: boolean; limit?: number } = {}) {
   return tx<MeetingRow[]>`
     select r.id, r.title, m.meeting_type, m.starts_at, m.ends_at, m.all_day, m.location, m.video_url, m.meeting_status,
            g.code as group_code, g.color as group_color,
@@ -48,6 +49,8 @@ export async function listMeetings(tx: Tx, userId: string, f: { from?: Date; to?
        and (${f.to ?? null}::timestamptz is null or m.starts_at < ${f.to ?? null}::timestamptz)
        and (${f.groupId ?? null}::uuid is null or r.owner_group_id = ${f.groupId ?? null}::uuid or exists (select 1 from resource_groups rg where rg.resource_id = r.id and rg.group_id = ${f.groupId ?? null}::uuid))
        and (not ${f.mine ?? false} or exists (select 1 from meeting_participants p where p.meeting_id = r.id and p.user_id = ${userId}))
+       and (not ${f.confirmed ?? false} or (m.starts_at >= now() and m.meeting_type <> 'deadline'
+            and exists (select 1 from meeting_participants p where p.meeting_id = r.id and p.user_id = ${userId} and p.rsvp = 'yes')))
      order by m.starts_at nulls last limit ${f.limit ?? 200}`;
 }
 
@@ -102,7 +105,7 @@ export async function listActivity(tx: Tx, f: { groupId?: string; since?: Date; 
 
 export type RequestRow = { id: string; title: string; requestStatus: string; priority: string; dueDate: string | null; requestingCode: string; requestingColor: string; requestingGroupId: string;
   targets: { id: string; code: string; color: string; status: string }[]; messageCount: number; createdAt: Date; createdByName: string | null; requestType: string; myRole: string | null };
-export async function listRequests(tx: Tx, userId: string, f: { open?: boolean; groupId?: string; mine?: boolean; limit?: number } = {}) {
+export async function listRequests(tx: Tx, userId: string, f: { open?: boolean; groupId?: string; mine?: boolean; responder?: boolean; limit?: number | null } = {}) {
   return tx<RequestRow[]>`
     select r.id, r.title, c.request_status, c.priority, c.due_date::text, c.request_type, c.requesting_group_id, gq.code as requesting_code,
            (select count(*)::int from messages m where m.channel_id = c.channel_id and m.deleted_at is null) as message_count, gq.color as requesting_color, r.created_at,
@@ -116,13 +119,15 @@ export async function listRequests(tx: Tx, userId: string, f: { open?: boolean; 
        and (${f.groupId ?? null}::uuid is null or c.requesting_group_id = ${f.groupId ?? null}::uuid
             or exists (select 1 from collab_request_targets t where t.request_id = r.id and t.group_id = ${f.groupId ?? null}::uuid))
        and (not ${f.mine ?? false} or exists (select 1 from collab_request_people p where p.request_id = r.id and p.user_id = ${userId}))
+       and (not ${f.responder ?? false} or (c.request_status in ('open','acknowledged','awaiting_input')
+            and exists (select 1 from collab_request_people p where p.request_id = r.id and p.user_id = ${userId} and p.side = 'responder')))
      order by (c.request_status in ('completed','declined','cancelled')), c.due_date nulls last, r.created_at desc
-     limit ${f.limit ?? 200}`;
+     limit ${f.limit === undefined ? 200 : f.limit}`;
 }
 
 export type AnnouncementRow = { id: string; title: string; body: string; importance: string; publishedAt: Date | null; requiresAck: boolean; acked: boolean;
   authorName: string | null; groupCode: string | null; groupColor: string | null; ackCount: number; archivedAt: Date | null; publishAt: Date };
-export async function listAnnouncements(tx: Tx, userId: string, f: { groupId?: string; includeArchived?: boolean; limit?: number; includeScheduled?: boolean } = {}) {
+export async function listAnnouncements(tx: Tx, userId: string, f: { groupId?: string; includeArchived?: boolean; pendingAck?: boolean; limit?: number | null; includeScheduled?: boolean } = {}) {
   return tx<AnnouncementRow[]>`
     select r.id, r.title, a.body, a.importance, a.published_at, a.publish_at, a.requires_ack, r.archived_at,
            exists (select 1 from announcement_acks k where k.announcement_id = r.id and k.user_id = ${userId}) as acked,
@@ -135,7 +140,9 @@ export async function listAnnouncements(tx: Tx, userId: string, f: { groupId?: s
        and (${f.includeArchived ?? false} or r.archived_at is null)
        and (${f.groupId ?? null}::uuid is null or r.owner_group_id = ${f.groupId ?? null}::uuid or exists (select 1 from resource_groups rg where rg.resource_id = r.id and rg.group_id = ${f.groupId ?? null}::uuid))
        and (cardinality(a.target_role_keys) = 0 or r.created_by = ${userId} or exists (select 1 from user_roles ur join roles ro on ro.id = ur.role_id where ur.user_id = ${userId} and ro.key = any(a.target_role_keys)))
-     order by coalesce(a.published_at, a.publish_at) desc limit ${f.limit ?? 50}`;
+       and (not ${f.pendingAck ?? false} or (a.requires_ack and not exists (
+             select 1 from announcement_acks k where k.announcement_id = r.id and k.user_id = ${userId})))
+     order by coalesce(a.published_at, a.publish_at) desc limit ${f.limit === undefined ? 50 : f.limit}`;
 }
 
 export async function groupBySlug(tx: Tx, slug: string) {

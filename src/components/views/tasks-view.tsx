@@ -1,3 +1,4 @@
+import { ViewPreference, ViewLink } from './view-preference';
 import Link from 'next/link';
 import { addDays, differenceInCalendarDays, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameMonth, isToday, parseISO, startOfMonth, startOfWeek, addMonths } from 'date-fns';
 import { ListChecks, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -36,16 +37,17 @@ export async function TasksView({ u, groupId, base, sp, defaultScope = 'mine' }:
   const statusMeta = Object.fromEntries(statuses.map((s) => [s.key, s]));
   return (
     <div className="space-y-4">
+      <ViewPreference section="tasks" userId={u.id} explicit={!!sp.view} />
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex rounded-xl border border-line bg-surface p-1 text-sm" role="tablist" aria-label="Task view">
-          {VIEWS.map(([k, l]) => <Link key={k} role="tab" aria-selected={view === k} href={qs({ view: k })} className={cn('rounded-lg px-3 py-1 transition', view === k ? 'bg-primary-soft font-medium text-primary' : 'text-muted hover:text-ink')}>{l}</Link>)}
+        <div className="flex flex-wrap rounded-xl border border-line bg-surface p-1 text-sm" role="tablist" aria-label="Task view">
+          {VIEWS.map(([k, l]) => <ViewLink section="tasks" value={k} userId={u.id} key={k} role="tab" aria-selected={view === k} href={qs({ view: k })} className={cn('rounded-lg px-3 py-1 transition', view === k ? 'bg-primary-soft font-medium text-primary' : 'text-muted hover:text-ink')}>{l}</ViewLink>)}
         </div>
         {!groupId && (
-          <div className="flex rounded-xl border border-line bg-surface p-1 text-sm">
+          <div className="flex flex-wrap rounded-xl border border-line bg-surface p-1 text-sm">
             {[['mine', 'My tasks'], ['all', 'All I can see'], ['cross', 'Cross-WG']].map(([k, l]) => <Link key={k} href={qs({ scope: k })} className={cn('rounded-lg px-3 py-1 transition', scope === k ? 'bg-accent-soft font-medium text-accent' : 'text-muted hover:text-ink')}>{l}</Link>)}
           </div>
         )}
-        <form action={base} className="flex items-center gap-2 text-sm">
+        <form action={base} className="flex flex-wrap items-center gap-2 text-sm">
           <input type="hidden" name="view" value={view} />{!groupId && <input type="hidden" name="scope" value={scope} />}
           <select name="project" aria-label="Project" defaultValue={sp.project ?? ''} className="h-8 max-w-48 rounded-lg border border-line bg-surface px-2 text-sm"><option value="">All projects</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select>
           <select name="priority" aria-label="Priority" defaultValue={sp.priority ?? ''} className="h-8 rounded-lg border border-line bg-surface px-2 text-sm"><option value="">Any priority</option>{settings.task_priorities.items.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}</select>
@@ -83,10 +85,10 @@ export async function TasksView({ u, groupId, base, sp, defaultScope = 'mine' }:
 
 function TaskLine({ t, color }: { t: TaskRow; color: string }) {
   return (
-    <Link href={`/tasks/${t.id}`} className="group flex items-center gap-3 px-4 py-2.5 transition hover:bg-surface-2/60">
+    <Link href={`/tasks/${t.id}`} className="group flex flex-wrap items-center gap-3 px-4 py-2.5 transition hover:bg-surface-2/60">
       <TaskStatusDot id={t.id} status={t.taskStatus} color={color} canEdit={t.level >= 3} />
-      <span className="min-w-0 flex-1">
-        <span className={cn('block truncate text-sm font-medium', t.taskStatus === 'completed' ? 'text-muted line-through' : 'text-ink')}>{t.title}</span>
+      <span className="min-w-0 flex-[1_1_9rem]">
+        <span className={cn('line-clamp-2 text-sm font-medium', t.taskStatus === 'completed' ? 'text-muted line-through' : 'text-ink')}>{t.title}</span>
         <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
           <GroupTag code={t.groupCode} color={t.groupColor} />
           {t.projectTitle && <span>{t.projectTitle}</span>}
@@ -95,7 +97,7 @@ function TaskLine({ t, color }: { t: TaskRow; color: string }) {
         </span>
       </span>
       <AvatarStack people={t.assignees} max={3} size={22} />
-      <span className="w-28 text-right"><DueLabel date={t.dueDate} done={t.taskStatus === 'completed'} /></span>
+      <span className="ml-auto text-right sm:w-28"><DueLabel date={t.dueDate} done={t.taskStatus === 'completed'} /></span>
     </Link>
   );
 }

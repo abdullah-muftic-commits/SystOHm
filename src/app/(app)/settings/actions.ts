@@ -10,11 +10,11 @@ import { run, str, csv, optStr, UserError } from '@/lib/action';
 import { sha256 } from '@/lib/crypto';
 import { COMMON_TIMEZONES } from '@/lib/time';
 
-export async function saveHomeLayout(layout: { hidden: string[]; order: string[] }) {
+export async function saveHomeLayout(layout: { hidden: string[]; order: string[] } | null) {
   return run(async () => {
     const u = await requireUser();
-    const clean = { hidden: layout.hidden.slice(0, 30).map(String), order: layout.order.slice(0, 30).map(String) };
-    await asUser(u.id, (tx) => tx`update user_preferences set home_layout = ${tx.json(clean as never)}, updated_at = now() where user_id = ${u.id}`);
+    const clean = layout && { hidden: layout.hidden.slice(0, 30).map(String), order: layout.order.slice(0, 30).map(String) };
+    await asUser(u.id, (tx) => tx`update user_preferences set home_layout = ${clean ? tx.json(clean as never) : null}, updated_at = now() where user_id = ${u.id}`);
   });
 }
 

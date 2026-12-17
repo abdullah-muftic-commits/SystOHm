@@ -1,4 +1,5 @@
 'use client';
+import { fmtDateTime, fmtTime } from '@/lib/time';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -35,13 +36,15 @@ type TaskCtx = { groups: { id: string; code: string; name: string }[]; statuses:
 
 const QUICK = ['👍', '✅', '🎉', '👀', '🙏', '❤️', '💡', '😄'];
 
-function dayLabel(d: Date) {
-  const today = new Date(); const y = new Date(); y.setDate(today.getDate() - 1);
-  if (d.toDateString() === today.toDateString()) return 'Today';
-  if (d.toDateString() === y.toDateString()) return 'Yesterday';
-  return d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+// Use the same locale and profile zone during server rendering and hydration.
+const dayKey = (value: string | Date, tz: string) => fmtDateTime(value, tz, 'yyyy-MM-dd');
+function dayLabel(d: Date, tz: string) {
+  const key = dayKey(d, tz);
+  const today = dayKey(new Date(), tz);
+  if (key === today) return 'Today';
+  if (Date.parse(today) - Date.parse(key) === 86_400_000) return 'Yesterday';
+  return fmtDateTime(d, tz, key.slice(0, 4) === today.slice(0, 4) ? 'EEEE d MMMM' : 'EEEE d MMMM yyyy');
 }
-const hm = (s: string) => new Date(s).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 
 export function ChannelHeader({ ch, pinnedCount, openQuestions, filter }: { ch: ChannelInfo; pinnedCount: number; openQuestions: number; filter: string | null }) {
   const [, start] = useTransition();
@@ -86,7 +89,7 @@ export function ChannelHeader({ ch, pinnedCount, openQuestions, filter }: { ch: 
 }
 
 export function ChatView({ ch, messages, me, draft, task, filter, highlightQuery }: {
-  ch: ChannelInfo; messages: Msg[]; me: { id: string; name: string }; draft: string; task: TaskCtx; filter: string | null; highlightQuery?: string | null;
+  ch: ChannelInfo; messages: Msg[]; me: { id: string; name: string; timezone: string }; draft: string; task: TaskCtx; filter: string | null; highlightQuery?: string | null;
 }) {
   const router = useRouter();
   const scroller = useRef<HTMLDivElement>(null);
@@ -131,11 +134,11 @@ export function ChatView({ ch, messages, me, draft, task, filter, highlightQuery
   let prev: Msg | null = null;
   for (const m of messages) {
     const d = new Date(m.createdAt);
-    if (!prev || new Date(prev.createdAt).toDateString() !== d.toDateString())
-      items.push(<div key={`d-${m.id}`} className="sticky top-0 z-10 my-3 flex justify-center"><span className="rounded-full border border-line bg-surface/90 px-3 py-0.5 text-[11px] font-medium text-muted shadow-sm backdrop-blur">{dayLabel(d)}</span></div>);
+    if (!prev || dayKey(prev.createdAt, me.timezone) !== dayKey(d, me.timezone))
+      items.push(<div key={`d-${m.id}`} className="sticky top-0 z-10 my-3 flex justify-center"><span className="rounded-full border border-line bg-surface/90 px-3 py-0.5 text-[11px] font-medium text-muted shadow-sm backdrop-blur">{dayLabel(d, me.timezone)}</span></div>);
     if (m.id === firstUnread) items.push(<div key="unread" className="my-2 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-accent"><span className="h-px flex-1 bg-accent/40" />New<span className="h-px flex-1 bg-accent/40" /></div>);
     const compact = !!prev && !filter && prev.authorId === m.authorId && !prev.deletedAt && d.getTime() - new Date(prev.createdAt).getTime() < 5 * 60_000
-      && new Date(prev.createdAt).toDateString() === d.toDateString() && !prev.poll && m.id !== firstUnread;
+      && dayKey(prev.createdAt, me.timezone) === dayKey(d, me.timezone) && !prev.poll && m.id !== firstUnread;
     items.push(<MessageItem key={m.id} m={m} me={me} ch={ch} compact={compact} task={task} highlight={highlightQuery} />);
     prev = m;
   }
@@ -174,7 +177,7 @@ export function ChatView({ ch, messages, me, draft, task, filter, highlightQuery
   );
 }
 
-function MessageItem({ m, me, ch, compact, task, inThread, highlight }: { m: Msg; me: { id: string; name: string }; ch: ChannelInfo; compact: boolean; task: TaskCtx; inThread?: boolean; highlight?: string | null }) {
+function MessageItem({ m, me, ch, compact, task, inThread, highlight }: { m: Msg; me: { id: string; name: string; timezone: string }; ch: ChannelInfo; compact: boolean; task: TaskCtx; inThread?: boolean; highlight?: string | null }) {
   const router = useRouter();
   const toast = useToast();
   const [, start] = useTransition();
@@ -193,14 +196,14 @@ function MessageItem({ m, me, ch, compact, task, inThread, highlight }: { m: Msg
     <div id={`m-${m.id}`} className={cn('group relative flex gap-3 rounded-xl px-3 transition-colors hover:bg-surface-2/70', compact ? 'py-0.5' : 'mt-2 py-1.5',
       m.pinned && 'bg-ochre/[0.07]', m.isQuestion && !m.answeredAt && 'border-l-2 border-ochre')}>
       <div className="w-9 shrink-0">
-        {compact ? <span className="invisible block pt-1 text-right text-[10px] text-muted group-hover:visible">{hm(m.createdAt)}</span>
+        {compact ? <span className="invisible block pt-1 text-right text-[10px] text-muted group-hover:visible">{fmtTime(m.createdAt, me.timezone)}</span>
           : m.authorId ? <Link href={`/people/${m.authorId}`} tabIndex={-1}><Avatar id={m.authorId} name={m.authorName} size={36} /></Link> : <Avatar name="?" size={36} />}
       </div>
       <div className="min-w-0 flex-1">
         {!compact && (
           <div className="flex flex-wrap items-baseline gap-x-2">
             <Link href={`/people/${m.authorId}`} className="text-sm font-semibold text-ink hover:underline">{m.authorName}</Link>
-            <time className="text-[11px] text-muted" dateTime={m.createdAt} title={new Date(m.createdAt).toLocaleString()}>{hm(m.createdAt)}</time>
+            <time className="text-[11px] text-muted" dateTime={m.createdAt} title={fmtDateTime(m.createdAt, me.timezone)}>{fmtTime(m.createdAt, me.timezone)}</time>
             {m.pinned && <span className="flex items-center gap-0.5 text-[11px] font-medium text-ochre"><Pin className="h-3 w-3" />Pinned</span>}
           </div>
         )}
@@ -220,10 +223,10 @@ function MessageItem({ m, me, ch, compact, task, inThread, highlight }: { m: Msg
         ) : m.body && !(m.poll && m.body === `📊 ${m.poll.question}`) && (
           <div className="whitespace-pre-wrap break-words text-[14.5px] leading-relaxed text-ink-2">
             {highlight ? <Highlighted text={plainMentions(m.body)} q={highlight} /> : <RichText text={m.body} />}
-            {m.editedAt && <span className="ml-1 text-[11px] text-muted" title={new Date(m.editedAt).toLocaleString()}>(edited)</span>}
+            {m.editedAt && <span className="ml-1 text-[11px] text-muted" title={fmtDateTime(m.editedAt, me.timezone)}>(edited)</span>}
           </div>
         )}
-        {m.poll && <PollCard poll={m.poll} canVote={ch.level >= 2 && !ch.archived} />}
+        {m.poll && <PollCard tz={me.timezone} poll={m.poll} canVote={ch.level >= 2 && !ch.archived} />}
         {m.attachments.length > 0 && (
           <div className="mt-1.5 flex flex-wrap gap-2">
             {m.attachments.map((a) => a.mime?.startsWith('image/') ? (
@@ -259,7 +262,7 @@ function MessageItem({ m, me, ch, compact, task, inThread, highlight }: { m: Msg
         {isRoot && !inThread && m.replyCount > 0 && (
           <Link href={threadHref} scroll={false} className="mt-1 inline-flex items-center gap-2 rounded-lg px-1.5 py-1 text-xs font-medium text-primary hover:bg-primary-soft">
             <span className="flex -space-x-1.5">{(m.replyPeople ?? []).slice(0, 3).map((p) => <Avatar key={p.id} id={p.id} name={p.name} size={18} ring />)}</span>
-            {m.replyCount} {m.replyCount === 1 ? 'reply' : 'replies'}<span className="font-normal text-muted">· last {m.lastReplyAt ? new Date(m.lastReplyAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</span>
+            {m.replyCount} {m.replyCount === 1 ? 'reply' : 'replies'}<span className="font-normal text-muted">· last {m.lastReplyAt ? fmtDateTime(m.lastReplyAt, me.timezone, 'd MMM, HH:mm') : ''}</span>
           </Link>
         )}
       </div>
@@ -324,7 +327,7 @@ function AgendaDialog({ messageId, onClose }: { messageId: string; onClose: () =
   );
 }
 
-function PollCard({ poll, canVote }: { poll: NonNullable<Msg['poll']>; canVote: boolean }) {
+function PollCard({ poll, canVote, tz }: { tz: string; poll: NonNullable<Msg['poll']>; canVote: boolean }) {
   const [sel, setSel] = useState<number[]>(poll.myVotes);
   const [, start] = useTransition();
   const router = useRouter();
@@ -359,7 +362,7 @@ function PollCard({ poll, canVote }: { poll: NonNullable<Msg['poll']>; canVote: 
       </ul>
       <p className="mt-2 text-[11px] text-muted">
         {poll.voters} {poll.voters === 1 ? 'person has' : 'people have'} voted{poll.multiple ? ' · several answers allowed' : ''}{poll.anonymous ? ' · anonymous' : ''}
-        {poll.closesAt && ` · ${closed ? 'closed' : 'closes'} ${new Date(poll.closesAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`}
+        {poll.closesAt && ` · ${closed ? 'closed' : 'closes'} ${fmtDateTime(poll.closesAt, tz, 'd MMM, HH:mm')}`}
         {!voted && !closed && canVote && ' · results appear after you vote'}
       </p>
     </div>
@@ -481,7 +484,7 @@ export function Composer({ channelId, threadRootId, initial, placeholder, onSend
 
 /* ----------------------------------------------------------------------------- Thread pane */
 
-export function ThreadPane({ ch, root, replies, me, draft, task }: { ch: ChannelInfo; root: Msg; replies: Msg[]; me: { id: string; name: string }; draft: string; task: TaskCtx }) {
+export function ThreadPane({ ch, root, replies, me, draft, task }: { ch: ChannelInfo; root: Msg; replies: Msg[]; me: { id: string; name: string; timezone: string }; draft: string; task: TaskCtx }) {
   const router = useRouter();
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [replies.length]);

@@ -47,7 +47,46 @@ export async function createRequest(fd: FormData) {
   });
 }
 
-/** A target group accepts, declines or marks that it has responded. Only members of that group (or request managers) may do so. */
+/** Load permitted reference options only when someone opens the response or completion form. */
+export async function outcomeChoices(id: string) {
+  return run(async () => {
+    const u = await requireMember();
+    return asUser(u.id, async tx => {
+      await requireLevel(tx, id, 3, 'collab_request');
+      return tx<{ id: string; kind: string; title: string; versions: { id: string; label: string }[] }[]>`
+        select r.id, r.kind::text, r.title,
+          coalesce((select json_agg(json_build_object('id', v.id, 'label', concat('v', v.version_number, ' · ',
+            coalesce(v.name, v.kind), ' · ', to_char(v.created_at,'YYYY-MM-DD HH24:MI'))) order by v.version_number desc)
+            from document_versions v where v.resource_id = r.id), '[]') as versions
+        from resources r where r.kind in ('document','decision','deliverable') and r.deleted_at is null
+          and r.archived_at is null and app.can_view(r.id)
+        order by lower(r.title)`;
+    });
+  });
+}
+
+// Use the existing link graph. The immutable version number is unique within a document.
+async function linkOutcome(tx: Tx, id: string, actor: string, fd: FormData) {
+  const link = async (to: string, relation: string) => {
+    await tx`insert into resource_links(from_id, to_id, relation, created_by)
+      values (${id}, ${to}, ${relation}, ${actor}) on conflict do nothing`;
+  };
+  for (const [kind, relation] of [['decision', 'Decision'], ['deliverable', 'Informs']] as const) {
+    const target = optStr(fd, kind);
+    if (!target) continue;
+    await requireLevel(tx, target, 1, kind);
+    await link(target, relation);
+  }
+  const doc = optStr(fd, 'document');
+  if (doc) {
+    await requireLevel(tx, doc, 1, 'document');
+    const [version] = await tx<{ versionNumber: number }[]>`select version_number from document_versions
+      where resource_id = ${doc} and id = ${optStr(fd, 'version')}`;
+    if (!version) throw new UserError('Choose a saved version of the selected document.');
+    await link(doc, 'Evidence v' + version.versionNumber);
+  }
+}
+
 export async function respondToRequest(id: string, groupId: string, response: 'accepted' | 'declined' | 'responded', fd?: FormData) {
   return run(async () => {
     const u = await requireUser();
@@ -61,6 +100,7 @@ export async function respondToRequest(id: string, groupId: string, response: 'a
       const next = response === 'accepted' && c.requestStatus === 'open' ? 'acknowledged' : response === 'responded' ? 'responded'
         : response === 'declined' && !(await tx`select 1 from collab_request_targets where request_id = ${id} and response_status <> 'declined'`).length ? 'declined' : c.requestStatus;
       if (next !== c.requestStatus) await tx`update collab_requests set request_status = ${next} where resource_id = ${id}`;
+      if (response === 'responded' && fd) await linkOutcome(tx, id, u.id, fd);
       const note = fd ? optStr(fd, 'note') : null;
       if (note && c.channelId) await tx`insert into messages(channel_id, author_id, body) values (${c.channelId}, ${u.id}, ${`[${response === 'accepted' ? 'Accepted' : response === 'declined' ? 'Declined' : 'Response'}] ${note}`})`;
       const [g] = await tx<{ code: string }[]>`select code from groups where id = ${groupId}`;
@@ -83,6 +123,7 @@ export async function setRequestStatus(id: string, status: string, fd?: FormData
       const requesterSide = u.groups.some((g) => g.groupId === c.requestingGroupId && g.role !== 'observer') || can(u, 'coordination.manage_requests');
       if (['completed', 'cancelled'].includes(status) && !requesterSide) throw new UserError('Only the requesting group (or a coordinator) can close or cancel a request.');
       const outcome = fd ? optStr(fd, 'outcome') : null;
+      if (status === 'completed' && fd) await linkOutcome(tx, id, u.id, fd);
       await tx`update collab_requests set request_status = ${status}, outcome = coalesce(${outcome}, outcome),
                  closed_at = case when ${status} in ('completed','declined','cancelled') then now() else null end where resource_id = ${id}`;
       await audit(tx, 'request.status_changed', { resourceId: id, groupId: c.requestingGroupId, old: { status: c.requestStatus }, new: { status, outcome } });

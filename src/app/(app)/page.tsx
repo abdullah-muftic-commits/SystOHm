@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Sparkles, AtSign, Waypoints, Megaphone, ListChecks, CalendarDays, FileText, Bookmark, Users, Activity, CircleQuestionMark, Clock, ArrowRight, BadgeCheck, CalendarCheck } from 'lucide-react';
-import { requireUser } from '@/lib/auth';
+import { Flag, Sparkles, AtSign, Waypoints, Megaphone, ListChecks, CalendarDays, FileText, Bookmark, Users, Activity, CircleQuestionMark, Clock, ArrowRight, BadgeCheck, CalendarCheck } from 'lucide-react';
+import { RsvpButtons } from '@/components/views/meetings-client';
+import { loadDeadlines } from '@/lib/coordination';
+import { requireUser, can } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { listTasks, listMeetings, listResources, listActivity, listRequests, listAnnouncements } from '@/lib/queries';
 import { Card, CardHeader, EmptyState, GroupTag, Badge, LinkButton } from '@/components/ui';
@@ -12,7 +14,7 @@ import { resourceHref, truncate } from '@/lib/utils';
 import { HomeCustomise } from './home-customise';
 import { AckButton } from './announcements/ack-button';
 
-import { HOME_WIDGETS } from '@/lib/home-widgets';
+import { HOME_WIDGETS, secondaryWidgets } from '@/lib/home-widgets';
 import { getSettings } from '@/lib/settings';
 
 export const metadata = { title: 'Home' };
@@ -23,15 +25,19 @@ function greeting(tz: string) {
   return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 }
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
+export default async function Home({ searchParams }: { searchParams: Promise<{ welcome?: string; all?: string }> }) {
   const user = await requireUser();
   if (user.isGuest) redirect('/guest');
   const sp = await searchParams;
   const tz = user.timezone;
+  const settings = await getSettings();
+  const coordinator = can(user, 'coordination.dashboard') && settings.modules.coordination !== false;
+  const led = user.groups.filter(g => ['leader', 'co_leader'].includes(g.role)).map(g => g.groupId);
+  const today = fmtDateTime(new Date(), tz, 'yyyy-MM-dd');
   const data = await asUser(user.id, async (tx) => {
     const [prefs] = await tx<{ homeLayout: { hidden?: string[]; order?: string[] } | null }[]>`select home_layout from user_preferences where user_id = ${user.id}`;
-    const tasks = await listTasks(tx, { userId: user.id, limit: 8 });
-    const meetings = await listMeetings(tx, user.id, { from: new Date(), to: new Date(Date.now() + 21 * 86400_000), limit: 6 });
+    const tasks = await listTasks(tx, { userId: user.id, limit: 6 });
+    const meetings = await listMeetings(tx, user.id, { confirmed: true, from: new Date(), to: new Date(Date.now() + 21 * 86400_000), limit: 6 });
     const docs = await listResources(tx, { kinds: ['document', 'file', 'map'], limit: 6 });
     const recent = await tx<{ id: string; kind: string; title: string; viewedAt: Date; groupCode: string | null; groupColor: string | null }[]>`
       select r.id, r.kind::text, r.title, v.viewed_at, g.code as group_code, g.color as group_color
@@ -44,15 +50,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     const mentions = await tx<{ id: string; byName: string | null; excerpt: string | null; resourceId: string | null; kind: string | null; title: string | null; createdAt: Date; messageId: string | null }[]>`
       select m.id, app.display_name(m.mentioned_by) as by_name, m.excerpt, m.resource_id, r.kind::text, r.title, m.created_at, m.message_id
         from mentions m left join resources r on r.id = m.resource_id
-       where m.mentioned_user_id = ${user.id} and m.read_at is null order by m.created_at desc limit 5`;
+       where m.mentioned_user_id = ${user.id} and m.read_at is null order by m.created_at desc`;
     const requests = await listRequests(tx, user.id, { open: true, limit: 6 });
-    const announcements = await listAnnouncements(tx, user.id, { limit: 4 });
-    const reviews = await tx<{ id: string; title: string; groupCode: string | null; groupColor: string | null; requestedAt: Date | null }[]>`
-      select r.id, r.title, g.code as group_code, g.color as group_color, d.review_requested_at as requested_at
+    const announcements = await listAnnouncements(tx, user.id, { limit: 3 });
+    // The action queue is independent of the small recent-activity previews.
+    const pendingAcks = await listAnnouncements(tx, user.id, { pendingAck: true, limit: null });
+    const awaitingMe = await listRequests(tx, user.id, { responder: true, limit: null });
+    const overdue = await listTasks(tx, { userId: user.id, overdueBefore: today, limit: null });
+    const reviews = await tx<{ id: string; title: string; groupCode: string | null; groupColor: string | null; ownerGroupId: string; owner: string | null; requestedAt: Date | null }[]>`
+      select r.id, r.title, g.code as group_code, g.color as group_color, r.owner_group_id, app.display_name(r.created_by) as owner, d.review_requested_at as requested_at
         from documents d join resources r on r.id = d.resource_id left join groups g on g.id = r.owner_group_id
        where r.status = 'under_review' and r.deleted_at is null and (r.created_by <> ${user.id} or r.created_by is null)
          and (app.is_group_leader(r.owner_group_id) or exists (select 1 from notifications n where n.user_id = ${user.id} and n.resource_id = r.id and n.type = 'review_request'))
-       order by d.review_requested_at desc nulls last limit 5`;
+       order by d.review_requested_at desc nulls last`;
     const questions = await tx<{ id: string; channelId: string; channel: string; body: string; authorName: string | null; createdAt: Date }[]>`
       select m.id, m.channel_id, r.title as channel, m.body, app.display_name(m.author_id) as author_name, m.created_at
         from messages m join resources r on r.id = m.channel_id
@@ -62,59 +72,104 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
        order by m.created_at desc limit 4`;
     const rsvp = await tx<{ id: string; title: string; startsAt: Date }[]>`
       select r.id, r.title, m.starts_at from meeting_participants p join meetings m on m.resource_id = p.meeting_id join resources r on r.id = p.meeting_id
-       where p.user_id = ${user.id} and p.rsvp = 'invited' and m.starts_at > now() and m.meeting_status <> 'cancelled' order by m.starts_at limit 4`;
+       where p.user_id = ${user.id} and p.rsvp = 'invited' and m.starts_at > now() and r.deleted_at is null and m.meeting_status <> 'cancelled' order by m.starts_at`;
     const since = user.catchUpFrom ?? new Date(Date.now() - 7 * 86400_000);
     const [{ n: newCount }] = await tx<{ n: number }[]>`select count(*)::int as n from activity_events where created_at > ${since} and actor_id is distinct from ${user.id}`;
     const activity = await listActivity(tx, { groupIds: user.groups.map((g) => g.groupId), limit: 12 });
-    return { prefs: prefs?.homeLayout ?? null, tasks, meetings, docs, recent, bookmarks, mentions, requests, announcements, reviews, questions, rsvp, newCount, activity };
+    const deadlines = coordinator ? await loadDeadlines(tx) : null;
+    const leadership = led.length ? await tx<{ id: string; title: string; owner: string | null; due: string | null; code: string }[]>`
+      select distinct r.id, r.title, g.code, c.due_date::text as due,
+        coalesce((select string_agg(app.display_name(p.user_id), ', ') from collab_request_people p
+          where p.request_id = r.id and p.side = 'responder'), 'Unassigned') as owner
+      from collab_request_targets t join groups g on g.id = t.group_id
+      join collab_requests c on c.resource_id = t.request_id join resources r on r.id = t.request_id
+      where t.group_id = any(${led}::uuid[]) and r.deleted_at is null and t.response_status in ('pending','accepted')
+        and c.request_status not in ('completed','declined','cancelled')
+      order by due nulls last` : [];
+    return { overdue, pendingAcks, awaitingMe, deadlines, leadership, prefs: prefs?.homeLayout ?? null, tasks, meetings, docs, recent, bookmarks, mentions, requests, announcements, reviews, questions, rsvp, newCount, activity };
   });
 
   // A member's own choice wins; otherwise the administrator's default set applies (empty = everything shown).
-  const homeDefault = (await getSettings()).dashboards.homeDefault;
-  const hidden = new Set(data.prefs?.hidden ?? (homeDefault.length ? HOME_WIDGETS.map((w) => w.key).filter((k) => !homeDefault.includes(k)) : []));
+  const available = HOME_WIDGETS.filter(w => (w.key !== 'followup' || coordinator) && (w.key !== 'leadership' || led.length));
+  const homeDefault = settings.dashboards.homeDefault;
+  const defaults = homeDefault.length ? available.map(w => w.key).filter(k => !homeDefault.includes(k)) : [];
+  const hidden = new Set(data.prefs?.hidden ?? defaults);
   const show = (k: string) => !hidden.has(k);
-  const pendingAcks = data.announcements.filter((a) => a.requiresAck && !a.acked);
-  const awaitingMe = data.requests.filter((r) => r.myRole?.includes('responder') && ['open', 'acknowledged', 'awaiting_input'].includes(r.requestStatus));
-  const overdue = data.tasks.filter((t) => t.dueDate && t.dueDate < new Date().toISOString().slice(0, 10));
-  const attentionCount = data.mentions.length + data.reviews.length + awaitingMe.length + pendingAcks.length + overdue.length + data.questions.length + data.rsvp.length;
+  const { pendingAcks, awaitingMe, overdue } = data;
+  const groupReviews = data.reviews.filter(x => led.includes(x.ownerGroupId));
+  const personalReviews = show('leadership') ? data.reviews.filter(x => !led.includes(x.ownerGroupId)) : data.reviews;
+  const actions = [
+    ...overdue.map((t) => (
+      <AttentionRow key={t.id} icon={<ListChecks />} tone="danger" href={`/tasks/${t.id}`} title={<>Overdue: <b>{t.title}</b></>} meta={`Was due ${t.dueDate}`} />
+    )),
+    ...data.mentions.map((m) => (
+      <AttentionRow key={m.id} icon={<AtSign />} tone="accent" href={m.resourceId && m.kind ? resourceHref(m.kind, m.resourceId) + (m.messageId ? `?m=${m.messageId}` : '') : '/inbox'}
+        title={<><b>{m.byName}</b> mentioned you{m.title ? <> in <b>{m.title}</b></> : null}</>} meta={<>{truncate(m.excerpt, 90)} · {ago(m.createdAt)}</>} />
+    )),
+    ...personalReviews.map((r) => (
+      <AttentionRow key={r.id} icon={<FileText />} tone="ochre" href={`/docs/${r.id}`} title={<>Review requested: <b>{r.title}</b></>} meta={<><GroupTag code={r.groupCode} color={r.groupColor} /> {r.requestedAt ? ago(r.requestedAt) : ''}</>} />
+    )),
+    ...awaitingMe.map((r) => (
+      <AttentionRow key={r.id} icon={<Waypoints />} tone="primary" href={`/hub/requests/${r.id}`} title={<>{r.requestingCode} asks for your input: <b>{r.title}</b></>} meta={<><StatusBadge status={r.requestStatus} map={REQUEST_STATUS} /> {r.dueDate ? `Due ${r.dueDate}` : ''}</>} />
+    )),
+    ...pendingAcks.map((a) => (
+      <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-2 hover:bg-surface-2">
+        <IconBubble tone="accent"><Megaphone /></IconBubble>
+        <Link href={`/announcements/${a.id}`} className="min-w-0 flex-[1_1_10rem] text-sm"><span className="text-ink">Please acknowledge: <b>{a.title}</b></span></Link>
+        <AckButton id={a.id} />
+      </li>
+    )),
+    ...data.rsvp.map((m) => (
+      <li key={m.id} className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 hover:bg-surface-2">
+        <IconBubble tone="info"><CalendarCheck /></IconBubble>
+        <Link href={'/meetings/' + m.id} className="min-w-0 flex-[1_1_12rem] text-sm">
+          <b>{m.title}</b><span className="block text-muted">Invitation · {fmtDateTime(m.startsAt, tz, 'EEE d MMM, HH:mm')}</span>
+        </Link>
+        <RsvpButtons id={m.id} current="invited" />
+      </li>
+    )),
+  ];
+  const attentionCount = actions.length;
   const firstName = user.fullName.split(' ')[0];
 
+  const followup = data.deadlines?.overdue ?? [];
   const widgets: Record<string, React.ReactNode> = {
-    attention: (
-      <Card key="attention" className="overflow-hidden">
-        <CardHeader title="Needs your attention" icon={<BadgeCheck />} subtitle={attentionCount ? `${attentionCount} item${attentionCount === 1 ? '' : 's'}` : undefined} />
-        <div className="px-2 pb-3">
-          {attentionCount === 0 ? (
-            <EmptyState className="mx-3 mb-2 border-none bg-success-soft/50 py-6" icon={<BadgeCheck />} title="You're all caught up">Nothing is waiting for you right now.</EmptyState>
-          ) : (
-            <ul className="space-y-0.5 stagger">
-              {data.mentions.map((m) => (
-                <AttentionRow key={m.id} icon={<AtSign />} tone="accent" href={m.resourceId && m.kind ? resourceHref(m.kind, m.resourceId) + (m.messageId ? `?m=${m.messageId}` : '') : '/inbox'}
-                  title={<><b>{m.byName}</b> mentioned you{m.title ? <> in <b>{m.title}</b></> : null}</>} meta={<>{truncate(m.excerpt, 90)} · {ago(m.createdAt)}</>} />
-              ))}
-              {data.reviews.map((r) => (
-                <AttentionRow key={r.id} icon={<FileText />} tone="ochre" href={`/docs/${r.id}`} title={<>Review requested: <b>{r.title}</b></>} meta={<><GroupTag code={r.groupCode} color={r.groupColor} /> {r.requestedAt ? ago(r.requestedAt) : ''}</>} />
-              ))}
-              {awaitingMe.map((r) => (
-                <AttentionRow key={r.id} icon={<Waypoints />} tone="primary" href={`/hub/requests/${r.id}`} title={<>{r.requestingCode} asks for your input: <b>{r.title}</b></>} meta={<><StatusBadge status={r.requestStatus} map={REQUEST_STATUS} /> {r.dueDate ? `Due ${r.dueDate}` : ''}</>} />
-              ))}
-              {pendingAcks.map((a) => (
-                <li key={a.id} className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-surface-2">
-                  <IconBubble tone="accent"><Megaphone /></IconBubble>
-                  <Link href={`/announcements/${a.id}`} className="min-w-0 flex-1 text-sm"><span className="text-ink">Please acknowledge: <b>{a.title}</b></span></Link>
-                  <AckButton id={a.id} />
-                </li>
-              ))}
-              {data.rsvp.map((m) => (
-                <AttentionRow key={m.id} icon={<CalendarCheck />} tone="info" href={`/meetings/${m.id}`} title={<>Reply to invitation: <b>{m.title}</b></>} meta={fmtDateTime(m.startsAt, tz, 'EEE d MMM, HH:mm')} />
-              ))}
-              {overdue.map((t) => (
-                <AttentionRow key={t.id} icon={<ListChecks />} tone="danger" href={`/tasks/${t.id}`} title={<>Overdue: <b>{t.title}</b></>} meta={`Was due ${t.dueDate}`} />
-              ))}
+    followup: <Card key="followup">
+      <CardHeader title="Needs follow-up" icon={<Flag />} action={<Link className="text-sm text-primary" href="/coordination">Coordination centre →</Link>} />
+      <ul className="px-2 pb-3">{followup.slice(0, 5).map(x => <AttentionRow key={x.id} icon={<Clock />} tone="danger" href={resourceHref(x.kind, x.id)}
+        title={x.title} meta={[x.groupCode, x.who || 'Unassigned', 'Overdue ' + fmtDateTime(x.date, tz, 'd MMM')].filter(Boolean).join(' · ')} />)}
+        {!followup.length && <li className="px-3 text-sm text-muted">No overdue work in your groups.</li>}</ul>
+      {followup.length > 5 && <Link className="block px-5 pb-4 text-sm" href="/coordination?show=all#overdue">Review all {followup.length} overdue items →</Link>}
+    </Card>,
+    leadership: <Card key="leadership">
+      <CardHeader title="Group reviews and requests" icon={<Users />} action={<Link className="text-sm" href="/hub">Open Hub →</Link>} />
+      <ul className="px-2 pb-3">
+        {data.leadership.map(x => <AttentionRow key={x.id + x.code} icon={<Waypoints />} tone="accent" href={'/hub/requests/' + x.id}
+          title={x.title} meta={x.code + ' · ' + x.owner + ' · ' + (x.due ? 'Due ' + x.due : 'No deadline')} />)}
+        {groupReviews.map(x => <AttentionRow key={x.id} icon={<FileText />} tone="ochre"
+          href={'/docs/' + x.id} title={x.title} meta={[x.groupCode, x.owner, 'Review requested', x.requestedAt && ago(x.requestedAt)].filter(Boolean).join(' · ')} />)}
+        {!data.leadership.length && !groupReviews.length && <li className="px-3 text-sm text-muted">No pending reviews or incoming requests.</li>}
+      </ul>
+    </Card>,
+    questions: <Card key="questions">
+      <CardHeader title="Open group questions" icon={<CircleQuestionMark />} action={<Link href="/messages" className="text-sm">Messages →</Link>} />
+      <ul className="px-2 pb-3">
               {data.questions.map((q) => (
                 <AttentionRow key={q.id} icon={<CircleQuestionMark />} tone="ochre" href={`/messages/${q.channelId}?m=${q.id}`} title={<>Unanswered question in <b>#{q.channel}</b></>} meta={<>{q.authorName}: “{truncate(q.body.replace(/@\[([^\]]+)\]\([^)]+\)/g, '@$1'), 80)}”</>} />
               ))}
-            </ul>
+        {!data.questions.length && <li className="px-3 text-sm text-muted">No unanswered questions in your groups.</li>}
+      </ul>
+    </Card>,
+    attention: (
+      <Card key="attention" className="overflow-hidden">
+        <CardHeader title="Needs a response" icon={<BadgeCheck />} subtitle={attentionCount ? `${attentionCount} item${attentionCount === 1 ? '' : 's'}` : undefined} />
+        <div className="px-2 pb-3">
+          {attentionCount === 0 ? (
+            <EmptyState className="mx-3 mb-2 border-none bg-success-soft/50 py-6" icon={<BadgeCheck />} title="You're all caught up">No personal replies are due.</EmptyState>
+          ) : (
+            <><ul className="space-y-1">
+              {sp.all === 'attention' ? actions : actions.slice(0, 5)}
+            </ul>{attentionCount > 5 && <Link className="block px-3 pt-3 text-sm font-semibold text-primary" href={sp.all === 'attention' ? '/' : '/?all=attention'}>{sp.all === 'attention' ? "Show fewer" : "View all " + attentionCount}</Link>}</>
           )}
         </div>
       </Card>
@@ -122,13 +177,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     tasks: (
       <Card key="tasks">
         <CardHeader title="My tasks" icon={<ListChecks />} action={<Link href="/tasks" className="text-xs text-primary hover:underline">All tasks →</Link>} />
-        <div className="px-2 pb-3">{data.tasks.length ? data.tasks.slice(0, 6).map((t) => <TaskItem key={t.id} t={t} />) : <EmptyState className="mx-3 mb-2" title="No open tasks">Tasks assigned to you appear here.</EmptyState>}</div>
+        <div className="px-2 pb-3">{data.tasks.length ? data.tasks.map((t) => <TaskItem interactive key={t.id} t={t} />) : <EmptyState className="mx-3 mb-2" title="No open tasks">Tasks assigned to you appear here.</EmptyState>}</div>
       </Card>
     ),
     meetings: (
       <Card key="meetings">
-        <CardHeader title="Upcoming meetings" icon={<CalendarDays />} subtitle={`Shown in your time zone (${tz})`} action={<Link href="/calendar" className="text-xs text-primary hover:underline">Calendar →</Link>} />
-        <div className="px-2 pb-3">{data.meetings.length ? data.meetings.map((m) => <MeetingItem key={m.id} m={m} tz={tz} />) : <EmptyState className="mx-3 mb-2" title="No meetings in the next three weeks" />}</div>
+        <CardHeader title="Confirmed meetings" icon={<CalendarDays />} subtitle={`Shown in your time zone (${tz})`} action={<Link href="/calendar" className="text-xs text-primary hover:underline">Calendar →</Link>} />
+        <div className="px-2 pb-3">{data.meetings.length ? data.meetings.map((m) => <MeetingItem key={m.id} m={m} tz={tz} />) : <p className="px-3 pb-2 text-sm text-muted">No confirmed meetings in the next three weeks. <Link href="/calendar?view=list" className="underline">Browse group events</Link></p>}</div>
       </Card>
     ),
     announcements: (
@@ -136,7 +191,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
         <CardHeader title="Announcements" icon={<Megaphone />} action={<Link href="/announcements" className="text-xs text-primary hover:underline">All →</Link>} />
         <div className="space-y-2 px-4 pb-4">
           {data.announcements.length === 0 && <p className="text-sm text-muted">No announcements.</p>}
-          {data.announcements.slice(0, 3).map((a) => (
+          {data.announcements.map((a) => (
             <Link key={a.id} href={`/announcements/${a.id}`} className="block rounded-xl border border-line bg-surface-2/40 p-3 transition hover:border-accent/40 hover:bg-surface-2">
               <div className="flex items-center gap-2">
                 {a.importance !== 'normal' && <Badge tone={a.importance === 'urgent' ? 'danger' : 'accent'}>{a.importance === 'urgent' ? 'Urgent' : 'Important'}</Badge>}
@@ -205,9 +260,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     ),
   };
 
-  const order = [...(data.prefs?.order ?? []), ...HOME_WIDGETS.map((w) => w.key)].filter((k, i, a) => a.indexOf(k) === i && k in widgets);
+  const order = [...(data.prefs?.order ?? []), ...available.map((w) => w.key)].filter((k, i, a) => a.indexOf(k) === i && available.some(w => w.key === k));
   const visible = order.filter(show);
-  const main = visible.filter((k) => ['attention', 'tasks', 'documents', 'activity', 'requests'].includes(k));
+  const main = visible.filter((k) => !secondaryWidgets.has(k));
   const side = visible.filter((k) => !main.includes(k));
 
   return (
@@ -218,23 +273,26 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
           <p className="mt-1 text-sm text-ink-2">Three quick steps: <Link href="/settings" className="underline">complete your profile</Link> so colleagues can find your expertise, open your <Link href={user.groups[0] ? `/wg/${user.groups[0].slug}` : '/people'} className="underline">Working Group</Link>, and read the <Link href="/help" className="underline">short guide</Link>.</p>
         </div>
       )}
-      <header className="mb-7 flex flex-col gap-4 md:flex-row md:items-end md:justify-between animate-rise">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-line bg-gradient-to-br from-primary-soft/70 to-surface p-5 sm:p-7 animate-rise [&>div:first-child]:flex-[1_1_24rem]">
         <div>
           <p className="text-sm text-muted">{fmtDateTime(new Date(), tz, 'EEEE d MMMM yyyy')}</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold text-ink sm:text-[2.35rem]">{greeting(tz)}, {firstName}.</h1>
+          <h1 className="mt-1 font-display text-[1.9rem] leading-tight font-medium text-ink sm:text-[2.8rem]">{greeting(tz)}, {firstName}.</h1>
           <p className="mt-1.5 text-ink-2">
-            {attentionCount > 0 ? <>You have <b className="text-accent">{attentionCount} thing{attentionCount === 1 ? '' : 's'}</b> waiting for you</> : 'Nothing urgent is waiting for you'}
-            {data.meetings[0] ? <>, and your next meeting is <Link className="underline-grow font-medium text-ink" href={`/meetings/${data.meetings[0].id}`}>{data.meetings[0].title}</Link> on {fmtDateTime(data.meetings[0].startsAt, tz, 'EEEE')}.</> : '.'}
+            {attentionCount > 0 ? <>You have <b className="text-accent">{attentionCount} item{attentionCount === 1 ? '' : 's'}</b> waiting for you</> : 'No personal replies are due'}
+            {data.meetings[0] ? <>, and your next confirmed meeting is <Link className="underline-grow font-medium text-ink" href={`/meetings/${data.meetings[0].id}`}>{data.meetings[0].title}</Link> on {fmtDateTime(data.meetings[0].startsAt, tz, 'EEEE d MMM, HH:mm')}.</> : '.'}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <LinkButton href="/catch-up" variant="accent"><Sparkles className="h-4 w-4" /> Catch up{data.newCount > 0 && <span className="rounded-full bg-white/25 px-1.5 text-xs">{data.newCount}</span>}</LinkButton>
-          <HomeCustomise widgets={HOME_WIDGETS.map((w) => ({ ...w }))} hidden={[...hidden]} order={order} />
+          <HomeCustomise defaults={defaults} widgets={available.map((w) => ({ ...w }))} hidden={[...hidden]} order={order} />
         </div>
       </header>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <div className="space-y-5 stagger">{main.map((k) => widgets[k])}</div>
-        <div className="space-y-5 stagger">{side.map((k) => widgets[k])}</div>
+      <div className={'home-stream flex min-w-0 flex-col gap-5 ' + (main.length && side.length ? 'lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]' : '')}>
+        {[main, side].filter(col => col.length).map(col => (
+          <div key={col[0]} className="contents lg:block lg:min-w-0 lg:space-y-5">
+            {col.map(k => <div key={k} className="min-w-0" style={{ order: visible.indexOf(k) }}>{widgets[k]}</div>)}
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -254,7 +312,7 @@ function AttentionRow({ icon, tone, href, title, meta }: { icon: React.ReactNode
       <Link href={href} className="flex items-center gap-3 rounded-xl px-3 py-2 transition hover:bg-surface-2">
         <IconBubble tone={tone}>{icon}</IconBubble>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm text-ink [&_b]:font-semibold">{title}</span>
+          <span className="line-clamp-2 text-sm text-ink [&_b]:font-semibold">{title}</span>
           {meta && <span className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted">{meta}</span>}
         </span>
         <ArrowRight className="h-4 w-4 text-muted" />

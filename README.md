@@ -48,7 +48,7 @@ automatically with fictional demo data; see [.devcontainer/README.md](.devcontai
 
 ```bash
 npm test                 # Vitest: permission policies against the real database + unit tests
-npm run test:e2e         # Playwright: the 16 acceptance tests of the specification (app must be running)
+npm run test:e2e         # Playwright: 16 acceptance scenarios and 3 redesign regression tests (app must be running)
 bash scripts/verify-backup.sh    # restores a fresh backup into a scratch database and compares it
 bash scripts/verify-restart.sh snapshot && <restart> && bash scripts/verify-restart.sh compare
 ```

@@ -1,3 +1,4 @@
+import { ViewPreference, ViewLink } from './view-preference';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, CalendarDays, Flag, Milestone, ListChecks, Download } from 'lucide-react';
 import type { CurrentUser } from '@/lib/auth';
@@ -41,11 +42,12 @@ export async function CalendarView({ u, groupId, base, sp, defaultView = 'month'
   const icon = (e: CalEvent) => e.kind === 'task' ? <ListChecks className="h-3 w-3 shrink-0" /> : e.kind === 'deliverable' ? <Flag className="h-3 w-3 shrink-0" /> : e.kind === 'milestone' ? <Milestone className="h-3 w-3 shrink-0" /> : null;
   return (
     <div className="space-y-4">
+      <ViewPreference section="calendar" userId={u.id} explicit={!!sp.view} />
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex rounded-xl border border-line bg-surface p-1 text-sm">
-          {[['month', 'Month'], ['list', 'Upcoming']].map(([k, l]) => <Link key={k} href={qs({ view: k === defaultView ? undefined : k })} className={cn('rounded-lg px-3 py-1', view === k ? 'bg-primary-soft font-medium text-primary' : 'text-muted hover:text-ink')}>{l}</Link>)}
+        <div className="flex flex-wrap rounded-xl border border-line bg-surface p-1 text-sm">
+          {[['month', 'Month'], ['list', 'Upcoming']].map(([k, l]) => <ViewLink section="calendar" value={k} userId={u.id} key={k} href={qs({ view: k })} className={cn('rounded-lg px-3 py-1', view === k ? 'bg-primary-soft font-medium text-primary' : 'text-muted hover:text-ink')}>{l}</ViewLink>)}
         </div>
-        {!groupId && <div className="flex rounded-xl border border-line bg-surface p-1 text-sm">
+        {!groupId && <div className="flex flex-wrap rounded-xl border border-line bg-surface p-1 text-sm">
           {[['', 'Everything I can see'], ['mine', 'Only mine']].map(([k, l]) => <Link key={k} href={qs({ scope: k || undefined })} className={cn('rounded-lg px-3 py-1', (sp.scope ?? '') === k ? 'bg-accent-soft font-medium text-accent' : 'text-muted hover:text-ink')}>{l}</Link>)}
         </div>}
         {view === 'month' && (
