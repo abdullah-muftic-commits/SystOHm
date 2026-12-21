@@ -1,7 +1,6 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { FileUp } from 'lucide-react';
 import { Dialog, useToast } from '@/components/ui-client';
 import { Field, Input, Select, btn } from '@/components/ui';
 import { importDocument } from '@/app/(app)/docs/actions';
@@ -15,7 +14,7 @@ export function ImportDocument({ groupId }: { groupId?: string }) {
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setWarnings(null); }} title="Import a document"
       description="Word (.docx), Markdown (.md), HTML or plain text become editable, collaborative documents. Layout-specific features are not carried over — you will see what was left out."
-      trigger={<button className={btn('secondary', 'sm')}><FileUp className="h-4 w-4" />Import</button>}>
+      trigger={<button className={btn('secondary', 'sm')}>Import</button>}>
       <form className="space-y-3" onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);

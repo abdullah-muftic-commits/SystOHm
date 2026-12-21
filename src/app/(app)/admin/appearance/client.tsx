@@ -1,7 +1,7 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { GripVertical, Eye, EyeOff, Save, ImageUp, Trash, House, Sparkles, Inbox, MessagesSquare, Waypoints, CalendarDays, ListChecks, FolderOpen, Gavel, Flag, Network, Users, LayoutTemplate, Database } from 'lucide-react';
+import { Save, House, Sparkles, Inbox, MessagesSquare, Waypoints, CalendarDays, ListChecks, FolderOpen, Gavel, Flag, Network, Users, LayoutTemplate, Database } from 'lucide-react';
 import { ActionForm, SubmitButton, useToast } from '@/components/ui-client';
 import { Field, Input, btn } from '@/components/ui';
 import { saveBranding, saveNavigation, saveModules, saveDashboards } from '../actions';
@@ -48,19 +48,19 @@ export function BrandingForm({ b }: { b: Branding }) {
         <div>
           <div className="mb-1.5 text-sm font-medium text-ink">Logo image</div>
           <div className="flex flex-wrap items-center gap-2">
-            <label className={btn('secondary', 'sm', 'cursor-pointer')}><ImageUp className="h-3.5 w-3.5" />Upload PNG, JPEG or WebP
+            <label className={btn('secondary', 'sm', 'cursor-pointer')}>Upload PNG, JPEG or WebP
               <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => {
                 const f = e.target.files?.[0]; setErr(null); if (!f) return;
                 if (f.size > 200_000) { setErr('Please use an image under 200 KB.'); return; }
                 const r = new FileReader(); r.onload = () => setLogo(String(r.result)); r.readAsDataURL(f);
               }} /></label>
-            {logo && <button type="button" className={btn('ghost', 'sm')} onClick={() => setLogo(null)}><Trash className="h-3.5 w-3.5" />Remove</button>}
+            {logo && <button type="button" className={btn('ghost', 'sm')} onClick={() => setLogo(null)}>Remove</button>}
             {err && <span className="text-xs text-danger">{err}</span>}
           </div>
           <input type="hidden" name="logo_data" value={logo && logo !== b.logoDataUrl ? logo : ''} />
           {!logo && b.logoDataUrl && <input type="hidden" name="remove_logo" value="on" />}
         </div>
-        <div className="flex justify-end"><SubmitButton><Save className="h-4 w-4" />Save branding</SubmitButton></div>
+        <div className="flex justify-end"><SubmitButton>Save branding</SubmitButton></div>
       </ActionForm>
       <div className="lg:sticky lg:top-24 lg:self-start">
         <div className="mb-2 text-xs font-medium text-muted">Live preview</div>
@@ -106,11 +106,11 @@ export function NavigationEditor({ items }: { items: string[] }) {
             <li key={k} draggable onDragStart={() => setDrag(k)} onDragEnd={() => setDrag(null)} onDragOver={(e) => { e.preventDefault(); if (drag && drag !== k) move(drag, i); }}
               className={cn('flex items-center gap-3 rounded-xl border bg-surface px-3 py-2 transition-[border-color,opacity,transform]', drag === k ? 'scale-[0.98] border-accent opacity-60' : 'border-line hover:border-line-strong', !on && 'opacity-55')}>
               <button type="button" className="cursor-grab text-muted active:cursor-grabbing" aria-label={`Move ${m.label}`}
-                onKeyDown={(e) => { if (e.key === 'ArrowUp' && i > 0) { e.preventDefault(); move(k, i - 1); } if (e.key === 'ArrowDown' && i < order.length - 1) { e.preventDefault(); move(k, i + 1); } }}><GripVertical className="h-4 w-4" /></button>
-              <m.icon className="h-4 w-4 text-ink-2" /><span className="flex-1 text-sm text-ink">{m.label}</span>
+                onKeyDown={(e) => { if (e.key === 'ArrowUp' && i > 0) { e.preventDefault(); move(k, i - 1); } if (e.key === 'ArrowDown' && i < order.length - 1) { e.preventDefault(); move(k, i + 1); } }}>Move</button>
+              <span className="flex-1 text-sm text-ink">{m.label}</span>
               {m.fixed ? <span className="text-[11px] text-muted">always shown</span> : (
                 <button type="button" onClick={() => setShown((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; })} className={btn('ghost', 'xs')} aria-pressed={on} aria-label={on ? `Hide ${m.label}` : `Show ${m.label}`}>
-                  {on ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}{on ? 'Shown' : 'Hidden'}</button>
+                  {on ? 'Shown' : 'Hidden'}</button>
               )}
             </li>
           );
@@ -118,7 +118,7 @@ export function NavigationEditor({ items }: { items: string[] }) {
       </ul>
       <div className="mt-4 flex items-center justify-between gap-3">
         <p className="text-xs text-muted">Drag, or focus a handle and use ↑ ↓. Hidden items stay reachable by link and search.</p>
-        <button className={btn('primary')} disabled={pending} onClick={() => start(async () => { const r = await saveNavigation(order.filter((k) => shown.has(k))); if (!r.ok) toast('error', r.error); else { toast('success', 'Navigation saved'); router.refresh(); } })}><Save className="h-4 w-4" />Save navigation</button>
+        <button className={btn('primary')} disabled={pending} onClick={() => start(async () => { const r = await saveNavigation(order.filter((k) => shown.has(k))); if (!r.ok) toast('error', r.error); else { toast('success', 'Navigation saved'); router.refresh(); } })}>Save navigation</button>
       </div>
     </div>
   );
@@ -145,7 +145,7 @@ export function ModulesForm({ modules }: { modules: Record<string, boolean> }) {
         ))}
       </div>
       <p className="text-xs text-muted">Turning a module off hides it from navigation and creation menus. No data is deleted; turning it back on restores everything.</p>
-      <div className="flex justify-end"><SubmitButton><Save className="h-4 w-4" />Save modules</SubmitButton></div>
+      <div className="flex justify-end"><SubmitButton>Save modules</SubmitButton></div>
     </ActionForm>
   );
 }
@@ -172,7 +172,7 @@ export function DashboardsForm({ coordination, home, homeWidgets }: { coordinati
           <p className="mb-2 text-xs text-muted">Applies to members who have not customised their own homepage. Leave all unticked to show everything.</p>
           {homeWidgets.map((w) => <Check key={w.key} name="home" value={w.key} label={w.label} defaultChecked={home.includes(w.key)} />)}</fieldset>
       </div>
-      <div className="flex justify-end"><SubmitButton><Save className="h-4 w-4" />Save dashboards</SubmitButton></div>
+      <div className="flex justify-end"><SubmitButton>Save dashboards</SubmitButton></div>
     </ActionForm>
   );
 }

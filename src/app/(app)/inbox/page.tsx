@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Inbox, AtSign, ListChecks, Waypoints, CalendarDays, Gavel, Megaphone, FileCheck2, MessageSquare, Users, Bell, Settings, MessagesSquare, BadgeCheck } from 'lucide-react';
+import { Inbox, AtSign, ListChecks, Waypoints, CalendarDays, Gavel, Megaphone, FileCheck2, MessageSquare, Users, Bell, MessagesSquare, BadgeCheck } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { PageHeader, Card, EmptyState, Tabs, Avatar, LinkButton } from '@/components/ui';
@@ -68,9 +68,9 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   return (
     <div className="mx-auto max-w-4xl">
       <InboxLive />
-      <PageHeader icon={<Inbox />} eyebrow="For you" title="Inbox"
+      <PageHeader eyebrow="For you" title="Inbox"
         subtitle="Everything that needs you, in one place. You only receive notifications about items you are allowed to see."
-        actions={<><MarkAllRead types={types ?? undefined} disabled={unread(types ?? undefined) === 0} /><LinkButton href="/settings?tab=notifications" variant="ghost" size="sm"><Settings className="h-4 w-4" />Preferences</LinkButton></>} />
+        actions={<><MarkAllRead types={types ?? undefined} disabled={unread(types ?? undefined) === 0} /><LinkButton href="/settings?tab=notifications" variant="ghost" size="sm">Preferences</LinkButton></>} />
       <Tabs active={filter} items={Object.entries(FILTERS).map(([k, f]) => ({ key: k, href: k === 'all' ? '/inbox' : `/inbox?f=${k}`, label: f.label, count: k === 'all' ? undefined : unread(f.types) }))} />
       {data.prefs && (data.prefs.quietHours?.enabled || data.prefs.digest !== 'off') && (
         <p className="-mt-3 mb-5 text-xs text-muted">
@@ -79,7 +79,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         </p>
       )}
       {data.rows.length === 0 ? (
-        <EmptyState icon={<Inbox />} title={filter === 'unread' ? 'You are all caught up' : 'Nothing here yet'}>
+        <EmptyState title={filter === 'unread' ? 'You are all caught up' : 'Nothing here yet'}>
           {filter === 'unread' ? 'New mentions, assignments and requests will show up here.' : 'When someone mentions you, assigns you a task or asks your group for help, it appears here.'}
           <div className="mt-4"><Link href="/catch-up" className="text-sm font-medium text-primary hover:underline">See what happened while you were away →</Link></div>
         </EmptyState>
@@ -96,8 +96,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                     <div key={n.id} className={`group relative flex items-start gap-3 px-4 py-3 transition hover:bg-surface-2 ${n.readAt ? '' : 'bg-accent-soft/40'}`}>
                       {!n.readAt && <span className="absolute left-1.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-accent"><span className="sr-only">Unread</span></span>}
                       <div className="relative mt-0.5 shrink-0">
-                        {n.actorId ? <Avatar id={n.actorId} name={n.actorName} size={34} /> : <span className="grid h-[34px] w-[34px] place-items-center rounded-full bg-surface-3 text-muted"><Icon className="h-4 w-4" /></span>}
-                        {n.actorId && <span className="absolute -bottom-1 -right-1 grid h-[18px] w-[18px] place-items-center rounded-full border-2 border-surface text-white" style={{ background: t.color }}><Icon className="h-2.5 w-2.5" /></span>}
+                        {n.actorId ? <Avatar id={n.actorId} name={n.actorName} size={34} /> : null}
+                        {n.actorId && <span className="absolute -bottom-1 -right-1 grid h-[18px] w-[18px] place-items-center rounded-full border-2 border-surface text-white" style={{ background: t.color }}></span>}
                       </div>
                       <Link href={`/inbox/open/${n.id}`} prefetch={false} className="min-w-0 flex-1 after:absolute after:inset-0">
                         <div className={`text-sm leading-snug ${n.readAt ? 'text-ink-2' : 'font-medium text-ink'}`}>

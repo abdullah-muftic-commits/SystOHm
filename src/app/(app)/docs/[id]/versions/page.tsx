@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronRight, GitCompareArrows } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { getResource } from '@/lib/resources';
@@ -36,8 +35,8 @@ export default async function Versions({ params, searchParams }: { params: Promi
   const label = (v: string) => v === 'current' ? 'Current text' : `Version ${versions.find((x) => x.id === v)?.versionNumber ?? '?'}`;
   return (
     <div className="mx-auto max-w-6xl">
-      <nav className="mb-3 flex items-center gap-1 text-xs text-muted"><Link href={`/docs/${id}`} className="hover:text-ink">{r.title}</Link><ChevronRight className="h-3 w-3" />Versions</nav>
-      <PageHeader title="Version history" subtitle="Every save is kept. Compare any two versions or restore an earlier one — restoring is itself recorded and can be undone." icon={<GitCompareArrows />} />
+      <nav className="mb-3 flex items-center gap-1 text-xs text-muted"><Link href={`/docs/${id}`} className="hover:text-ink">{r.title}</Link>Versions</nav>
+      <PageHeader title="Version history" subtitle="Every save is kept. Compare any two versions or restore an earlier one — restoring is itself recorded and can be undone." />
       <div className="grid gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <Card className="max-h-[75vh] overflow-y-auto p-2">
           <ol className="space-y-1">

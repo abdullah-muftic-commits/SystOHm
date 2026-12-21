@@ -1,6 +1,6 @@
 import { ViewPreference, ViewLink } from './view-preference';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, CalendarDays, Flag, Milestone, ListChecks, Download } from 'lucide-react';
+import { Milestone } from 'lucide-react';
 import type { CurrentUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { calendarEvents, type CalEvent } from '@/lib/meetings';
@@ -39,7 +39,7 @@ export async function CalendarView({ u, groupId, base, sp, defaultView = 'month'
   for (const e of data.events) { const k = e.allDay ? new Date(e.start).toISOString().slice(0, 10) : dayKey(new Date(e.start)); byDay.set(k, [...(byDay.get(k) ?? []), e]); }
   const today = dayKey(new Date());
   const groups = u.groups.filter((g) => g.role !== 'observer').map((g) => ({ id: g.groupId, code: g.code, name: g.name }));
-  const icon = (e: CalEvent) => e.kind === 'task' ? <ListChecks className="h-3 w-3 shrink-0" /> : e.kind === 'deliverable' ? <Flag className="h-3 w-3 shrink-0" /> : e.kind === 'milestone' ? <Milestone className="h-3 w-3 shrink-0" /> : null;
+  const icon = (e: CalEvent) => e.kind === 'task' ? null : e.kind === 'deliverable' ? null : e.kind === 'milestone' ? null : null;
   return (
     <div className="space-y-4">
       <ViewPreference section="calendar" userId={u.id} explicit={!!sp.view} />
@@ -52,9 +52,9 @@ export async function CalendarView({ u, groupId, base, sp, defaultView = 'month'
         </div>}
         {view === 'month' && (
           <div className="flex items-center gap-1">
-            <Link href={qs({ month: ym(prev) })} className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></Link>
+            <Link href={qs({ month: ym(prev) })} className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Previous month">Previous month</Link>
             <h2 className="min-w-36 text-center font-display text-lg text-ink">{m0.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</h2>
-            <Link href={qs({ month: ym(next) })} className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Next month"><ChevronRight className="h-4 w-4" /></Link>
+            <Link href={qs({ month: ym(next) })} className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Next month">Next month</Link>
             <Link href={qs({ month: undefined })} className="ml-1 rounded-lg border border-line px-2 py-1 text-xs text-muted hover:text-ink">Today</Link>
           </div>
         )}
@@ -104,16 +104,16 @@ export async function CalendarView({ u, groupId, base, sp, defaultView = 'month'
             })}
           </div>
         </Card>
-      ) : data.upcoming.length === 0 ? <EmptyState icon={<CalendarDays />} title="Nothing scheduled">Upcoming meetings and events appear here.</EmptyState> : (
+      ) : data.upcoming.length === 0 ? <EmptyState title="Nothing scheduled">Upcoming meetings and events appear here.</EmptyState> : (
         <Card className="divide-y divide-line p-1">{data.upcoming.map((m) => <MeetingItem key={m.id} m={m} tz={u.timezone} />)}</Card>
       )}
       <div className="flex flex-wrap gap-4 text-xs text-muted">
         <span className="flex items-center gap-1"><span className="h-2.5 w-4 rounded bg-primary" />Meetings (group colour)</span>
-        <span className="flex items-center gap-1"><ListChecks className="h-3 w-3" />Task due</span>
-        <span className="flex items-center gap-1"><Flag className="h-3 w-3" />Deliverable due</span>
-        <span className="flex items-center gap-1"><Milestone className="h-3 w-3" />Milestone</span>
+        <span className="flex items-center gap-1">Task due</span>
+        <span className="flex items-center gap-1">Deliverable due</span>
+        <span className="flex items-center gap-1">Milestone</span>
       </div>
-      {!groupId && <Card><CardHeader title="Add to your own calendar" icon={<Download />} /><div className="px-5 pb-5"><CalendarFeed enabled={data.feed} /></div></Card>}
+      {!groupId && <Card><CardHeader title="Add to your own calendar" /><div className="px-5 pb-5"><CalendarFeed enabled={data.feed} /></div></Card>}
     </div>
   );
 }

@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { Pencil, Plus } from 'lucide-react';
 import { ActionForm, Dialog, SubmitButton } from '@/components/ui-client';
 import { PeoplePicker } from '@/components/resource-client';
 import { Card, Field, Input, Select, Textarea, btn } from '@/components/ui';
@@ -10,7 +9,7 @@ import { CREDIT_ROLES } from '@/lib/labels';
 export function DeliverableEditor({ id, values, periods, outputs }: { id: string; values: { description: string | null; dueDate: string | null; method: string; manual: number | null; periodId: string | null; status: string; finalOutputId: string | null; responsible: { id: string; name: string } | null }; periods: { id: string; code: string }[]; outputs: { id: string; title: string }[] }) {
   const [open, setOpen] = useState(false);
   const [method, setMethod] = useState(values.method);
-  if (!open) return <button onClick={() => setOpen(true)} className={btn('ghost', 'sm')}><Pencil className="h-3.5 w-3.5" />Edit details, progress and status</button>;
+  if (!open) return <button onClick={() => setOpen(true)} className={btn('ghost', 'sm')}>Edit details, progress and status</button>;
   return (
     <Card className="p-5 animate-rise">
       <ActionForm action={updateDeliverable.bind(null, id)} onSuccess={() => setOpen(false)} className="space-y-3">
@@ -36,7 +35,7 @@ export function DeliverableEditor({ id, values, periods, outputs }: { id: string
 
 export function ContributorEditor({ id }: { id: string }) {
   return (
-    <Dialog title="Record a contribution" description="Choose the CRediT roles that describe what the person did. Clear all roles to remove them." trigger={<button className={btn('ghost', 'sm')}><Plus className="h-4 w-4" />Record contribution</button>}>
+    <Dialog title="Record a contribution" description="Choose the CRediT roles that describe what the person did. Clear all roles to remove them." trigger={<button className={btn('ghost', 'sm')}>Record contribution</button>}>
       <ActionForm action={setContributor.bind(null, id)} className="space-y-3">
         <Field label="Person"><PeoplePicker name="user_id" single /></Field>
         <div className="grid gap-1.5 sm:grid-cols-2">{CREDIT_ROLES.map((c) => <label key={c} className="flex items-center gap-2 text-sm"><input type="checkbox" name="credit_roles" value={c} />{c}</label>)}</div>

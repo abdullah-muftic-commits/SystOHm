@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Drama } from 'lucide-react';
 import { Menu, MenuItem, MenuLabel } from '@/components/ui-client';
 import { demoSwitch } from '@/app/(auth)/actions';
 
@@ -9,7 +8,7 @@ export function DemoSwitcher({ currentId }: { currentId: string }) {
   const [accounts, setAccounts] = useState<{ id: string; name: string; role: string }[]>([]);
   useEffect(() => { fetch('/api/demo-accounts').then((r) => (r.ok ? r.json() : [])).then(setAccounts).catch(() => {}); }, []);
   return (
-    <Menu trigger={<button className="flex h-9 items-center gap-1.5 rounded-xl border border-dashed border-ochre/60 bg-ochre-soft px-2.5 text-xs font-medium text-ochre hover:brightness-95" title="Demo: switch role"><Drama className="h-4 w-4" /><span className="hidden md:inline">Demo role</span></button>}>
+    <Menu trigger={<button className="flex h-9 items-center gap-1.5 rounded-xl border border-dashed border-ochre/60 bg-ochre-soft px-2.5 text-xs font-medium text-ochre hover:brightness-95" title="Demo: switch role"><span className="hidden md:inline">Demo role</span></button>}>
       <MenuLabel>Demonstration only — view as</MenuLabel>
       <div className="max-h-[60vh] overflow-y-auto">
         {accounts.map((a) => (

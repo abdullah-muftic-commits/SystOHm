@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Plus, Send, Check, X, MessageSquareReply } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { ActionForm, Dialog, SubmitButton } from '@/components/ui-client';
 import { PeoplePicker } from '@/components/resource-client';
 import { Field, Input, Select, Textarea, btn } from '@/components/ui';
@@ -16,7 +16,7 @@ export function NewRequestButton({ myGroups, allGroups, openInitially, defaultTa
   const [targets, setTargets] = useState<string[]>(defaultTarget ? [defaultTarget] : []);
   return (
     <Dialog open={open} onOpenChange={setOpen} wide title="Ask another group for help" description="A structured request is visible to the groups involved, has its own discussion channel, and is tracked until it is closed."
-      trigger={<button className={btn('primary', 'sm')}><Plus className="h-4 w-4" />New request</button>}>
+      trigger={<button className={btn('primary', 'sm')}>New request</button>}>
       <ActionForm action={createRequest} className="space-y-4">
         <Field label="What do you need?" required><Input name="title" required autoFocus placeholder="e.g. Review of our interview guide by WG3" /></Field>
         <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
@@ -45,7 +45,7 @@ export function NewRequestButton({ myGroups, allGroups, openInitially, defaultTa
           <Field label="Needed by"><Input type="date" name="due_date" /></Field>
         </div>
         <Field label="Specific people to involve (optional)" hint="Their group leaders are always notified."><PeoplePicker name="responders" /></Field>
-        <div className="flex justify-end"><SubmitButton><Send className="h-4 w-4" />Send request</SubmitButton></div>
+        <div className="flex justify-end"><SubmitButton>Send request</SubmitButton></div>
       </ActionForm>
     </Dialog>
   );
@@ -91,9 +91,9 @@ export function TargetResponse({ id, groupId, code, status }: { id: string; grou
   const title = mode === 'accepted' ? `Accept on behalf of ${code}` : mode === 'declined' ? `Decline on behalf of ${code}` : `Record ${code}'s response`;
   return (
     <div className="flex flex-wrap gap-1.5">
-      {status === 'pending' && <button onClick={() => setMode('accepted')} className={btn('primary', 'xs')}><Check className="h-3.5 w-3.5" />Accept</button>}
-      {status !== 'responded' && status !== 'declined' && <button onClick={() => setMode('responded')} className={btn('secondary', 'xs')}><MessageSquareReply className="h-3.5 w-3.5" />Responded</button>}
-      {status !== 'declined' && status !== 'responded' && <button onClick={() => setMode('declined')} className={btn('danger-ghost', 'xs')}><X className="h-3.5 w-3.5" />Decline</button>}
+      {status === 'pending' && <button onClick={() => setMode('accepted')} className={btn('primary', 'xs')}>Accept</button>}
+      {status !== 'responded' && status !== 'declined' && <button onClick={() => setMode('responded')} className={btn('secondary', 'xs')}>Responded</button>}
+      {status !== 'declined' && status !== 'responded' && <button onClick={() => setMode('declined')} className={btn('danger-ghost', 'xs')}>Decline</button>}
       {mode && (
         <Dialog open onOpenChange={(o) => !o && setMode(null)} title={title}>
           <ActionForm action={respondToRequest.bind(null, id, groupId, mode)} onSuccess={() => setMode(null)} className="space-y-3">
@@ -131,7 +131,7 @@ export function RequestWorkflow({ id, next }: { id: string; next: string[] }) {
 export function AddRequestPeople({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <Dialog open={open} onOpenChange={setOpen} title="Involve people" trigger={<button className={btn('ghost', 'xs')}><Plus className="h-3.5 w-3.5" />Add</button>}>
+    <Dialog open={open} onOpenChange={setOpen} title="Involve people" trigger={<button className={btn('ghost', 'xs')}>Add</button>}>
       <ActionForm action={addRequestPeople.bind(null, id)} onSuccess={() => setOpen(false)} className="space-y-3">
         <Field label="People"><PeoplePicker name="people" /></Field>
         <Field label="Side"><Select name="side" defaultValue="responder"><option value="responder">Helping (responder)</option><option value="requester">Asking (requester)</option></Select></Field>

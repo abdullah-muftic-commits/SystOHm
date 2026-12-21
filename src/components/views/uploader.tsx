@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload, CheckCircle2, CircleAlert, X, CloudUpload, Copy } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import { Dialog } from '@/components/ui-client';
 import { btn } from '@/components/ui';
 import { cn, formatBytes } from '@/lib/utils';
@@ -87,7 +87,7 @@ export function UploadZone({ target, children, className, disabled }: { target: 
         {children}
         {drag > 0 && !disabled && (
           <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center rounded-2xl border-2 border-dashed border-accent bg-accent-soft/70 backdrop-blur-[2px] animate-fade-in">
-            <div className="flex flex-col items-center gap-2 text-accent animate-pop"><CloudUpload className="h-10 w-10 animate-bounce" /><span className="font-display text-lg">Drop to upload</span></div>
+            <div className="flex flex-col items-center gap-2 text-accent animate-pop"><span className="font-display text-lg">Drop to upload</span></div>
           </div>
         )}
       </div>
@@ -95,13 +95,13 @@ export function UploadZone({ target, children, className, disabled }: { target: 
         <div className="fixed bottom-20 right-4 z-50 w-[22rem] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl animate-slide-in-right lg:bottom-4" role="status" aria-live="polite">
           <div className="flex items-center justify-between border-b border-line bg-surface-2/60 px-4 py-2.5">
             <span className="text-sm font-medium text-ink">{done === items.length ? `Uploaded ${done} file${done === 1 ? '' : 's'}` : `Uploading ${done + 1} of ${items.length}`}</span>
-            <button className={btn('ghost', 'icon-sm')} onClick={() => setItems([])} aria-label="Close"><X className="h-4 w-4" /></button>
+            <button className={btn('ghost', 'icon-sm')} onClick={() => setItems([])} aria-label="Close">Close</button>
           </div>
           <ul className="max-h-72 divide-y divide-line overflow-y-auto">
             {items.map((it) => (
               <li key={it.id} className="px-4 py-2.5">
                 <div className="flex items-center gap-2 text-sm">
-                  {it.state === 'done' ? <CheckCircle2 className="h-4 w-4 shrink-0 text-success animate-pop" /> : it.state === 'error' ? <CircleAlert className="h-4 w-4 shrink-0 text-danger" /> : <Upload className="h-4 w-4 shrink-0 text-muted" />}
+                  {it.state === 'done' ? <span className="shrink-0 text-xs text-success">Done</span> : it.state === 'error' ? <span className="shrink-0 text-xs text-danger">Failed</span> : null}
                   {it.resourceId ? <a href={`/files/${it.resourceId}`} className="truncate text-ink hover:underline">{it.file.name}</a> : <span className="truncate text-ink">{it.file.name}</span>}
                   <span className="ml-auto shrink-0 text-xs text-muted">{it.state === 'hashing' ? 'Checking…' : it.state === 'skipped' ? 'Skipped' : formatBytes(it.file.size)}</span>
                 </div>
@@ -114,7 +114,7 @@ export function UploadZone({ target, children, className, disabled }: { target: 
       )}
       <Dialog open={!!dups} onOpenChange={(o) => !o && setDups(null)} title="Possible duplicates" description="These files already exist in places you can access. Uploading again creates a second copy — consider linking or sharing the existing file instead.">
         <ul className="space-y-1.5 text-sm">
-          {dups?.dups.map((d) => <li key={d.id + d.sha256} className="flex items-center gap-2"><Copy className="h-4 w-4 text-ochre" /><a className="text-primary underline" href={`/files/${d.id}`} target="_blank" rel="noreferrer">{d.title}</a>{d.groupCode && <span className="text-xs text-muted">({d.groupCode})</span>}</li>)}
+          {dups?.dups.map((d) => <li key={d.id + d.sha256} className="flex items-center gap-2"><a className="text-primary underline" href={`/files/${d.id}`} target="_blank" rel="noreferrer">{d.title}</a>{d.groupCode && <span className="text-xs text-muted">({d.groupCode})</span>}</li>)}
         </ul>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <button className={btn('ghost')} onClick={() => { if (dups) { setItems((xs) => xs.map((x) => (dups.pending.some((p) => p.id === x.id) ? { ...x, state: 'skipped' } : x))); } setDups(null); }}>Cancel all</button>
@@ -131,7 +131,7 @@ export function UploadButton({ label = 'Upload', variant = 'primary', multiple =
   const ref = useRef<HTMLInputElement>(null);
   return (
     <>
-      <button className={btn(variant, 'sm')} onClick={() => ref.current?.click()}><Upload className="h-4 w-4" />{label}</button>
+      <button className={btn(variant, 'sm')} onClick={() => ref.current?.click()}>{label}</button>
       <input ref={ref} type="file" multiple={multiple} hidden onChange={(e) => { add([...(e.target.files ?? [])]); e.target.value = ''; }} />
     </>
   );

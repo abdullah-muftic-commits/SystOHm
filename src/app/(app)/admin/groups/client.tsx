@@ -2,7 +2,7 @@
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Plus, Pencil, GripVertical, Archive, ArchiveRestore, Check, Settings2 } from 'lucide-react';
+import { Archive } from 'lucide-react';
 import { ActionForm, ActionButton, Dialog, SubmitButton, useToast } from '@/components/ui-client';
 import { Field, Input, Select, Textarea, btn } from '@/components/ui';
 import { saveGroup, setGroupArchived, reorderGroups } from '../actions';
@@ -30,7 +30,7 @@ function GroupForm({ g, onDone }: { g?: AdminGroup; onDone: () => void }) {
       <Field label="Objectives"><Textarea name="objectives" defaultValue={g?.objectives ?? ''} className="min-h-24" /></Field>
       <div><div className="mb-2 text-sm font-medium text-ink">Colour</div>
         <div className="flex flex-wrap items-center gap-2">{SWATCHES.map((c) => (
-          <button key={c} type="button" onClick={() => setColor(c)} aria-label={`Colour ${c}`} aria-pressed={color === c} className={cn('grid h-8 w-8 place-items-center rounded-full transition', color === c && 'ring-2 ring-offset-2 ring-offset-surface')} style={{ background: c, ['--tw-ring-color' as string]: c }}>{color === c && <Check className="h-4 w-4 text-white" />}</button>
+          <button key={c} type="button" onClick={() => setColor(c)} aria-label={`Colour ${c}`} aria-pressed={color === c} className={cn('grid h-8 w-8 place-items-center rounded-full transition', color === c && 'ring-2 ring-offset-2 ring-offset-surface')} style={{ background: c, ['--tw-ring-color' as string]: c }}>{color === c && null}</button>
         ))}<input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Custom colour" className="h-8 w-10 cursor-pointer rounded border border-line" /></div>
         <input type="hidden" name="color" value={color} /></div>
       <div className="flex justify-end"><SubmitButton>{g ? 'Save group' : 'Create group'}</SubmitButton></div>
@@ -41,7 +41,7 @@ function GroupForm({ g, onDone }: { g?: AdminGroup; onDone: () => void }) {
 export function NewGroupButton() {
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen} wide title="New group" description="Members, channels and pages are added afterwards from the group's own workspace."
-    trigger={<button className={btn('primary')}><Plus className="h-4 w-4" />New group</button>}><GroupForm onDone={() => setOpen(false)} /></Dialog>;
+    trigger={<button className={btn('primary')}>New group</button>}><GroupForm onDone={() => setOpen(false)} /></Dialog>;
 }
 
 export function GroupList({ groups }: { groups: AdminGroup[] }) {
@@ -61,8 +61,8 @@ export function GroupList({ groups }: { groups: AdminGroup[] }) {
       {i !== undefined && (
         <span className="flex flex-col">
           <button type="button" className="cursor-grab text-muted hover:text-ink active:cursor-grabbing" aria-label={`Move ${g.code}. Use arrow keys to reorder.`}
-            onKeyDown={(e) => { if (e.key === 'ArrowUp' && i > 0) { e.preventDefault(); const n = [...order]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; setOrder(n); commit(n); } if (e.key === 'ArrowDown' && i < order.length - 1) { e.preventDefault(); const n = [...order]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; setOrder(n); commit(n); } }}>
-            <GripVertical className="h-4 w-4" /></button>
+            onKeyDown={(e) => { if (e.key === 'ArrowUp' && i > 0) { e.preventDefault(); const n = [...order]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; setOrder(n); commit(n); } if (e.key === 'ArrowDown' && i < order.length - 1) { e.preventDefault(); const n = [...order]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; setOrder(n); commit(n); } }}>Move
+            </button>
         </span>
       )}
       <span className="w-14 shrink-0 rounded-md px-2 py-1 text-center text-xs font-medium text-white" style={{ background: `color-mix(in oklab, ${g.color} 70%, black)` }}>{g.code}</span>
@@ -70,11 +70,11 @@ export function GroupList({ groups }: { groups: AdminGroup[] }) {
         <div className="truncate font-medium text-ink">{g.name}</div>
         <div className="truncate text-xs text-muted">{({ wg: 'Working Group', committee: 'Committee', network: 'Network' } as Record<string, string>)[g.kind]} · {g.members} member{g.members === 1 ? '' : 's'}{g.leaders.length ? ` · led by ${g.leaders.join(', ')}` : ' · no leader appointed'}</div>
       </div>
-      <Link href={`/wg/${g.slug}/customise`} className={btn('ghost', 'xs')} title="Members and workspace"><Settings2 className="h-3.5 w-3.5" />Members</Link>
-      <button type="button" className={btn('ghost', 'xs')} onClick={() => setEditing(g)} aria-label={`Edit ${g.code}`}><Pencil className="h-3.5 w-3.5" /></button>
+      <Link href={`/wg/${g.slug}/customise`} className={btn('ghost', 'xs')} title="Members and workspace">Members</Link>
+      <button type="button" className={btn('ghost', 'xs')} onClick={() => setEditing(g)} aria-label={`Edit ${g.code}`}>Edit</button>
       {g.archivedAt
-        ? <ActionButton action={setGroupArchived.bind(null, g.id, false)} variant="ghost" size="xs" title="Restore"><ArchiveRestore className="h-3.5 w-3.5" /></ActionButton>
-        : <ActionButton action={setGroupArchived.bind(null, g.id, true)} variant="ghost" size="xs" title="Archive" confirm={`Archive ${g.code}? It disappears from navigation; all content is kept and it can be restored.`}><Archive className="h-3.5 w-3.5" /></ActionButton>}
+        ? <ActionButton action={setGroupArchived.bind(null, g.id, false)} variant="ghost" size="xs" title="Restore">Restore</ActionButton>
+        : <ActionButton action={setGroupArchived.bind(null, g.id, true)} variant="ghost" size="xs" title="Archive" confirm={`Archive ${g.code}? It disappears from navigation; all content is kept and it can be restored.`}>Archive</ActionButton>}
     </li>
   );
   return (

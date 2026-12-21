@@ -1,8 +1,5 @@
 import Link from 'next/link';
-import {
-  Radar, AlertTriangle, Clock, CalendarDays, Gavel, FileClock, Flag, GitPullRequestArrow, Megaphone, MessageSquare, FileBarChart, Network, Activity,
-  ShieldCheck, Eye, ArrowRight, Link2, Users, Copy, Timer, CircleSlash, Filter,
-} from 'lucide-react';
+import { Clock, FileClock, Flag, GitPullRequestArrow, MessageSquare, Activity, Link2, Copy } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { asUser } from '@/lib/db';
@@ -30,7 +27,7 @@ export default async function CoordinationPage({ searchParams }: { searchParams:
   if (!can(u, 'coordination.dashboard')) {
     return (
       <div className="mx-auto max-w-2xl pt-10">
-        <EmptyState icon={<ShieldCheck className="h-8 w-8" />} title="The coordination centre is for authorised coordinators">
+        <EmptyState title="The coordination centre is for authorised coordinators">
           It is available to the Chair, Vice-Chair and Action-wide Coordinators. If you need it for your role, ask a platform administrator.
         </EmptyState>
       </div>
@@ -38,18 +35,18 @@ export default async function CoordinationPage({ searchParams }: { searchParams:
   }
   const tab = ['activity', 'map'].includes(sp.tab ?? '') ? sp.tab! : 'overview';
   const tabs = [
-    { key: 'overview', href: '/coordination', label: <><Radar className="h-4 w-4" />Overview</> },
-    { key: 'activity', href: '/coordination?tab=activity', label: <><Activity className="h-4 w-4" />Activity feed</> },
-    { key: 'map', href: '/coordination?tab=map', label: <><Network className="h-4 w-4" />Dependency map</> },
+    { key: 'overview', href: '/coordination', label: <>Overview</> },
+    { key: 'activity', href: '/coordination?tab=activity', label: <>Activity feed</> },
+    { key: 'map', href: '/coordination?tab=map', label: <>Dependency map</> },
   ];
 
   return (
     <div className="mx-auto max-w-7xl">
-      <PageHeader eyebrow="Action-wide" icon={<Radar className="h-7 w-7 text-accent" />} title="Coordination centre"
+      <PageHeader eyebrow="Action-wide" title="Coordination centre"
         subtitle="Where the four Working Groups stand, what is due, and where work or conversation is getting stuck."
         actions={<div className="flex gap-2">
-          {can(u, 'coordination.manage_requests') && <LinkButton href="/hub?new=1"><GitPullRequestArrow className="h-4 w-4" />New request</LinkButton>}
-          {can(u, 'coordination.reports') && <LinkButton href="/coordination/report" variant="primary"><FileBarChart className="h-4 w-4" />Reports</LinkButton>}
+          {can(u, 'coordination.manage_requests') && <LinkButton href="/hub?new=1">New request</LinkButton>}
+          {can(u, 'coordination.reports') && <LinkButton href="/coordination/report" variant="primary">Reports</LinkButton>}
         </div>} />
       <AccessNote u={u} />
       <Tabs items={tabs} active={tab} />
@@ -66,7 +63,7 @@ async function AccessNote({ u }: { u: Awaited<ReturnType<typeof requireMember>> 
   return (
     <div className="mb-5 flex flex-col gap-1.5 rounded-xl border border-line bg-surface-2/50 px-4 py-3 text-xs text-muted animate-fade-in sm:flex-row sm:items-center sm:gap-4">
       <div className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
-        <Eye className="h-3.5 w-3.5 shrink-0" />
+        
         {coord.length > 0 ? (
           <>
             <span>Your coordinator access:</span>
@@ -134,7 +131,7 @@ async function Overview({ userId, tz, expanded }: { userId: string; tz: string; 
     <div className="space-y-6">
       {(on('stuck') || on('deadlines')) && <div className={on('stuck') && on('deadlines') ? 'grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]' : 'grid items-start gap-6'}>
         {on('stuck') && <Card className="overflow-hidden">
-          <CardHeader icon={<AlertTriangle className="text-accent" />} title="Needs follow-up" subtitle="Blocked dependencies, unanswered requests, overdue work and quiet discussions — with the people to contact." />
+          <CardHeader title="Needs follow-up" subtitle="Blocked dependencies, unanswered requests, overdue work and quiet discussions — with the people to contact." />
           {d.signals.length === 0 ? <p className="px-5 pb-5 text-sm text-muted">Nothing looks stuck right now.</p> : (
             <ul className="divide-y divide-line">
               {d.signals.slice(0, 10).map((s) => <SignalRow key={s.key} s={s} />)}
@@ -143,12 +140,12 @@ async function Overview({ userId, tz, expanded }: { userId: string; tz: string; 
         </Card>}
         {on('deadlines') && <div className="space-y-6">
           <Card id="overdue" className="scroll-mt-20">
-            <CardHeader icon={<Clock className="text-danger" />} title="Overdue" subtitle="Past their due date and not finished." action={<Badge tone={d.deadlines.overdue.length ? 'danger' : 'success'}>{d.deadlines.overdue.length}</Badge>} />
+            <CardHeader title="Overdue" subtitle="Past their due date and not finished." action={<Badge tone={d.deadlines.overdue.length ? 'danger' : 'success'}>{d.deadlines.overdue.length}</Badge>} />
             <DatedList items={expanded ? d.deadlines.overdue : d.deadlines.overdue.slice(0, 6)} empty="Nothing is overdue." overdue />
             {d.deadlines.overdue.length > 6 && <Link className="block px-5 pb-4 text-sm font-medium text-primary" href={expanded ? "/coordination#overdue" : "/coordination?show=all#overdue"}>{expanded ? "Show fewer" : "View all overdue items →"}</Link>}
           </Card>
           <Card>
-            <CardHeader icon={<Timer className="text-ochre" />} title="Due in the next 30 days" />
+            <CardHeader title="Due in the next 30 days" />
             <DatedList items={d.deadlines.upcoming.slice(0, 7)} empty="No deadlines in the next 30 days." />
           </Card>
         </div>}
@@ -170,12 +167,12 @@ async function Overview({ userId, tz, expanded }: { userId: string; tz: string; 
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
         {on('requests') && <Card>
-          <CardHeader icon={<GitPullRequestArrow className="text-accent" />} title="Pending cross-WG requests" action={<Link href="/hub?tab=all" className="text-xs text-primary hover:underline">Hub</Link>} />
+          <CardHeader title="Pending cross-WG requests" action={<Link href="/hub?tab=all" className="text-xs text-primary hover:underline">Hub</Link>} />
           {d.requests.length === 0 ? <Empty>No open requests.</Empty> : (
             <ul className="space-y-1 px-3 pb-3">
               {d.requests.map((r) => (
                 <li key={r.id}><Link href={`/hub/requests/${r.id}`} className="block rounded-lg px-2 py-2 transition hover:bg-surface-2">
-                  <div className="flex items-center gap-1.5 text-xs"><GroupTag code={r.requestingCode} color={r.requestingColor} /><ArrowRight className="h-3 w-3 text-muted" />
+                  <div className="flex items-center gap-1.5 text-xs"><GroupTag code={r.requestingCode} color={r.requestingColor} />
                     {r.targets.map((t) => <GroupTag key={t.id} code={t.code} color={t.color} className={t.status === 'pending' ? 'opacity-60' : ''} />)}
                     <Badge tone={REQUEST_STATUS[r.requestStatus]?.tone} className="ml-auto">{REQUEST_STATUS[r.requestStatus]?.label}</Badge></div>
                   <div className="mt-1 truncate text-sm text-ink">{r.title}</div>
@@ -186,7 +183,7 @@ async function Overview({ userId, tz, expanded }: { userId: string; tz: string; 
           )}
         </Card>}
         {on('reviews') && <Card>
-          <CardHeader icon={<Flag className="text-[#B4536B]" />} title="Deliverables requiring review" />
+          <CardHeader title="Deliverables requiring review" />
           {d.review.length === 0 ? <Empty>No deliverables are waiting for review.</Empty> : (
             <ul className="space-y-1 px-3 pb-3">{d.review.map((r) => (
               <li key={r.id}><Link href={`/deliverables/${r.id}`} className="flex items-start gap-2 rounded-lg px-2 py-2 hover:bg-surface-2">
@@ -196,11 +193,11 @@ async function Overview({ userId, tz, expanded }: { userId: string; tz: string; 
             ))}</ul>
           )}
           <div className="border-t border-line">
-            <CardHeader icon={<FileClock className="text-primary" />} title="Documents awaiting input" />
+            <CardHeader title="Documents awaiting input" />
             {d.awaiting.length === 0 ? <Empty>Nothing is waiting for input.</Empty> : (
               <ul className="space-y-1 px-3 pb-3">{d.awaiting.map((r) => (
                 <li key={r.id}><Link href={resourceHref(r.kind, r.id)} className="flex items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-2">
-                  <KindIcon kind={r.kind} className="mt-0.5 h-4 w-4 text-muted" /><span className="min-w-0 flex-1"><span className="block truncate text-sm text-ink">{r.title}</span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm text-ink">{r.title}</span>
                     <span className="text-xs text-muted">{r.status === 'awaiting_input' ? 'Task awaiting input' : 'Under review'} · {ago(r.since)}{r.who ? ` · ${r.who}` : ''}</span></span>
                   <GroupTag code={r.code} color={r.color} />
                 </Link></li>
@@ -210,7 +207,7 @@ async function Overview({ userId, tz, expanded }: { userId: string; tz: string; 
         </Card>}
         {(on('meetings') || on('decisions')) && <div className="space-y-6">
           {on('meetings') && <Card>
-            <CardHeader icon={<CalendarDays className="text-primary" />} title="Upcoming meetings" action={<Link href="/calendar" className="text-xs text-primary hover:underline">Calendar</Link>} />
+            <CardHeader title="Upcoming meetings" action={<Link href="/calendar" className="text-xs text-primary hover:underline">Calendar</Link>} />
             {d.meetings.length === 0 ? <Empty>No meetings scheduled.</Empty> : (
               <ul className="space-y-0.5 px-3 pb-3">{d.meetings.map((m) => (
                 <li key={m.id}><Link href={`/meetings/${m.id}`} className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-surface-2">
@@ -223,7 +220,7 @@ async function Overview({ userId, tz, expanded }: { userId: string; tz: string; 
             )}
           </Card>}
           {on('decisions') && <Card>
-            <CardHeader icon={<Gavel className="text-success" />} title="Recently approved decisions" action={<Link href="/decisions" className="text-xs text-primary hover:underline">Register</Link>} />
+            <CardHeader title="Recently approved decisions" action={<Link href="/decisions" className="text-xs text-primary hover:underline">Register</Link>} />
             {d.decisions.length === 0 ? <Empty>No approved decisions yet.</Empty> : (
               <ul className="space-y-0.5 px-3 pb-3">{d.decisions.map((x) => (
                 <li key={x.id}><Link href={`/decisions/${x.id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-2">
@@ -237,7 +234,7 @@ async function Overview({ userId, tz, expanded }: { userId: string; tz: string; 
       </div>
 
       {on('updates') && <Card>
-        <CardHeader icon={<Megaphone className="text-accent" />} title="Recent Working Group updates" subtitle="Announcements from the last six weeks." />
+        <CardHeader title="Recent Working Group updates" subtitle="Announcements from the last six weeks." />
         {d.updates.length === 0 ? <Empty>No recent updates.</Empty> : (
           <ul className="grid gap-2 px-4 pb-4 sm:grid-cols-2 lg:grid-cols-3">{d.updates.map((a) => (
             <li key={a.id}><Link href={`/announcements/${a.id}`} className="block h-full rounded-xl border border-line p-3 transition hover:border-line-strong hover:shadow-sm">
@@ -278,7 +275,7 @@ function GroupCard({ g, max, delay, tz }: { g: GroupStatus; max: number; delay: 
         </div>
         <div className="mt-4 flex items-end justify-between gap-3">
           <div className="min-w-0 text-xs text-muted">
-            <div className="flex items-center gap-1 whitespace-nowrap font-medium text-ink-2"><MessageSquare className="h-3 w-3" />Discussion</div>
+            <div className="flex items-center gap-1 whitespace-nowrap font-medium text-ink-2">Discussion</div>
             <div className="mt-0.5 whitespace-nowrap">{g.lastMessageAt ? `last ${ago(g.lastMessageAt)}` : 'no messages yet'}</div>
           </div>
           <svg width={w} height={h} className="shrink-0 overflow-visible" role="img" aria-label={`Messages per week over 8 weeks: ${g.weekly.join(', ')}`}>
@@ -291,7 +288,7 @@ function GroupCard({ g, max, delay, tz }: { g: GroupStatus; max: number; delay: 
           <div className="truncate text-right text-muted" title={g.nextMeeting?.title}>{g.nextMeeting ? <>Meets {fmtDateTime(g.nextMeeting.startsAt, tz, 'd MMM')}</> : 'No meeting planned'}</div>
         </div>
         <div className="mt-2 flex items-center justify-between text-[11px] text-muted">
-          <span className="flex items-center gap-1"><Users className="h-3 w-3" />{g.leaders.map((l) => l.name.split(' ').slice(-1)[0]).join(', ') || 'No leader'}</span>
+          <span className="flex items-center gap-1">{g.leaders.map((l) => l.name.split(' ').slice(-1)[0]).join(', ') || 'No leader'}</span>
           <span>{g.lastActivity ? `active ${ago(g.lastActivity)}` : ''}</span>
         </div>
       </div>
@@ -307,7 +304,7 @@ function SignalRow({ s }: { s: Signal }) {
   const Icon = SIGNAL_ICON[s.kind];
   return (
     <li className="flex items-start gap-3 px-5 py-3 transition hover:bg-surface-2/40">
-      <span className="relative mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-surface-2"><Icon className="h-4 w-4 text-ink-2" />
+      <span className="relative mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-surface-2">
         <span className={cn('absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-surface', SEV[s.severity])} title={`${s.severity} priority`} /></span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -319,7 +316,7 @@ function SignalRow({ s }: { s: Signal }) {
       {s.contacts.length > 0 && (
         <ActionForm action={openDirect} className="shrink-0" refresh={false}>
           {s.contacts.map((c) => <input key={c.id} type="hidden" name="people" value={c.id} />)}
-          <SubmitButton variant="secondary" size="xs"><MessageSquare className="h-3.5 w-3.5" /><span className="max-w-32 truncate" title={s.contacts.map((c) => c.name).join(', ')}>{s.contacts.length === 1 ? s.contacts[0].name.split(' ').slice(-1)[0] : `${s.contacts.length} people`}</span></SubmitButton>
+          <SubmitButton variant="secondary" size="xs"><span className="max-w-32 truncate" title={s.contacts.map((c) => c.name).join(', ')}>{s.contacts.length === 1 ? s.contacts[0].name.split(' ').slice(-1)[0] : `${s.contacts.length} people`}</span></SubmitButton>
         </ActionForm>
       )}
     </li>
@@ -335,7 +332,7 @@ function DatedList({ items, empty, overdue }: { items: Dated[]; empty: string; o
         const days = Math.round((new Date(x.date).getTime() - today) / 86_400_000);
         return (
           <li key={x.kind + x.id}><Link href={resourceHref(x.kind, x.id)} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-2">
-            <KindIcon kind={x.kind} className="h-4 w-4 shrink-0 text-muted" />
+            
             <span className="min-w-0 flex-1"><span className="block truncate text-sm text-ink">{x.title}</span>{x.who && <span className="text-xs text-muted">{x.who}</span>}</span>
             <GroupTag code={x.groupCode} color={x.groupColor} />
             <span className={cn('w-16 shrink-0 text-right text-xs tabular-nums', overdue ? 'font-medium text-danger' : days <= 7 ? 'text-accent' : 'text-muted')}>
@@ -375,7 +372,7 @@ async function Feed({ userId, tz, sp }: { userId: string; tz: string; sp: Record
     <div className="grid gap-6 lg:grid-cols-[17rem_1fr]">
       <form className="space-y-3 self-start rounded-2xl border border-line bg-surface p-4 lg:sticky lg:top-20" method="get">
         <input type="hidden" name="tab" value="activity" />
-        <div className="flex items-center gap-2 text-sm font-medium text-ink"><Filter className="h-4 w-4" />Filters{active > 0 && <Badge tone="accent">{active}</Badge>}</div>
+        <div className="flex items-center gap-2 text-sm font-medium text-ink">Filters{active > 0 && <Badge tone="accent">{active}</Badge>}</div>
         <Lbl t="Working group"><Select name="group" defaultValue={f.groupId ?? ''}><option value="">All groups</option>{d.groups.map((g) => <option key={g.id} value={g.id}>{g.code} · {g.name}</option>)}</Select></Lbl>
         <Lbl t="Type"><Select name="kind" defaultValue={f.kind ?? ''}><option value="">All types</option>{KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Lbl>
         <div className="grid grid-cols-2 gap-2"><Lbl t="From"><Input type="date" name="from" defaultValue={sp.from ?? ''} /></Lbl><Lbl t="To"><Input type="date" name="to" defaultValue={sp.to ?? ''} /></Lbl></div>
@@ -385,7 +382,7 @@ async function Feed({ userId, tz, sp }: { userId: string; tz: string; sp: Record
         <div className="flex gap-2 pt-1"><button className={btn('primary', 'sm', 'flex-1')}>Apply</button>{active > 0 && <Link href="/coordination?tab=activity" className={btn('ghost', 'sm')}>Clear</Link>}</div>
       </form>
       <div className="min-w-0">
-        {d.feed.length === 0 ? <EmptyState icon={<CircleSlash className="h-8 w-8" />} title="No activity matches these filters" /> : (
+        {d.feed.length === 0 ? <EmptyState title="No activity matches these filters" /> : (
           <div className="space-y-5">
             {[...days.entries()].map(([day, list]) => (
               <section key={day}>
@@ -422,11 +419,11 @@ async function MapTab({ userId }: { userId: string }) {
       <Card className="p-5">
         <div className="mb-3"><h2 className="font-display text-lg text-ink">How the work connects</h2>
           <p className="text-sm text-muted">Hover or tab to a group, project or deliverable to highlight what it is connected to. Click to open it.</p></div>
-        {items.length === 0 ? <EmptyState icon={<Network className="h-8 w-8" />} title="No projects or deliverables yet" /> :
+        {items.length === 0 ? <EmptyState title="No projects or deliverables yet" /> :
           <DependencyMap groups={d.groups} items={items} links={d.links} requests={d.requests} />}
       </Card>
       <Card>
-        <CardHeader icon={<Link2 className="text-accent" />} title="Dependencies" subtitle="Recorded on projects, tasks and deliverables. Resolve them where they were created." />
+        <CardHeader title="Dependencies" subtitle="Recorded on projects, tasks and deliverables. Resolve them where they were created." />
         {d.deps.length === 0 ? <Empty>No dependencies recorded.</Empty> : (
           <ul className="divide-y divide-line">{d.deps.map((x) => (
             <li key={x.id} className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-sm', x.status === 'resolved' && 'opacity-60')}>

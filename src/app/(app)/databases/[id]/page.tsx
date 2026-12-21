@@ -38,7 +38,7 @@ export default async function DatabasePage({ params, searchParams }: { params: P
   const memberEdit = (r.visibility === 'action' ? r.actionLevel : r.memberLevel) === 'edit';
   return (
     <div className="mx-auto max-w-[110rem]">
-      <nav className="mb-2 text-xs text-muted"><Link href="/databases" className="hover:text-ink"><Database className="mr-1 inline h-3 w-3" />Databases</Link></nav>
+      <nav className="mb-2 text-xs text-muted"><Link href="/databases" className="hover:text-ink">Databases</Link></nav>
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3 animate-rise">
         <div className="flex min-w-0 items-start gap-3">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-surface-2 text-3xl shadow-soft">{db.icon ?? '🗃️'}</span>

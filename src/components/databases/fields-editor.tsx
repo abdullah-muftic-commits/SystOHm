@@ -1,6 +1,5 @@
 'use client';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2, Lock, Info } from 'lucide-react';
 import { Dialog, Menu, MenuItem, MenuLabel } from '@/components/ui-client';
 import { btn, Input, Select, Textarea, Field as FormField, Notice } from '@/components/ui';
 import { FIELD_TYPES, OPTION_COLORS, TITLE_FIELD, checkFormula, rid, type Field, type FieldType } from '@/lib/database-model';
@@ -66,19 +65,19 @@ export function FieldsEditor({ open, onOpenChange, fields, focusId, databases, d
                   onDragOver={(e) => { if (dragId && x.id !== TITLE_FIELD) e.preventDefault(); }}
                   onDrop={() => { if (!dragId || dragId === x.id) return; setDraft((d) => { const n = d.filter((y) => y.id !== dragId); const at = n.findIndex((y) => y.id === x.id); n.splice(at + (d.findIndex((y) => y.id === dragId) < i ? 1 : 0), 0, d.find((y) => y.id === dragId)!); return n; }); }}
                   className={cn('group flex items-center gap-1 rounded-lg', dragId === x.id && 'opacity-40')}>
-                  {x.id === TITLE_FIELD ? <Lock className="h-3 w-3 shrink-0 text-muted" aria-label="Title field" /> : <GripVertical className="h-3.5 w-3.5 shrink-0 cursor-grab text-muted opacity-0 group-hover:opacity-100" aria-hidden />}
+                  
                   <button type="button" onClick={() => setSel(x.id)} aria-current={sel === x.id}
                     className={cn('flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm', sel === x.id ? 'bg-primary/10 text-ink' : 'text-ink-2 hover:bg-surface-2')}>
-                    <Icon className="h-3.5 w-3.5 shrink-0 text-muted" /><span className="truncate">{x.name || 'Untitled'}</span>
+                    <span className="truncate">{x.name || 'Untitled'}</span>
                     {errors[x.id] && <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-danger" title={errors[x.id]} />}
                   </button>
                 </li>
               );
             })}
           </ul>
-          <Menu align="start" trigger={<button type="button" className={btn('ghost', 'sm', 'mt-2 w-full justify-start')}><Plus className="h-4 w-4" />Add a field</button>}>
+          <Menu align="start" trigger={<button type="button" className={btn('ghost', 'sm', 'mt-2 w-full justify-start')}>Add a field</button>}>
             <MenuLabel>Field type</MenuLabel>
-            {(Object.keys(FIELD_TYPES) as FieldType[]).map((t) => { const Icon = FIELD_ICONS[t]; return <MenuItem key={t} icon={<Icon />} onSelect={() => add(t)}><span className="flex flex-col"><span>{FIELD_TYPES[t].label}</span><span className="text-xs text-muted">{FIELD_TYPES[t].hint}</span></span></MenuItem>; })}
+            {(Object.keys(FIELD_TYPES) as FieldType[]).map((t) => { const Icon = FIELD_ICONS[t]; return <MenuItem key={t} onSelect={() => add(t)}><span className="flex flex-col"><span>{FIELD_TYPES[t].label}</span><span className="text-xs text-muted">{FIELD_TYPES[t].hint}</span></span></MenuItem>; })}
           </Menu>
         </div>
 
@@ -107,13 +106,13 @@ export function FieldsEditor({ open, onOpenChange, fields, focusId, databases, d
                       <button type="button" aria-label={`Change colour of ${o.label}`} title="Change colour" onClick={() => set({ options: f.options!.map((x) => x.id === o.id ? { ...x, color: OPTION_COLORS[(OPTION_COLORS.indexOf(x.color) + 1) % OPTION_COLORS.length] } : x) })}
                         className="h-6 w-6 shrink-0 rounded-md border border-line" style={{ background: o.color }} />
                       <Input value={o.label} maxLength={100} aria-label="Option label" className="h-8" onChange={(e) => set({ options: f.options!.map((x) => x.id === o.id ? { ...x, label: e.target.value } : x) })} />
-                      <button type="button" className={btn('ghost', 'icon-sm')} aria-label="Move up" disabled={i === 0} onClick={() => { const n = [...f.options!]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; set({ options: n }); }}><ArrowUp className="h-3.5 w-3.5" /></button>
-                      <button type="button" className={btn('ghost', 'icon-sm')} aria-label="Move down" disabled={i === f.options!.length - 1} onClick={() => { const n = [...f.options!]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; set({ options: n }); }}><ArrowDown className="h-3.5 w-3.5" /></button>
-                      <button type="button" className={btn('danger-ghost', 'icon-sm')} aria-label={`Remove ${o.label}`} onClick={() => set({ options: f.options!.filter((x) => x.id !== o.id) })}><Trash2 className="h-3.5 w-3.5" /></button>
+                      <button type="button" className={btn('ghost', 'icon-sm')} aria-label="Move up" disabled={i === 0} onClick={() => { const n = [...f.options!]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; set({ options: n }); }}>Move</button>
+                      <button type="button" className={btn('ghost', 'icon-sm')} aria-label="Move down" disabled={i === f.options!.length - 1} onClick={() => { const n = [...f.options!]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; set({ options: n }); }}>Move</button>
+                      <button type="button" className={btn('danger-ghost', 'icon-sm')} aria-label={`Remove ${o.label}`} onClick={() => set({ options: f.options!.filter((x) => x.id !== o.id) })}>Remove</button>
                     </li>
                   ))}
                 </ul>
-                <button type="button" className={btn('ghost', 'sm', 'mt-1.5')} onClick={() => set({ options: [...(f.options ?? []), { id: rid(), label: `Option ${(f.options?.length ?? 0) + 1}`, color: OPTION_COLORS[(f.options?.length ?? 0) % OPTION_COLORS.length] }] })}><Plus className="h-4 w-4" />Add option</button>
+                <button type="button" className={btn('ghost', 'sm', 'mt-1.5')} onClick={() => set({ options: [...(f.options ?? []), { id: rid(), label: `Option ${(f.options?.length ?? 0) + 1}`, color: OPTION_COLORS[(f.options?.length ?? 0) % OPTION_COLORS.length] }] })}>Add option</button>
                 {original?.options?.some((o) => !f.options?.some((x) => x.id === o.id)) && <p className="mt-1 text-xs text-muted">Records that used a removed option will show it as empty.</p>}
                 <div className="mt-2 flex flex-wrap gap-1">{(f.options ?? []).map((o) => <Chip key={o.id} label={o.label} color={o.color} />)}</div>
               </div>
@@ -147,7 +146,7 @@ export function FieldsEditor({ open, onOpenChange, fields, focusId, databases, d
                   ))}
                 </div>
                 <details className="mt-3 rounded-lg border border-line bg-surface px-3 py-2 text-xs">
-                  <summary className="cursor-pointer font-medium text-ink-2"><Info className="mr-1 inline h-3.5 w-3.5" />Functions and operators</summary>
+                  <summary className="cursor-pointer font-medium text-ink-2">Functions and operators</summary>
                   <p className="mt-2 text-muted">Operators: + − × (*) ÷ (/) % = != &lt; &lt;= &gt; &gt;= &amp;&amp; || ! · Text in "double quotes".</p>
                   <dl className="mt-2 grid gap-x-3 gap-y-1 sm:grid-cols-[auto_1fr]">{FUNCTIONS.map(([k, v]) => <Fragment key={k}><dt className="font-mono text-ink">{k}</dt><dd className="text-muted">{v}</dd></Fragment>)}</dl>
                   <p className="mt-2 text-muted">Example: <code className="font-mono">if({'{'}Year{'}'} &gt;= 2020, "Recent", "Older")</code></p>
@@ -156,12 +155,12 @@ export function FieldsEditor({ open, onOpenChange, fields, focusId, databases, d
             )}
             {f.id !== TITLE_FIELD && (
               <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-                <button type="button" className={btn('ghost', 'sm')} onClick={() => moveBy(f.id, -1)} disabled={draft.findIndex((x) => x.id === f.id) <= 1}><ArrowUp className="h-4 w-4" />Move up</button>
-                <button type="button" className={btn('ghost', 'sm')} onClick={() => moveBy(f.id, 1)} disabled={draft.findIndex((x) => x.id === f.id) >= draft.length - 1}><ArrowDown className="h-4 w-4" />Move down</button>
+                <button type="button" className={btn('ghost', 'sm')} onClick={() => moveBy(f.id, -1)} disabled={draft.findIndex((x) => x.id === f.id) <= 1}>Move up</button>
+                <button type="button" className={btn('ghost', 'sm')} onClick={() => moveBy(f.id, 1)} disabled={draft.findIndex((x) => x.id === f.id) >= draft.length - 1}>Move down</button>
                 <button type="button" className={btn('danger-ghost', 'sm', 'ml-auto')} onClick={() => {
                   if (!window.confirm(`Remove the field “${f.name}”? Its values are hidden from every view. You can bring the field back from the database history.`)) return;
                   const i = draft.findIndex((x) => x.id === f.id); setDraft((d) => d.filter((x) => x.id !== f.id)); setSel(draft[Math.max(0, i - 1)].id);
-                }}><Trash2 className="h-4 w-4" />Remove field</button>
+                }}>Remove field</button>
               </div>
             )}
           </div>

@@ -1,7 +1,7 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, Plus, Settings2, History, LayoutTemplate, RotateCcw } from 'lucide-react';
+import { History } from 'lucide-react';
 import { Dialog, ActionForm, SubmitButton, Menu, MenuItem, useToast } from '@/components/ui-client';
 import { Field, Input, Select, Textarea, btn } from '@/components/ui';
 import { createDatabase, updateDatabaseInfo, restoreSchema } from '@/app/(app)/databases/actions';
@@ -40,7 +40,7 @@ export function NewDatabaseDialog({ groups, defaultGroup, templates, canAction, 
                 className={cn('relative flex items-start gap-2.5 rounded-xl border p-3 text-left transition hover:shadow-sm', tpl === t.key ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'border-line bg-surface')}>
                 <span className="text-xl leading-none">{t.icon}</span>
                 <span className="min-w-0"><span className="block text-sm font-medium text-ink">{t.label}</span><span className="block text-xs text-muted">{t.description}</span></span>
-                {tpl === t.key && <Check className="absolute right-2 top-2 h-4 w-4 text-primary" />}
+                {tpl === t.key && null}
               </button>
             ))}
           </div>
@@ -49,7 +49,7 @@ export function NewDatabaseDialog({ groups, defaultGroup, templates, canAction, 
           <label className="flex items-start gap-2.5 rounded-xl bg-surface-2/60 p-3 text-sm"><input type="checkbox" name="members_edit" defaultChecked className="mt-0.5 accent-[var(--primary)]" />
             <span><span className="text-ink">Everyone who can see it may add and edit records</span><span className="block text-xs text-muted">Changing fields always needs manage rights (you, group leaders and workspace editors).</span></span></label>
         )}
-        <div className="flex justify-end"><SubmitButton><Plus className="h-4 w-4" />Create database</SubmitButton></div>
+        <div className="flex justify-end"><SubmitButton>Create database</SubmitButton></div>
       </ActionForm>
     </Dialog>
   );
@@ -69,10 +69,10 @@ export function DatabaseMenu({ db, level, canTemplates, history }: {
   if (level < 4 && !canTemplates) return null;
   return (
     <>
-      <Menu trigger={<button type="button" className={btn('ghost', 'icon-sm')} aria-label="Database settings" title="Database settings"><Settings2 className="h-4 w-4" /></button>}>
-        {level >= 4 && <MenuItem icon={<Settings2 />} onSelect={() => setDlg('settings')}>Settings…</MenuItem>}
-        {level >= 4 && <MenuItem icon={<History />} onSelect={() => setDlg('history')}>History of fields and views…</MenuItem>}
-        {canTemplates && <MenuItem icon={<LayoutTemplate />} onSelect={() => setDlg('template')}>Save as template…</MenuItem>}
+      <Menu trigger={<button type="button" className={btn('ghost', 'icon-sm')} aria-label="Database settings" title="Database settings">Database settings</button>}>
+        {level >= 4 && <MenuItem onSelect={() => setDlg('settings')}>Settings…</MenuItem>}
+        {level >= 4 && <MenuItem onSelect={() => setDlg('history')}>History of fields and views…</MenuItem>}
+        {canTemplates && <MenuItem onSelect={() => setDlg('template')}>Save as template…</MenuItem>}
       </Menu>
       <Dialog open={dlg === 'settings'} onOpenChange={close} title="Database settings">
         <ActionForm action={(fd) => updateDatabaseInfo(db.id, fd)} onSuccess={() => setDlg(null)} className="space-y-3">
@@ -95,7 +95,7 @@ export function DatabaseMenu({ db, level, canTemplates, history }: {
                 <span className="min-w-0 flex-1"><span className="font-medium text-ink">{h.type === 'fields' ? 'Fields changed' : 'Views changed'}</span>
                   <span className="block text-xs text-muted">{h.summary} · {h.by ?? 'Someone'} · {new Date(h.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</span></span>
                 <button type="button" disabled={pending} className={btn('secondary', 'xs')} onClick={() => { if (!window.confirm(`Restore the ${h.type} as they were before this change?`)) return; start(async () => { const r = await restoreSchema(db.id, h.id, 'old'); if (r.ok) { toast('success', 'Restored'); setDlg(null); router.refresh(); } else toast('error', r.error); }); }}>
-                  <RotateCcw className="h-3.5 w-3.5" />Restore previous
+                  Restore previous
                 </button>
                 {!h.latest && <button type="button" disabled={pending} className={btn('ghost', 'xs')} onClick={() => start(async () => { const r = await restoreSchema(db.id, h.id, 'new'); if (r.ok) { toast('success', 'Re-applied'); setDlg(null); router.refresh(); } else toast('error', r.error); })}>Re-apply this version</button>}
               </li>

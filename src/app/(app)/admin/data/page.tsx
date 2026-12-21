@@ -1,4 +1,3 @@
-import { HardDrive, Archive, Bot, Inbox, Download } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { sys } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
@@ -24,7 +23,7 @@ export default async function AdminData() {
       {cfg && (
         <>
           <Card>
-            <CardHeader icon={<HardDrive className="text-primary" />} title="Storage, retention and registration" />
+            <CardHeader title="Storage, retention and registration" />
             <div className="px-5 pb-2">
               <div className="mb-1 flex justify-between text-xs text-muted"><span>{fmt(st.bytes)} used by {st.files} file versions</span><span>{s.storage.quotaGb} GB quota</span></div>
               <Progress label="Storage used" value={pct} tone={pct > 85 ? 'danger' : 'accent'} />
@@ -32,21 +31,21 @@ export default async function AdminData() {
             </div>
             <div className="px-5 pb-5 pt-3"><DataSettingsForm v={s} /></div>
           </Card>
-          <Card><CardHeader icon={<Archive className="text-ochre" />} title="Knowledge continuity" subtitle="Keep the Action's work usable after 22 October 2030." />
+          <Card><CardHeader title="Knowledge continuity" subtitle="Keep the Action's work usable after 22 October 2030." />
             <div className="space-y-3 px-5 pb-5">
               <ArchivalToggle on={s.archival_mode.enabled} />
               <div className="flex flex-wrap gap-2 text-sm">
-                <a href="/api/export/workspace" className={btn('secondary', 'sm')}><Download className="h-4 w-4" />Complete workspace export (ZIP)</a>
+                <a href="/api/export/workspace" className={btn('secondary', 'sm')}>Complete workspace export (ZIP)</a>
                 <a href="/api/export/workspace?files=0" className={btn('ghost', 'sm')}>Metadata only, without files</a>
                 <Link href="/outputs" className={btn('ghost', 'sm')}>Public outputs and Zenodo deposits →</Link>
               </div>
               <p className="text-xs text-muted">The export uses open formats (JSON, CSV, Markdown, HTML, SVG and the original files) and keeps every item’s permanent identifier. It contains what your account can read; each export is recorded in the security audit log.</p>
             </div></Card>
-          <Card><CardHeader icon={<Bot className="text-primary" />} title="AI assistant" /><div className="px-5 pb-5"><AiForm v={s.ai} /></div></Card>
+          <Card><CardHeader title="AI assistant" /><div className="px-5 pb-5"><AiForm v={s.ai} /></div></Card>
         </>
       )}
       {users && (
-        <Card id="requests"><CardHeader icon={<Inbox className="text-danger" />} title="Privacy requests" subtitle="Requests for export, correction, restriction or deletion made from Settings → Privacy & data." />
+        <Card id="requests"><CardHeader title="Privacy requests" subtitle="Requests for export, correction, restriction or deletion made from Settings → Privacy & data." />
           {requests.length === 0 ? <p className="px-5 pb-5 text-sm text-muted">No requests.</p> : (
             <ul className="divide-y divide-line">{requests.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">

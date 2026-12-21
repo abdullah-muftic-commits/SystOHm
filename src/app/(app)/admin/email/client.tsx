@@ -1,6 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
-import { Save, RotateCcw } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { ActionForm, SubmitButton } from '@/components/ui-client';
 import { Field, Input, Textarea, btn } from '@/components/ui';
 import { saveEmailTemplate } from '../actions';
@@ -37,8 +37,8 @@ export function TemplateEditor({ templates, defaults }: { templates: Record<stri
           <div><div className="mb-1 text-xs text-muted">Insert a placeholder</div>
             <div className="flex flex-wrap gap-1">{['platform', 'action', ...(VARS[key] ?? [])].map((n) => <button key={n} type="button" onClick={() => insert(n)} className="rounded-full border border-line bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-ink-2 transition hover:border-accent hover:text-accent">{`{{${n}}}`}</button>)}</div></div>
           <div className="flex justify-between">
-            <button type="button" className={btn('ghost', 'sm')} onClick={() => setV({ ...v, [key]: defaults[key] })}><RotateCcw className="h-3.5 w-3.5" />Default text</button>
-            <SubmitButton size="sm"><Save className="h-3.5 w-3.5" />Save template</SubmitButton>
+            <button type="button" className={btn('ghost', 'sm')} onClick={() => setV({ ...v, [key]: defaults[key] })}>Default text</button>
+            <SubmitButton size="sm">Save template</SubmitButton>
           </div>
         </ActionForm>
         <div>

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Gavel, Scale, ListChecks, History, Info, CalendarDays, CircleCheck } from 'lucide-react';
+import { History } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { getResource, touchView } from '@/lib/resources';
@@ -77,7 +77,7 @@ export default async function DecisionPage({ params }: { params: Promise<{ id: s
           <ol className="mt-5 flex max-w-xl items-center gap-2" aria-label="Decision progress">
             {steps.map((s, i) => (
               <li key={s} className="flex flex-1 items-center gap-2">
-                <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-medium transition ${i <= stepIdx ? 'bg-primary text-primary-fg' : 'bg-surface-3 text-muted'}`}>{i < stepIdx ? <CircleCheck className="h-3.5 w-3.5" /> : i + 1}</span>
+                <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-medium transition ${i <= stepIdx ? 'bg-primary text-primary-fg' : 'bg-surface-3 text-muted'}`}>{i < stepIdx ? null : i + 1}</span>
                 <span className={`text-xs ${i === stepIdx ? 'font-medium text-ink' : 'text-muted'}`}>{DECISION_STATUS[s].label}</span>
                 {i < steps.length - 1 && <span className={`h-px flex-1 ${i < stepIdx ? 'bg-primary' : 'bg-line'}`} />}
               </li>
@@ -89,7 +89,7 @@ export default async function DecisionPage({ params }: { params: Promise<{ id: s
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <Card className="p-6">
-            <h2 className="mb-2 flex items-center gap-2 text-xs font-medium text-muted"><Gavel className="h-3.5 w-3.5" />Decision</h2>
+            <h2 className="mb-2 flex items-center gap-2 text-xs font-medium text-muted">Decision</h2>
             <div className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink"><RichText text={x.decisionBody} /></div>
             {x.rationale && <><h2 className="mb-2 mt-6 text-xs font-medium text-muted">Rationale</h2><div className="whitespace-pre-wrap text-sm leading-relaxed text-ink-2"><RichText text={x.rationale} /></div></>}
             {x.outcome && <><h2 className="mb-2 mt-6 text-xs font-medium text-muted">Outcome</h2><div className="whitespace-pre-wrap text-sm text-ink-2">{x.outcome}</div></>}
@@ -103,7 +103,7 @@ export default async function DecisionPage({ params }: { params: Promise<{ id: s
           )}
           {(x.decisionStatus === 'voting' || d.votes.length > 0) && (
             <Card>
-              <CardHeader title="Votes" icon={<Scale />} subtitle={x.votingClosesAt ? `${x.decisionStatus === 'voting' ? 'Closes' : 'Closed'} ${fmtDateTime(x.votingClosesAt, u.timezone)}` : undefined} />
+              <CardHeader title="Votes" subtitle={x.votingClosesAt ? `${x.decisionStatus === 'voting' ? 'Closes' : 'Closed'} ${fmtDateTime(x.votingClosesAt, u.timezone)}` : undefined} />
               <div className="space-y-4 px-5 pb-5">
                 <div className="flex h-3 overflow-hidden rounded-full bg-surface-3" aria-label={`${tally.for} for, ${tally.against} against, ${tally.abstain} abstentions`}>
                   {(['for', 'against', 'abstain'] as const).map((k) => <span key={k} className={`h-full origin-left animate-[grow-x_0.7s_ease-out] ${k === 'for' ? 'bg-success' : k === 'against' ? 'bg-danger' : 'bg-muted/50'}`} style={{ width: `${(tally[k] / Math.max(1, d.eligible || d.votes.length)) * 100}%` }} />)}
@@ -115,7 +115,7 @@ export default async function DecisionPage({ params }: { params: Promise<{ id: s
             </Card>
           )}
           <Card>
-            <CardHeader title="Follow-up actions" icon={<ListChecks />} action={r.level >= 2 && !u.isGuest ? <NewTaskButton label="Add follow-up" groups={u.groups.filter((g) => g.role !== 'observer').map((g) => ({ id: g.groupId, code: g.code, name: g.name }))} defaultGroup={r.ownerGroupId} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items} projects={[]} origin={{ id }} defaults={{ title: `Implement: ${r.title}`.slice(0, 200) }} /> : undefined} />
+            <CardHeader title="Follow-up actions" action={r.level >= 2 && !u.isGuest ? <NewTaskButton label="Add follow-up" groups={u.groups.filter((g) => g.role !== 'observer').map((g) => ({ id: g.groupId, code: g.code, name: g.name }))} defaultGroup={r.ownerGroupId} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items} projects={[]} origin={{ id }} defaults={{ title: `Implement: ${r.title}`.slice(0, 200) }} /> : undefined} />
             <ul className="px-3 pb-3">
               {d.followUps.length === 0 && <li className="px-2 pb-2 text-sm text-muted">No follow-up tasks yet.</li>}
               {d.followUps.map((t) => <li key={t.id} className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-surface-2"><TaskStatusDot id={t.id} status={t.taskStatus} color={settings.task_statuses.items.find((s) => s.key === t.taskStatus)?.color ?? '#999'} canEdit={t.level >= 3} /><Link href={`/tasks/${t.id}`} className="flex-1 truncate text-sm text-ink hover:underline">{t.title}</Link><span className="text-xs text-muted">{t.responsibleName}{t.dueDate && ` · ${fmtDay(t.dueDate)}`}</span></li>)}
@@ -129,12 +129,12 @@ export default async function DecisionPage({ params }: { params: Promise<{ id: s
             ['Proposed by', x.proposedByName ?? '—'],
             ['Date decided', x.decidedOn ? fmtDay(x.decidedOn) : 'Not yet decided'],
             ['Implementation owner', x.ownerName ?? '—'],
-            ['Meeting', x.meetingId ? <Link key="m" href={`/meetings/${x.meetingId}`} className="text-primary hover:underline"><CalendarDays className="mr-1 inline h-3.5 w-3.5" />{x.meetingTitle}</Link> : '—'],
+            ['Meeting', x.meetingId ? <Link key="m" href={`/meetings/${x.meetingId}`} className="text-primary hover:underline">{x.meetingTitle}</Link> : '—'],
             ['Supersedes', x.supersedesId ? <Link key="s" href={`/decisions/${x.supersedesId}`} className="text-primary hover:underline">{x.supersedesTitle}</Link> : '—'],
           ]} /></Card>
           <Card><CardHeader title="Linked documents & items" /><div className="px-4 pb-4"><LinksPanel id={id} canEdit={r.level >= 3} links={ctx.links} /></div></Card>
-          <Card><CardHeader title="History" icon={<History />} /><div className="px-2 pb-3"><ActivityFeed items={ctx.activity} tz={u.timezone} /></div>
-            <p className="flex gap-1.5 px-4 pb-4 text-[11px] text-muted"><Info className="h-3.5 w-3.5 shrink-0" />Every change is also written to the append-only audit trail.</p></Card>
+          <Card><CardHeader title="History" /><div className="px-2 pb-3"><ActivityFeed items={ctx.activity} tz={u.timezone} /></div>
+            <p className="flex gap-1.5 px-4 pb-4 text-[11px] text-muted">Every change is also written to the append-only audit trail.</p></Card>
         </aside>
       </div>
     </div>

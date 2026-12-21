@@ -2,10 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  Table2, Columns3, CalendarDays, LayoutGrid, List as ListIcon, GanttChart, Plus, Search, Filter as FilterIcon, ArrowUpDown, Group, Eye, Settings2, X,
-  MoreHorizontal, Pencil, Copy, Trash2, Download, ExternalLink, Info, Database, ArrowUp, ArrowDown,
-} from 'lucide-react';
+import { Table2, Columns3, CalendarDays, LayoutGrid, List as ListIcon, GanttChart, Search, Group } from 'lucide-react';
 import { Menu, MenuItem, MenuLabel, MenuSeparator, Pop, useToast } from '@/components/ui-client';
 import { btn, EmptyState } from '@/components/ui';
 import {
@@ -180,21 +177,21 @@ export function DatabaseView(props: DatabaseViewProps) {
   const openIdx = visibleRecords.findIndex((r) => r.id === openId);
   const openRecord = records.find((r) => r.id === openId) ?? null;
 
-  if (!view) return <EmptyState icon={<Database />} title="This database has no views" />;
+  if (!view) return <EmptyState title="This database has no views" />;
 
   const kanbanField = view.type === 'kanban' ? groupField ?? fields.find((f) => f.type === 'select') : undefined;
   const body = (() => {
     if (records.length === 0) {
       return (
-        <EmptyState icon={<Database />} title="No records yet" className="rounded-xl border border-dashed border-line-strong py-10"
-          action={editable ? <button type="button" className={btn('primary', 'sm')} onClick={() => create()}><Plus className="h-4 w-4" />Add the first record</button> : undefined}>
+        <EmptyState title="No records yet" className="rounded-xl border border-dashed border-line-strong py-10"
+          action={editable ? <button type="button" className={btn('primary', 'sm')} onClick={() => create()}>Add the first record</button> : undefined}>
           {editable ? 'Records are the rows of this database. Each one has the fields defined for it.' : 'Nothing has been added here yet.'}
         </EmptyState>
       );
     }
     if (visibleRecords.length === 0 && view.type !== 'calendar' && view.type !== 'timeline') {
       return (
-        <EmptyState icon={<FilterIcon />} title="No records match" className="rounded-xl border border-dashed border-line-strong py-10"
+        <EmptyState title="No records match" className="rounded-xl border border-dashed border-line-strong py-10"
           action={<button type="button" className={btn('secondary', 'sm')} onClick={() => { setSearch(''); updateView({ filters: [] }); }}>Clear search and filters</button>}>
           {records.length} record{records.length === 1 ? ' is' : 's are'} hidden by the current search or filters.
         </EmptyState>
@@ -227,7 +224,7 @@ export function DatabaseView(props: DatabaseViewProps) {
               <div key={v.id} className="flex items-center">
                 <button type="button" aria-current={active ? 'true' : undefined} onClick={() => { setViewId(v.id); setSelected(new Set()); }}
                   className={cn('flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm transition', active ? 'bg-surface-2 font-medium text-ink shadow-[inset_0_-2px_0_var(--primary)]' : 'text-muted hover:bg-surface-2 hover:text-ink')}>
-                  <Icon className="h-4 w-4" />{v.name}
+                  {v.name}
                 </button>
                 {active && persistViews && <ViewMenu view={v} count={views.length}
                   onRename={(name) => setAllViews(views.map((x) => (x.id === v.id ? { ...x, name } : x)))}
@@ -237,10 +234,10 @@ export function DatabaseView(props: DatabaseViewProps) {
             );
           })}
           {persistViews && (
-            <Menu align="start" trigger={<button type="button" className={btn('ghost', 'sm', 'text-muted')} aria-label="Add a view"><Plus className="h-4 w-4" /><span className="hidden sm:inline">View</span></button>}>
+            <Menu align="start" trigger={<button type="button" className={btn('ghost', 'sm', 'text-muted')} aria-label="Add a view"><span className="hidden sm:inline">View</span></button>}>
               <MenuLabel>New view</MenuLabel>
               {(Object.keys(VIEW_TYPES) as ViewType[]).map((t) => { const Icon = VIEW_ICONS[t]; return (
-                <MenuItem key={t} icon={<Icon />} onSelect={() => {
+                <MenuItem key={t} onSelect={() => {
                   const nv: View = { id: rid(), name: VIEW_TYPES[t].label, type: t, filters: [], sorts: [], groupBy: t === 'kanban' ? fields.find((f) => f.type === 'select')?.id ?? null : null, dateField: ['calendar', 'timeline'].includes(t) ? fields.find((f) => f.type === 'date')?.id ?? null : null };
                   setAllViews([...views, nv], nv.id);
                 }}>{VIEW_TYPES[t].label}</MenuItem>); })}
@@ -251,7 +248,7 @@ export function DatabaseView(props: DatabaseViewProps) {
           {saving > 0 && <span className="mr-1 text-xs text-muted" aria-live="polite">Saving…</span>}
           <label className="relative">
             <span className="sr-only">Search this database</span>
-            <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
+            
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search" className="h-8 w-32 rounded-lg border border-transparent bg-transparent pl-7 pr-2 text-sm outline-none transition-all hover:bg-surface-2 focus:w-48 focus:border-line focus:bg-surface" />
           </label>
           <FilterPop view={view} fields={fields} lk={lk} groups={props.groups} onChange={updateView} />
@@ -260,28 +257,28 @@ export function DatabaseView(props: DatabaseViewProps) {
           <PropsPop view={view} fields={fields} onChange={updateView} />
           {!compact && <LayoutPop view={view} fields={fields} onChange={updateView} />}
           {!compact && (
-            <Menu trigger={<button type="button" className={btn('ghost', 'icon-sm')} aria-label="More database actions"><MoreHorizontal className="h-4 w-4" /></button>}>
-              {ctx.canSchema && <MenuItem icon={<Settings2 />} onSelect={() => { setFocusField(null); setFieldsOpen(true); }}>Edit fields…</MenuItem>}
-              <MenuItem icon={<Download />} onSelect={() => { window.location.href = `/api/databases/${id}/export?view=${view.id}${search ? `&q=${encodeURIComponent(search)}` : ''}`; }}>Export this view as CSV</MenuItem>
+            <Menu trigger={<button type="button" className={btn('ghost', 'icon-sm')} aria-label="More database actions">More database actions</button>}>
+              {ctx.canSchema && <MenuItem onSelect={() => { setFocusField(null); setFieldsOpen(true); }}>Edit fields…</MenuItem>}
+              <MenuItem onSelect={() => { window.location.href = `/api/databases/${id}/export?view=${view.id}${search ? `&q=${encodeURIComponent(search)}` : ''}`; }}>Export this view as CSV</MenuItem>
             </Menu>
           )}
-          {compact && <Link href={`/databases/${id}?view=${view.id}`} className={btn('ghost', 'icon-sm')} aria-label="Open the full database" title="Open the full database"><ExternalLink className="h-4 w-4" /></Link>}
-          {editable && <button type="button" className={btn('primary', 'sm', 'ml-1')} onClick={() => create()}><Plus className="h-4 w-4" />New</button>}
+          {compact && <Link href={`/databases/${id}?view=${view.id}`} className={btn('ghost', 'icon-sm')} aria-label="Open the full database" title="Open the full database">Open</Link>}
+          {editable && <button type="button" className={btn('primary', 'sm', 'ml-1')} onClick={() => create()}>New</button>}
         </div>
       </div>
 
       {(view.filters.length > 0 || view.sorts.length > 0 || localOnly) && (
         <div className="flex flex-wrap items-center gap-1.5 py-2 text-xs">
-          {view.sorts.map((s) => { const f = fields.find((x) => x.id === s.fieldId); return f && <span key={s.fieldId} className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-ink-2">{s.dir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}{f.name}<button type="button" aria-label={`Remove sort by ${f.name}`} onClick={() => updateView({ sorts: view.sorts.filter((x) => x !== s) })}><X className="h-3 w-3" /></button></span>; })}
-          {view.filters.map((flt, i) => { const f = fields.find((x) => x.id === flt.fieldId); if (!f) return null; const op = opsFor(f.type).find((o) => o.op === flt.op); return <span key={i} className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-ink"><FilterIcon className="h-3 w-3" />{f.name} {op?.label} {op?.needsValue && <b className="font-medium">{filterLabel(f, flt, lk, props.groups)}</b>}<button type="button" aria-label="Remove filter" onClick={() => updateView({ filters: view.filters.filter((_, j) => j !== i) })}><X className="h-3 w-3" /></button></span>; })}
-          {localOnly && <span className="inline-flex items-center gap-1 text-muted"><Info className="h-3 w-3" />{compact ? 'Changes here are temporary.' : 'Only you see these changes; they are not saved.'}</span>}
+          {view.sorts.map((s) => { const f = fields.find((x) => x.id === s.fieldId); return f && <span key={s.fieldId} className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-ink-2">{f.name}<button type="button" aria-label={`Remove sort by ${f.name}`} onClick={() => updateView({ sorts: view.sorts.filter((x) => x !== s) })}>Remove</button></span>; })}
+          {view.filters.map((flt, i) => { const f = fields.find((x) => x.id === flt.fieldId); if (!f) return null; const op = opsFor(f.type).find((o) => o.op === flt.op); return <span key={i} className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-ink">{f.name} {op?.label} {op?.needsValue && <b className="font-medium">{filterLabel(f, flt, lk, props.groups)}</b>}<button type="button" aria-label="Remove filter" onClick={() => updateView({ filters: view.filters.filter((_, j) => j !== i) })}>Remove</button></span>; })}
+          {localOnly && <span className="inline-flex items-center gap-1 text-muted">{compact ? 'Changes here are temporary.' : 'Only you see these changes; they are not saved.'}</span>}
         </div>
       )}
 
       {selected.size > 0 && editable && (
         <div className="my-2 flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-1.5 text-sm animate-pop">
           <span className="font-medium">{selected.size} selected</span>
-          <button type="button" className={btn('danger-ghost', 'xs', 'ml-auto')} onClick={() => remove([...selected])}><Trash2 className="h-3.5 w-3.5" />Delete</button>
+          <button type="button" className={btn('danger-ghost', 'xs', 'ml-auto')} onClick={() => remove([...selected])}>Delete</button>
           <button type="button" className={btn('ghost', 'xs')} onClick={() => setSelected(new Set())}>Clear</button>
         </div>
       )}
@@ -301,8 +298,8 @@ export function DatabaseView(props: DatabaseViewProps) {
 
 function NeedsField({ what, canSchema, onFields }: { what: string; canSchema: boolean; onFields: () => void }) {
   return (
-    <EmptyState icon={<Info />} title="This layout needs another field" className="rounded-xl border border-dashed border-line-strong py-10"
-      action={canSchema ? <button type="button" className={btn('secondary', 'sm')} onClick={onFields}><Settings2 className="h-4 w-4" />Edit fields</button> : undefined}>
+    <EmptyState title="This layout needs another field" className="rounded-xl border border-dashed border-line-strong py-10"
+      action={canSchema ? <button type="button" className={btn('secondary', 'sm')} onClick={onFields}>Edit fields</button> : undefined}>
       Add {what} to use this view{canSchema ? '' : ' — ask someone who manages this database'}.
     </EmptyState>
   );
@@ -328,14 +325,14 @@ function ViewMenu({ view, count, onRename, onDuplicate, onDelete }: { view: View
   const [name, setName] = useState(view.name);
   useEffect(() => setName(view.name), [view.name]);
   return (
-    <Pop className="w-64" trigger={<button type="button" className="ml-0.5 rounded-md p-1 text-muted hover:bg-surface-2 hover:text-ink" aria-label={`Options for view ${view.name}`}><MoreHorizontal className="h-3.5 w-3.5" /></button>}>
+    <Pop className="w-64" trigger={<button type="button" className="ml-0.5 rounded-md p-1 text-muted hover:bg-surface-2 hover:text-ink" aria-label={`Options for view ${view.name}`}>{`Options for view ${view.name}`}</button>}>
       <form onSubmit={(e) => { e.preventDefault(); if (name.trim() && name !== view.name) onRename(name.trim()); }} className="flex items-center gap-1.5">
-        <Pencil className="h-3.5 w-3.5 text-muted" />
+        
         <input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => { if (name.trim() && name !== view.name) onRename(name.trim()); }} maxLength={80} aria-label="View name" className="h-8 flex-1 rounded-md border border-line bg-surface px-2 text-sm outline-none focus:border-primary" />
       </form>
       <div className="mt-2 flex flex-col">
-        <button type="button" onClick={onDuplicate} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-surface-2"><Copy className="h-4 w-4" />Duplicate view</button>
-        <button type="button" onClick={onDelete} disabled={count <= 1} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-danger hover:bg-danger-soft disabled:opacity-40"><Trash2 className="h-4 w-4" />Delete view</button>
+        <button type="button" onClick={onDuplicate} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-surface-2">Duplicate view</button>
+        <button type="button" onClick={onDelete} disabled={count <= 1} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-danger hover:bg-danger-soft disabled:opacity-40">Delete view</button>
       </div>
     </Pop>
   );
@@ -362,7 +359,7 @@ function FilterValue({ f, flt, lk, groups, onChange }: { f: Field; flt: Filter; 
 function FilterPop({ view, fields, lk, groups, onChange }: { view: View; fields: Field[]; lk: Lookups; groups: { id: string; code: string }[]; onChange: (p: Partial<View>) => void }) {
   const set = (i: number, patch: Partial<Filter>) => onChange({ filters: view.filters.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
   return (
-    <Pop align="end" className="w-[34rem] max-w-[calc(100vw-2rem)]" trigger={<button type="button" className={popBtn(view.filters.length > 0)}><FilterIcon className="h-4 w-4" /><span className="hidden md:inline">Filter</span>{view.filters.length > 0 && <span className="tabular-nums">{view.filters.length}</span>}</button>}>
+    <Pop align="end" className="w-[34rem] max-w-[calc(100vw-2rem)]" trigger={<button type="button" className={popBtn(view.filters.length > 0)}><span className="hidden md:inline">Filter</span>{view.filters.length > 0 && <span className="tabular-nums">{view.filters.length}</span>}</button>}>
       <div className="mb-2 text-sm font-medium">Filters</div>
       {view.filters.length === 0 && <p className="mb-2 text-xs text-muted">Show only the records that match conditions you choose.</p>}
       <ul className="space-y-1.5">
@@ -375,13 +372,13 @@ function FilterPop({ view, fields, lk, groups, onChange }: { view: View; fields:
               <select className={selCls} value={flt.fieldId} aria-label="Field" onChange={(e) => { const nf = fields.find((x) => x.id === e.target.value)!; set(i, { fieldId: nf.id, op: opsFor(nf.type)[0].op, value: null }); }}>{fields.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
               <select className={selCls} value={flt.op} aria-label="Condition" onChange={(e) => set(i, { op: e.target.value as Filter['op'] })}>{ops.map((o) => <option key={o.op} value={o.op}>{o.label}</option>)}</select>
               {op?.needsValue && <FilterValue f={f} flt={flt} lk={lk} groups={groups} onChange={(v) => set(i, { value: v })} />}
-              <button type="button" className={btn('ghost', 'icon-sm', 'ml-auto')} aria-label="Remove filter" onClick={() => onChange({ filters: view.filters.filter((_, j) => j !== i) })}><X className="h-3.5 w-3.5" /></button>
+              <button type="button" className={btn('ghost', 'icon-sm', 'ml-auto')} aria-label="Remove filter" onClick={() => onChange({ filters: view.filters.filter((_, j) => j !== i) })}>Remove</button>
             </li>
           );
         })}
       </ul>
       <div className="mt-2 flex items-center gap-2">
-        <button type="button" className={btn('ghost', 'sm')} onClick={() => { const f = fields[0]; onChange({ filters: [...view.filters, { fieldId: f.id, op: opsFor(f.type)[0].op, value: null }] }); }}><Plus className="h-4 w-4" />Add a filter</button>
+        <button type="button" className={btn('ghost', 'sm')} onClick={() => { const f = fields[0]; onChange({ filters: [...view.filters, { fieldId: f.id, op: opsFor(f.type)[0].op, value: null }] }); }}>Add a filter</button>
         {view.filters.length > 0 && <button type="button" className={btn('ghost', 'sm', 'ml-auto text-muted')} onClick={() => onChange({ filters: [] })}>Clear all</button>}
       </div>
     </Pop>
@@ -390,7 +387,7 @@ function FilterPop({ view, fields, lk, groups, onChange }: { view: View; fields:
 
 function SortPop({ view, fields, onChange }: { view: View; fields: Field[]; onChange: (p: Partial<View>) => void }) {
   return (
-    <Pop align="end" className="w-80" trigger={<button type="button" className={popBtn(view.sorts.length > 0)}><ArrowUpDown className="h-4 w-4" /><span className="hidden md:inline">Sort</span></button>}>
+    <Pop align="end" className="w-80" trigger={<button type="button" className={popBtn(view.sorts.length > 0)}><span className="hidden md:inline">Sort</span></button>}>
       <div className="mb-2 text-sm font-medium">Sort</div>
       {view.sorts.length === 0 && <p className="mb-2 text-xs text-muted">Without a sort, records keep the order you arrange them in.</p>}
       <ul className="space-y-1.5">
@@ -398,11 +395,11 @@ function SortPop({ view, fields, onChange }: { view: View; fields: Field[]; onCh
           <li key={i} className="flex items-center gap-1.5">
             <select className={cn(selCls, 'flex-1')} value={s.fieldId} aria-label="Sort by" onChange={(e) => onChange({ sorts: view.sorts.map((x, j) => (j === i ? { ...x, fieldId: e.target.value } : x)) })}>{fields.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>
             <select className={selCls} value={s.dir} aria-label="Direction" onChange={(e) => onChange({ sorts: view.sorts.map((x, j) => (j === i ? { ...x, dir: e.target.value as 'asc' | 'desc' } : x)) })}><option value="asc">Ascending</option><option value="desc">Descending</option></select>
-            <button type="button" className={btn('ghost', 'icon-sm')} aria-label="Remove sort" onClick={() => onChange({ sorts: view.sorts.filter((_, j) => j !== i) })}><X className="h-3.5 w-3.5" /></button>
+            <button type="button" className={btn('ghost', 'icon-sm')} aria-label="Remove sort" onClick={() => onChange({ sorts: view.sorts.filter((_, j) => j !== i) })}>Remove</button>
           </li>
         ))}
       </ul>
-      {view.sorts.length < 5 && <button type="button" className={btn('ghost', 'sm', 'mt-2')} onClick={() => onChange({ sorts: [...view.sorts, { fieldId: fields.find((f) => !view.sorts.some((s) => s.fieldId === f.id))?.id ?? fields[0].id, dir: 'asc' }] })}><Plus className="h-4 w-4" />Add a sort</button>}
+      {view.sorts.length < 5 && <button type="button" className={btn('ghost', 'sm', 'mt-2')} onClick={() => onChange({ sorts: [...view.sorts, { fieldId: fields.find((f) => !view.sorts.some((s) => s.fieldId === f.id))?.id ?? fields[0].id, dir: 'asc' }] })}>Add a sort</button>}
     </Pop>
   );
 }
@@ -410,7 +407,7 @@ function SortPop({ view, fields, onChange }: { view: View; fields: Field[]; onCh
 function GroupPop({ view, fields, onChange }: { view: View; fields: Field[]; onChange: (p: Partial<View>) => void }) {
   const options = fields.filter((f) => !['rich_text', 'formula', 'file', 'relation'].includes(f.type) && f.id !== TITLE_FIELD);
   return (
-    <Pop align="end" className="w-72" trigger={<button type="button" className={popBtn(!!view.groupBy)}><Group className="h-4 w-4" /><span className="hidden md:inline">Group</span></button>}>
+    <Pop align="end" className="w-72" trigger={<button type="button" className={popBtn(!!view.groupBy)}><span className="hidden md:inline">Group</span></button>}>
       <label className="text-sm font-medium" htmlFor="grp-sel">{view.type === 'kanban' ? 'Columns come from' : 'Group by'}</label>
       <select id="grp-sel" className={cn(selCls, 'mt-2 w-full')} value={view.groupBy ?? ''} onChange={(e) => onChange({ groupBy: e.target.value || null })}>
         {view.type !== 'kanban' && <option value="">No grouping</option>}
@@ -426,7 +423,7 @@ function PropsPop({ view, fields, onChange }: { view: View; fields: Field[]; onC
   const vis = view.visible ?? fields.map((f) => f.id);
   const hidden = fields.length - fields.filter((f) => f.id === TITLE_FIELD || vis.includes(f.id)).length;
   return (
-    <Pop align="end" className="w-72" trigger={<button type="button" className={popBtn(hidden > 0)}><Eye className="h-4 w-4" /><span className="hidden md:inline">Fields</span>{hidden > 0 && <span className="text-xs">({hidden} hidden)</span>}</button>}>
+    <Pop align="end" className="w-72" trigger={<button type="button" className={popBtn(hidden > 0)}><span className="hidden md:inline">Fields</span>{hidden > 0 && <span className="text-xs">({hidden} hidden)</span>}</button>}>
       <div className="mb-2 flex items-center justify-between text-sm font-medium">Shown in this view
         <span className="flex gap-1">
           <button type="button" className="text-xs font-normal text-primary hover:underline" onClick={() => onChange({ visible: null })}>Show all</button>
@@ -437,7 +434,7 @@ function PropsPop({ view, fields, onChange }: { view: View; fields: Field[]; onC
         {fields.map((f) => { const Icon = FIELD_ICONS[f.type]; const on = f.id === TITLE_FIELD || vis.includes(f.id); return (
           <li key={f.id}><label className={cn('flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2', f.id === TITLE_FIELD && 'opacity-60')}>
             <input type="checkbox" checked={on} disabled={f.id === TITLE_FIELD} onChange={() => onChange({ visible: on ? vis.filter((x) => x !== f.id) : [...vis, f.id] })} className="accent-[var(--primary)]" />
-            <Icon className="h-3.5 w-3.5 text-muted" /><span className="truncate">{f.name}</span>
+            <span className="truncate">{f.name}</span>
           </label></li>); })}
       </ul>
     </Pop>
@@ -448,13 +445,13 @@ function LayoutPop({ view, fields, onChange }: { view: View; fields: Field[]; on
   const dates = fields.filter((f) => f.type === 'date');
   const covers = fields.filter((f) => f.type === 'file' || f.type === 'select');
   return (
-    <Pop align="end" className="w-80" trigger={<button type="button" className={btn('ghost', 'icon-sm')} aria-label="Layout options" title="Layout"><Settings2 className="h-4 w-4" /></button>}>
+    <Pop align="end" className="w-80" trigger={<button type="button" className={btn('ghost', 'icon-sm')} aria-label="Layout options" title="Layout">Layout</button>}>
       <div className="text-sm font-medium">Layout</div>
       <div className="mt-2 grid grid-cols-3 gap-1.5">
         {(Object.keys(VIEW_TYPES) as ViewType[]).map((t) => { const Icon = VIEW_ICONS[t]; return (
           <button key={t} type="button" aria-pressed={view.type === t} onClick={() => onChange({ type: t, ...(t === 'kanban' && !view.groupBy ? { groupBy: fields.find((f) => f.type === 'select')?.id ?? null } : {}), ...(['calendar', 'timeline'].includes(t) && !view.dateField ? { dateField: dates[0]?.id ?? null } : {}) })}
             className={cn('flex flex-col items-center gap-1 rounded-lg border px-2 py-2 text-xs transition', view.type === t ? 'border-primary bg-primary/10 text-ink' : 'border-line text-muted hover:border-line-strong hover:text-ink')}>
-            <Icon className="h-4 w-4" />{VIEW_TYPES[t].label}
+            {VIEW_TYPES[t].label}
           </button>); })}
       </div>
       {(view.type === 'calendar' || view.type === 'timeline') && (

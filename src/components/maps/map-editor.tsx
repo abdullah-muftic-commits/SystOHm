@@ -8,7 +8,7 @@ import {
   ReactFlow, ReactFlowProvider, Background, BackgroundVariant, Controls, MiniMap, Handle, Position, BaseEdge, EdgeLabelRenderer, getBezierPath, MarkerType, ConnectionMode, NodeResizer,
   useReactFlow, type Node, type Edge, type NodeChangeset, type EdgeChangeset, type Connection, type NodeProps, type EdgeProps,
 } from '@xyflow/react';
-import { Circle, StickyNote, Users, RefreshCw, Frame, Undo2, Redo2, Download, History, Upload, Trash, Wifi, WifiOff, Lock, Link as LinkIcon, MousePointerClick, X } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { SECTOR_COLORS, type MapNode, type MapEdge, type MapSnapshot } from '@/lib/map-model';
 import { saveMapVersion, restoreMapVersion, importMapJson } from '@/app/(app)/maps/actions';
 import { Avatar, Input, Select, Textarea, btn } from '@/components/ui';
@@ -39,7 +39,7 @@ const VariableNode = memo(function VariableNode({ data, selected }: NodeProps<No
       style={{ borderColor: c, boxShadow: selected ? `0 0 0 4px color-mix(in oklab, ${c} 22%, transparent)` : undefined }}>
       {handles}
       {data.label || <span className="text-muted">Untitled</span>}
-      {data.link && <LinkIcon className="absolute -right-1.5 -top-1.5 h-4 w-4 rounded-full bg-surface p-0.5 text-muted" />}
+      {data.link && null}
     </div>
   );
 });
@@ -48,7 +48,7 @@ const StakeholderNode = memo(function StakeholderNode({ data, selected }: NodePr
   return (
     <div className={cn('group relative flex min-w-[150px] items-center gap-2 rounded-full border-2 bg-surface py-2 pl-2 pr-4 text-[13px] font-medium text-ink shadow-sm', selected && 'shadow-lg')} style={{ borderColor: c }}>
       {handles}
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-white" style={{ background: c }}><Users className="h-4 w-4" /></span>
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-white" style={{ background: c }}></span>
       <span className="leading-tight">{data.label || 'Stakeholder'}<span className="block text-[10px] font-normal capitalize text-muted">{data.sector ?? 'other'}</span></span>
     </div>
   );
@@ -58,7 +58,7 @@ const LoopNode = memo(function LoopNode({ data, selected }: NodeProps<Node<MapNo
   const c = bal ? '#3F6E8C' : '#C8643B';
   return (
     <div className={cn('group relative grid h-14 w-14 place-items-center rounded-full border-2 bg-surface font-display text-lg font-bold shadow-sm', selected && 'shadow-lg')} style={{ borderColor: c, color: c }} title={data.description}>
-      <RefreshCw className={cn('absolute inset-1 h-[calc(100%-8px)] w-[calc(100%-8px)] opacity-15', bal ? '' : 'animate-[spin_12s_linear_infinite] motion-reduce:animate-none')} />
+      
       <span className="relative">{data.label || (bal ? 'B' : 'R')}</span>
     </div>
   );
@@ -265,8 +265,8 @@ function Inner({ ydoc, provider, ...p }: Props & { ydoc: Y.Doc; provider: Hocusp
   }, [undo, editable, add]);
 
   const tools: [MapNode['type'], string, React.ReactNode, string][] = [
-    ['variable', 'Variable', <span key="v" className="h-3.5 w-5 rounded-[5px] border-2 border-current" />, 'V'], ['stakeholder', 'Stakeholder', <Users key="s" className="h-4 w-4" />, 'S'],
-    ['loop', 'Loop marker', <RefreshCw key="l" className="h-4 w-4" />, 'L'], ['note', 'Note', <StickyNote key="n" className="h-4 w-4" />, 'N'], ['frame', 'Group frame', <Frame key="f" className="h-4 w-4" />, 'F'],
+    ['variable', 'Variable', <span key="v" className="h-3.5 w-5 rounded-[5px] border-2 border-current" />, 'V'], ['stakeholder', 'Stakeholder', null, 'S'],
+    ['loop', 'Loop marker', null, 'L'], ['note', 'Note', null, 'N'], ['frame', 'Group frame', null, 'F'],
   ];
 
   return (
@@ -280,20 +280,20 @@ function Inner({ ydoc, provider, ...p }: Props & { ydoc: Y.Doc; provider: Hocusp
               </Tip>
             ))}
             <span className="mx-1 h-5 w-px bg-line" />
-            <Tip content="Undo (Ctrl+Z)"><button onClick={() => undo.undo()} disabled={!canUndo} className="grid h-8 w-8 place-items-center rounded-lg text-ink-2 hover:bg-surface-2 disabled:opacity-30" aria-label="Undo"><Undo2 className="h-4 w-4" /></button></Tip>
-            <Tip content="Redo (Ctrl+Shift+Z)"><button onClick={() => undo.redo()} disabled={!canRedo} className="grid h-8 w-8 place-items-center rounded-lg text-ink-2 hover:bg-surface-2 disabled:opacity-30" aria-label="Redo"><Redo2 className="h-4 w-4" /></button></Tip>
+            <Tip content="Undo (Ctrl+Z)"><button onClick={() => undo.undo()} disabled={!canUndo} className="px-2 text-xs grid h-8  place-items-center rounded-lg text-ink-2 hover:bg-surface-2 disabled:opacity-30" aria-label="Undo">Undo</button></Tip>
+            <Tip content="Redo (Ctrl+Shift+Z)"><button onClick={() => undo.redo()} disabled={!canRedo} className="px-2 text-xs grid h-8  place-items-center rounded-lg text-ink-2 hover:bg-surface-2 disabled:opacity-30" aria-label="Redo">Redo</button></Tip>
           </div>
         )}
-        {!editable && <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-2 px-3 py-1.5 text-xs text-muted"><Lock className="h-3.5 w-3.5" />{p.locked ? 'Locked after approval' : 'View only'}</span>}
+        {!editable && <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-2 px-3 py-1.5 text-xs text-muted">{p.locked ? 'Locked after approval' : 'View only'}</span>}
         <div className="ml-auto flex items-center gap-2">
           <div className="flex -space-x-1.5">{peers.slice(0, 5).map((x) => <span key={x.clientId} title={`${x.name} is here`} className="rounded-full ring-2" style={{ ['--tw-ring-color' as string]: x.color }}><Avatar id={x.id} name={x.name} size={26} /></span>)}</div>
           <span className={cn('inline-flex items-center gap-1 text-xs', status === 'connected' ? 'text-success' : 'text-muted')} aria-live="polite">
-            {status === 'connected' ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}{status === 'connected' ? (synced ? 'Live' : 'Syncing…') : status === 'connecting' ? 'Connecting…' : 'Offline — changes will sync'}
+            {status === 'connected' ? (synced ? 'Live' : 'Syncing…') : status === 'connecting' ? 'Connecting…' : 'Offline — changes will sync'}
           </span>
           <Versions id={p.id} canEdit={editable} versions={p.versions} snapshot={snapshot} />
           {editable && <ImportJson id={p.id} />}
           <div className="flex rounded-lg border border-line">
-            <button onClick={() => download('svg')} className="flex h-8 items-center gap-1 px-2.5 text-xs text-ink-2 hover:bg-surface-2" title="Download as SVG image"><Download className="h-3.5 w-3.5" />SVG</button>
+            <button onClick={() => download('svg')} className="flex h-8 items-center gap-1 px-2.5 text-xs text-ink-2 hover:bg-surface-2" title="Download as SVG image">SVG</button>
             <button onClick={() => void downloadPng()} className="h-8 border-l border-line px-2.5 text-xs text-ink-2 hover:bg-surface-2" title="Download as PNG image">PNG</button>
             <a href={`/api/maps/${p.id}/export?format=print`} target="_blank" rel="noopener" className="flex h-8 items-center border-l border-line px-2.5 text-xs text-ink-2 hover:bg-surface-2" title="Print or save as PDF">PDF</a>
             <button onClick={() => download('json')} className="h-8 border-l border-line px-2.5 text-xs text-ink-2 hover:bg-surface-2" title="Download the map data (JSON) to re-import later">JSON</button>
@@ -315,14 +315,14 @@ function Inner({ ydoc, provider, ...p }: Props & { ydoc: Y.Doc; provider: Hocusp
         </ReactFlow>
         {nodes.length === 0 && synced && (
           <div className="pointer-events-none absolute inset-0 grid place-items-center">
-            <div className="text-center animate-fade-in"><MousePointerClick className="mx-auto h-8 w-8 text-muted" /><p className="mt-2 text-sm text-ink-2">{editable ? 'Double-click anywhere to add a variable, or use the toolbar.' : 'This map is empty.'}</p>
+            <div className="text-center animate-fade-in"><p className="mt-2 text-sm text-ink-2">{editable ? 'Double-click anywhere to add a variable, or use the toolbar.' : 'This map is empty.'}</p>
               {editable && <p className="text-xs text-muted">Drag from a node&apos;s edge to another node to draw a causal link.</p>}</div>
           </div>
         )}
         {(selNode || selEdge) && (
           <aside className="absolute right-3 top-3 z-10 w-72 rounded-2xl border border-line bg-surface/95 p-4 shadow-xl backdrop-blur animate-[slide-in-right_0.2s_ease-out]" aria-label="Selected item">
             <div className="mb-3 flex items-center justify-between"><span className="text-xs font-medium text-muted">{selNode ? selNode.type : 'Link'}</span>
-              <button onClick={() => setSel(null)} className="rounded p-1 text-muted hover:bg-surface-2" aria-label="Close"><X className="h-4 w-4" /></button></div>
+              <button onClick={() => setSel(null)} className="rounded p-1 text-muted hover:bg-surface-2" aria-label="Close">Close</button></div>
             {selNode && <NodeInspector key={selNode.id} node={selNode} editable={editable} onChange={(d) => patchNode(selNode.id, { data: d } as Partial<MapNode>)} onDelete={() => { tx(() => { yNodes.delete(selNode.id); for (const [eid, e] of yEdges) if (e.source === selNode.id || e.target === selNode.id) yEdges.delete(eid); }); setSel(null); }} />}
             {selEdge && <EdgeInspector key={selEdge.id} edge={selEdge} editable={editable} onChange={(d) => patchEdge(selEdge.id, d)} onReverse={() => patchEdge(selEdge.id, {}, { source: selEdge.target, target: selEdge.source, sourceHandle: selEdge.targetHandle, targetHandle: selEdge.sourceHandle })} onDelete={() => { tx(() => yEdges.delete(selEdge.id)); setSel(null); }} />}
           </aside>
@@ -357,10 +357,10 @@ function NodeInspector({ node, editable, onChange, onDelete }: { node: Node; edi
       {node.type !== 'frame' && (
         <label className="block"><span className="mb-1 block text-xs text-muted">Link to evidence (URL or platform link)</span>
           <Input value={link} disabled={!editable} placeholder="https://… or /docs/…" onChange={(e) => setLink(e.target.value)} onBlur={() => onChange({ link: link || undefined })} />
-          {safeLink && <a href={safeLink} target={safeLink.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"><LinkIcon className="h-3 w-3" />Open link</a>}
+          {safeLink && <a href={safeLink} target={safeLink.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline">Open link</a>}
         </label>
       )}
-      {editable && <button onClick={onDelete} className={btn('danger-ghost', 'sm', 'w-full justify-center')}><Trash className="h-4 w-4" />Delete</button>}
+      {editable && <button onClick={onDelete} className={btn('danger-ghost', 'sm', 'w-full justify-center')}>Delete</button>}
     </div>
   );
 }
@@ -378,7 +378,7 @@ function EdgeInspector({ edge, editable, onChange, onReverse, onDelete }: { edge
       <label className="flex items-center gap-2 text-ink-2"><input type="checkbox" checked={!!d.delay} disabled={!editable} onChange={(e) => onChange({ delay: e.target.checked })} />Delay (effect takes time)</label>
       <label className="block"><span className="mb-1 block text-xs text-muted">Strength</span><Select value={String(d.strength ?? 1)} disabled={!editable} onChange={(e) => onChange({ strength: Number(e.target.value) as 1 })}><option value="1">Weak</option><option value="2">Moderate</option><option value="3">Strong</option></Select></label>
       <label className="block"><span className="mb-1 block text-xs text-muted">Label (optional)</span><Input value={label} disabled={!editable} onChange={(e) => setLabel(e.target.value)} onBlur={() => onChange({ label: label || undefined })} placeholder="e.g. funds, informs" /></label>
-      {editable && <div className="flex gap-2"><button onClick={onReverse} className={btn('secondary', 'sm', 'flex-1 justify-center')}>Reverse</button><button onClick={onDelete} className={btn('danger-ghost', 'sm', 'flex-1 justify-center')}><Trash className="h-4 w-4" />Delete</button></div>}
+      {editable && <div className="flex gap-2"><button onClick={onReverse} className={btn('secondary', 'sm', 'flex-1 justify-center')}>Reverse</button><button onClick={onDelete} className={btn('danger-ghost', 'sm', 'flex-1 justify-center')}>Delete</button></div>}
     </div>
   );
 }
@@ -391,7 +391,7 @@ function Versions({ id, canEdit, versions, snapshot }: { id: string; canEdit: bo
   const [busy, setBusy] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen} title="Versions" description="Name a version to keep a snapshot you can return to. Restoring keeps the current state as a version too."
-      trigger={<button className="flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs text-ink-2 hover:bg-surface-2"><History className="h-3.5 w-3.5" />Versions</button>}>
+      trigger={<button className="flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs text-ink-2 hover:bg-surface-2">Versions</button>}>
       {canEdit && (
         <form className="mb-4 flex gap-2" onSubmit={async (e) => { e.preventDefault(); setBusy(true); const r = await saveMapVersion(id, name, snapshot()); setBusy(false); if (r.ok) { toast('success', 'Version saved'); setName(''); router.refresh(); } else toast('error', r.error); }}>
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. After workshop 1" aria-label="Version name" />
@@ -423,7 +423,7 @@ function ImportJson({ id }: { id: string }) {
         const r = await importMapJson(id, await f.text());
         if (r.ok) { toast('success', 'Map imported'); router.refresh(); } else toast('error', r.error);
       }} />
-      <Tip content="Import a map exported as JSON"><button onClick={() => ref.current?.click()} className="grid h-8 w-8 place-items-center rounded-lg border border-line text-ink-2 hover:bg-surface-2" aria-label="Import JSON"><Upload className="h-3.5 w-3.5" /></button></Tip>
+      <Tip content="Import a map exported as JSON"><button onClick={() => ref.current?.click()} className="px-2 text-xs grid h-8  place-items-center rounded-lg border border-line text-ink-2 hover:bg-surface-2" aria-label="Import JSON">Import JSON</button></Tip>
     </>
   );
 }

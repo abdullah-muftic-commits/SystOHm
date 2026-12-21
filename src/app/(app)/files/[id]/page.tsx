@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronRight, Download, ShieldCheck, ShieldAlert, ShieldQuestion, History, Info, MessageSquare } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { getResource, touchView } from '@/lib/resources';
@@ -46,11 +46,11 @@ export default async function FilePage({ params }: { params: Promise<{ id: strin
     <UploadZone target={{ replaceId: id }} disabled={r.level < 3 || !!r.deletedAt} className="mx-auto max-w-7xl">
       <nav className="mb-3 flex flex-wrap items-center gap-1 text-xs text-muted" aria-label="Breadcrumb">
         <Link href={r.groupSlug ? `/wg/${r.groupSlug}/repository` : '/repository'} className="hover:text-ink">{r.groupCode ? `${r.groupCode} repository` : 'Repository'}</Link>
-        {d.parents.map((p) => <span key={p.id} className="flex items-center gap-1"><ChevronRight className="h-3 w-3" /><Link href={`${r.groupSlug ? `/wg/${r.groupSlug}/repository` : '/repository'}?folder=${p.id}`} className="hover:text-ink">{p.title}</Link></span>)}
+        {d.parents.map((p) => <span key={p.id} className="flex items-center gap-1"><Link href={`${r.groupSlug ? `/wg/${r.groupSlug}/repository` : '/repository'}?folder=${p.id}`} className="hover:text-ink">{p.title}</Link></span>)}
       </nav>
       <header className="mb-6 flex flex-col gap-4 animate-rise">
         <div className="flex items-start gap-4">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent shadow-sm"><I className="h-7 w-7" /></span>
+          
           <div className="min-w-0">
             <h1 className="break-words font-display text-2xl text-ink sm:text-3xl">{r.title}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
@@ -58,16 +58,16 @@ export default async function FilePage({ params }: { params: Promise<{ id: strin
               <VisibilityBadge visibility={r.visibility} groups={ctx.sharedCodes} />
               <Badge tone={r.status === 'approved' ? 'success' : r.status === 'submitted' ? 'info' : 'neutral'}>{({ working: 'Working', submitted: 'Submitted', approved: 'Approved', archived: 'Archived' } as Record<string, string>)[r.status] ?? r.status}</Badge>
               {cur && <span>{formatBytes(Number(cur.sizeBytes))} · v{cur.versionNumber}</span>}
-              {cur?.scanStatus === 'clean' && <span className="flex items-center gap-1 text-success"><ShieldCheck className="h-3.5 w-3.5" />Scanned, clean</span>}
-              {cur?.scanStatus === 'not_scanned' && <span className="flex items-center gap-1" title="No malware scanner is configured on this server"><ShieldQuestion className="h-3.5 w-3.5" />Not scanned</span>}
-              {cur?.scanStatus === 'infected' && <span className="flex items-center gap-1 text-danger"><ShieldAlert className="h-3.5 w-3.5" />Blocked by scanner</span>}
+              {cur?.scanStatus === 'clean' && <span className="flex items-center gap-1 text-success">Scanned, clean</span>}
+              {cur?.scanStatus === 'not_scanned' && <span className="flex items-center gap-1" title="No malware scanner is configured on this server">Not scanned</span>}
+              {cur?.scanStatus === 'infected' && <span className="flex items-center gap-1 text-danger">Blocked by scanner</span>}
               {!f.allowDownload && <Badge tone="ochre">Download restricted</Badge>}
             </div>
           </div>
         </div>
         <ResourceToolbar id={id} href={`/files/${id}`} title={r.title} level={r.level} canShare={r.canShare} bookmarked={ctx.bookmarked} following={ctx.following}
           pinned={r.pinned} archived={!!r.archivedAt} deleted={!!r.deletedAt} kind="file" sharing={ctx.sharing}>
-          {canDownload && cur?.scanStatus !== 'infected' && <a href={`/api/files/${id}/download`} className="inline-flex h-8 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-primary-fg shadow-sm hover:bg-primary-hover"><Download className="h-4 w-4" />Download</a>}
+          {canDownload && cur?.scanStatus !== 'infected' && <a href={`/api/files/${id}/download`} className="inline-flex h-8 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-primary-fg shadow-sm hover:bg-primary-hover">Download</a>}
           {r.level >= 3 && !r.deletedAt && <UploadButton label="New version" variant="secondary" multiple={false} />}
           {r.level >= 3 && <FileControls id={id} status={r.status} allowDownload={f.allowDownload} level={r.level} />}
         </ResourceToolbar>
@@ -86,14 +86,14 @@ export default async function FilePage({ params }: { params: Promise<{ id: strin
             )}
             {!inline && !d.preview && (
               <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-                <I className="h-12 w-12 text-muted" />
+                
                 <p className="text-sm text-muted">No preview is available for this file type{cur ? ` (${cur.mimeType})` : ''}.</p>
                 {canDownload && <a className="text-sm text-primary underline" href={`/api/files/${id}/download`}>Download to open it</a>}
               </div>
             )}
           </Card>
           <Card>
-            <CardHeader title="Version history" icon={<History />} subtitle={r.level >= 3 ? 'Drop a file anywhere on this page to upload a new version.' : undefined} />
+            <CardHeader title="Version history" subtitle={r.level >= 3 ? 'Drop a file anywhere on this page to upload a new version.' : undefined} />
             <ol className="divide-y divide-line">
               {versions.map((v) => (
                 <li key={v.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
@@ -109,11 +109,11 @@ export default async function FilePage({ params }: { params: Promise<{ id: strin
               ))}
             </ol>
           </Card>
-          <Card><CardHeader title="Discussion" icon={<MessageSquare />} /><div className="px-5 pb-5"><CommentsPanel resourceId={id} comments={ctx.comments} canComment={r.level >= 2} userId={u.id} canResolveAll={r.level >= 3} /></div></Card>
+          <Card><CardHeader title="Discussion" /><div className="px-5 pb-5"><CommentsPanel resourceId={id} comments={ctx.comments} canComment={r.level >= 2} userId={u.id} canResolveAll={r.level >= 3} /></div></Card>
         </div>
         <aside className="space-y-5">
           <Card>
-            <CardHeader title="Details" icon={<Info />} action={r.level >= 3 ? <DetailsDialog id={id} values={r} categories={settings.repository_categories.items} metaFields={settings.metadata_fields.items} /> : undefined} />
+            <CardHeader title="Details" action={r.level >= 3 ? <DetailsDialog id={id} values={r} categories={settings.repository_categories.items} metaFields={settings.metadata_fields.items} /> : undefined} />
             <div className="px-5 pb-5 text-sm">
               {r.description && <p className="mb-3 text-ink-2">{r.description}</p>}
               <DefList items={[

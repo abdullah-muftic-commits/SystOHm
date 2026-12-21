@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronRight, History, Users } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { getResource, touchView } from '@/lib/resources';
@@ -43,7 +42,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
     <div className="mx-auto max-w-[96rem]">
       <nav className="mb-3 flex items-center gap-1 text-xs text-muted" aria-label="Breadcrumb">
         {r.groupSlug ? <Link href={`/wg/${r.groupSlug}/documents`} className="hover:text-ink">{r.groupCode} documents</Link> : <Link href="/docs" className="hover:text-ink">Documents</Link>}
-        <ChevronRight className="h-3 w-3" /><span className="truncate text-ink-2">{r.title}</span>
+        <span className="truncate text-ink-2">{r.title}</span>
       </nav>
       <header className="mb-5 flex flex-col gap-3 animate-rise">
         <div className="min-w-0">
@@ -71,13 +70,13 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
       )}
       <div className="mt-8 grid gap-5 lg:grid-cols-3">
         <Card>
-          <CardHeader title="About this document" icon={<Users />} action={canEdit ? <DetailsDialog id={id} values={r} categories={settings.repository_categories.items} metaFields={settings.metadata_fields.items} /> : undefined} />
+          <CardHeader title="About this document" action={canEdit ? <DetailsDialog id={id} values={r} categories={settings.repository_categories.items} metaFields={settings.metadata_fields.items} /> : undefined} />
           <div className="space-y-3 px-5 pb-5 text-sm">
             {r.description && <p className="text-ink-2">{r.description}</p>}
             <div><div className="text-xs text-muted">Contributors</div><div className="mt-1 flex items-center gap-2"><AvatarStack people={d.contributors} max={8} /><span className="text-xs text-muted">{d.contributors.map((c) => c.name).join(', ')}</span></div></div>
             <div className="text-xs text-muted">Created by {r.createdByName} {ago(r.createdAt)}{r.category ? ` · ${r.category}` : ''}{r.tags.length ? ` · ${r.tags.join(', ')}` : ''}</div>
             {r.doi && <div className="text-xs">DOI: <a className="text-primary underline" href={`https://doi.org/${r.doi}`} target="_blank" rel="noreferrer">{r.doi}</a></div>}
-            <Link href={`/docs/${id}/versions`} className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"><History className="h-3.5 w-3.5" />{d.versions} versions — compare or restore</Link>
+            <Link href={`/docs/${id}/versions`} className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline">{d.versions} versions — compare or restore</Link>
           </div>
         </Card>
         <Card><CardHeader title="Linked items" /><div className="px-4 pb-4"><LinksPanel id={id} canEdit={canEdit} links={ctx.links} /></div></Card>

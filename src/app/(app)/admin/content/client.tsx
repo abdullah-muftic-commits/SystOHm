@@ -1,7 +1,7 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, X, Save, ArrowUp, ArrowDown } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { ActionForm, SubmitButton, useToast } from '@/components/ui-client';
 import { Field, Input, Select, Textarea, btn } from '@/components/ui';
 import { saveCategories, saveMetadataFields, saveTaskSettings, saveWorkflow } from '../actions';
@@ -12,7 +12,7 @@ export function CategoriesForm({ items }: { items: string[] }) {
   return (
     <ActionForm action={saveCategories} className="space-y-3">
       <Field label="One category per line" hint="Renaming a category does not change items already filed under the old name."><Textarea name="items" defaultValue={items.join('\n')} className="min-h-56 font-mono text-xs" /></Field>
-      <div className="flex justify-end"><SubmitButton><Save className="h-4 w-4" />Save categories</SubmitButton></div>
+      <div className="flex justify-end"><SubmitButton>Save categories</SubmitButton></div>
     </ActionForm>
   );
 }
@@ -31,13 +31,13 @@ export function MetadataFieldsEditor({ fields }: { fields: MF[] }) {
           <Field label="Label"><Input value={f.label} onChange={(e) => upd(i, { label: e.target.value, key: fields[i]?.key ?? slug(e.target.value) })} placeholder="e.g. Funding source" /></Field>
           <Field label="Type"><Select value={f.type} onChange={(e) => upd(i, { type: e.target.value as MF['type'] })}><option value="text">Text</option><option value="date">Date</option><option value="select">Choice</option><option value="url">Link / DOI</option></Select></Field>
           <Field label="Key"><Input value={f.key} onChange={(e) => upd(i, { key: slug(e.target.value) })} className="font-mono text-xs" /></Field>
-          <button type="button" onClick={() => setList((l) => l.filter((_, j) => j !== i))} className={btn('ghost', 'icon-sm')} aria-label="Remove field"><X className="h-4 w-4" /></button>
+          <button type="button" onClick={() => setList((l) => l.filter((_, j) => j !== i))} className={btn('ghost', 'icon-sm')} aria-label="Remove field">Remove</button>
           {f.type === 'select' && <div className="sm:col-span-4"><Field label="Choices (comma-separated)"><Input value={(f.options ?? []).join(', ')} onChange={(e) => upd(i, { options: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} /></Field></div>}
         </div>
       ))}
       <div className="flex justify-between">
-        <button type="button" className={btn('secondary', 'sm')} onClick={() => setList((l) => [...l, { key: `field_${l.length + 1}`, label: '', type: 'text' }])}><Plus className="h-3.5 w-3.5" />Add field</button>
-        <button type="button" className={btn('primary', 'sm')} disabled={pending} onClick={() => start(async () => { const r = await saveMetadataFields(list); if (!r.ok) toast('error', r.error); else { toast('success', 'Metadata fields saved'); router.refresh(); } })}><Save className="h-3.5 w-3.5" />Save fields</button>
+        <button type="button" className={btn('secondary', 'sm')} onClick={() => setList((l) => [...l, { key: `field_${l.length + 1}`, label: '', type: 'text' }])}>Add field</button>
+        <button type="button" className={btn('primary', 'sm')} disabled={pending} onClick={() => start(async () => { const r = await saveMetadataFields(list); if (!r.ok) toast('error', r.error); else { toast('success', 'Metadata fields saved'); router.refresh(); } })}>Save fields</button>
       </div>
     </div>
   );
@@ -60,23 +60,23 @@ export function TaskSettingsEditor({ statuses, priorities, usage }: { statuses: 
             <Input value={s.label} onChange={(e) => setSt(st.map((x, j) => j === i ? { ...x, label: e.target.value, key: statuses.some((o) => o.key === x.key) ? x.key : slug(e.target.value) } : x))} className="h-8 flex-1" />
             <code className="w-28 truncate text-[11px] text-muted">{s.key}</code>
             <span className="w-16 text-right text-[11px] text-muted">{usage[s.key] ?? 0} tasks</span>
-            <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => setSt(mv(st, i, -1))} aria-label="Move up"><ArrowUp className="h-3.5 w-3.5" /></button>
-            <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => setSt(mv(st, i, 1))} aria-label="Move down"><ArrowDown className="h-3.5 w-3.5" /></button>
-            <button type="button" className={btn('ghost', 'icon-sm')} disabled={s.key === 'completed' || (usage[s.key] ?? 0) > 0} title={s.key === 'completed' ? 'Required' : (usage[s.key] ?? 0) > 0 ? 'Still used by tasks' : 'Remove'} onClick={() => setSt(st.filter((_, j) => j !== i))} aria-label="Remove status"><X className="h-3.5 w-3.5" /></button>
+            <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => setSt(mv(st, i, -1))} aria-label="Move up">Move</button>
+            <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => setSt(mv(st, i, 1))} aria-label="Move down">Move</button>
+            <button type="button" className={btn('ghost', 'icon-sm')} disabled={s.key === 'completed' || (usage[s.key] ?? 0) > 0} title={s.key === 'completed' ? 'Required' : (usage[s.key] ?? 0) > 0 ? 'Still used by tasks' : 'Remove'} onClick={() => setSt(st.filter((_, j) => j !== i))} aria-label="Remove status">Remove</button>
           </li>
         ))}</ul>
-        <button type="button" className={btn('ghost', 'sm', 'mt-2')} onClick={() => setSt([...st, { key: `status_${st.length + 1}`, label: 'New status', color: '#9A8F80' }])}><Plus className="h-3.5 w-3.5" />Add status</button>
+        <button type="button" className={btn('ghost', 'sm', 'mt-2')} onClick={() => setSt([...st, { key: `status_${st.length + 1}`, label: 'New status', color: '#9A8F80' }])}>Add status</button>
       </div>
       <div>
         <div className="mb-2 text-sm font-medium text-ink">Priorities</div>
         <div className="flex flex-wrap gap-2">{pr.map((p, i) => (
           <span key={i} className="flex items-center gap-1 rounded-full border border-line bg-surface py-0.5 pl-3 pr-1">
             <input value={p.label} onChange={(e) => setPr(pr.map((x, j) => j === i ? { ...x, label: e.target.value } : x))} className="w-20 bg-transparent text-sm outline-none" aria-label="Priority label" />
-            <button type="button" onClick={() => setPr(pr.filter((_, j) => j !== i))} className="rounded-full p-1 text-muted hover:text-danger" aria-label="Remove priority" disabled={pr.length <= 1}><X className="h-3 w-3" /></button>
+            <button type="button" onClick={() => setPr(pr.filter((_, j) => j !== i))} className="rounded-full p-1 text-muted hover:text-danger" aria-label="Remove priority" disabled={pr.length <= 1}>Remove</button>
           </span>
-        ))}<button type="button" className={btn('ghost', 'xs')} onClick={() => setPr([...pr, { key: `p${pr.length + 1}`, label: 'New' }])}><Plus className="h-3 w-3" /></button></div>
+        ))}<button type="button" className={btn('ghost', 'xs')} onClick={() => setPr([...pr, { key: `p${pr.length + 1}`, label: 'New' }])}>Add</button></div>
       </div>
-      <div className="flex justify-end"><button className={btn('primary')} disabled={pending} onClick={() => start(async () => { const r = await saveTaskSettings(st, pr); if (!r.ok) toast('error', r.error); else { toast('success', 'Task settings saved'); router.refresh(); } })}><Save className="h-4 w-4" />Save task settings</button></div>
+      <div className="flex justify-end"><button className={btn('primary')} disabled={pending} onClick={() => start(async () => { const r = await saveTaskSettings(st, pr); if (!r.ok) toast('error', r.error); else { toast('success', 'Task settings saved'); router.refresh(); } })}>Save task settings</button></div>
     </div>
   );
 }
@@ -94,7 +94,7 @@ export function WorkflowForm({ v }: { v: { requireReviewBeforeApproval: boolean;
         </Select>
       </Field>
       <p className="text-xs text-muted">Formal Management Committee decisions are always recorded by holders of “Record MC decisions”, whatever is chosen here.</p>
-      <div className="flex justify-end"><SubmitButton><Save className="h-4 w-4" />Save workflow</SubmitButton></div>
+      <div className="flex justify-end"><SubmitButton>Save workflow</SubmitButton></div>
     </ActionForm>
   );
 }

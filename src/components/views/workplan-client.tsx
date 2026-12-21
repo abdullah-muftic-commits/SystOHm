@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { Plus, Pencil } from 'lucide-react';
 import { ActionForm, Dialog, SubmitButton } from '@/components/ui-client';
 import { PeoplePicker } from '@/components/resource-client';
 import { Field, Input, Select, Textarea, btn } from '@/components/ui';
@@ -13,7 +12,7 @@ export function NewDeliverableButton({ groups, periods, canOfficial, defaultGrou
   const [official, setOfficial] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen} wide title="Add a deliverable" description="Use this for official deliverables from the Memorandum of Understanding (authorised managers only) or for internal working outputs."
-      trigger={<button className={btn('primary', 'sm')}><Plus className="h-4 w-4" />Deliverable</button>}>
+      trigger={<button className={btn('primary', 'sm')}>Deliverable</button>}>
       <ActionForm action={createDeliverable} className="space-y-3">
         {canOfficial && (
           <label className="flex items-start gap-2 rounded-xl border border-primary/30 bg-primary-soft/40 p-3 text-sm">
@@ -45,7 +44,7 @@ export function NewDeliverableButton({ groups, periods, canOfficial, defaultGrou
 export function NewMilestoneButton({ groups, periods, deliverables, defaultGroup }: { groups: G[]; periods: { id: string; code: string }[]; deliverables: { id: string; label: string }[]; defaultGroup: string | null }) {
   const [open, setOpen] = useState(false);
   return (
-    <Dialog open={open} onOpenChange={setOpen} title="Add a milestone" trigger={<button className={btn('secondary', 'sm')}><Plus className="h-4 w-4" />Milestone</button>}>
+    <Dialog open={open} onOpenChange={setOpen} title="Add a milestone" trigger={<button className={btn('secondary', 'sm')}>Milestone</button>}>
       <ActionForm action={createMilestone} onSuccess={() => setOpen(false)} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-[7rem_1fr]"><Field label="Code"><Input name="code" placeholder="M1" /></Field><Field label="Title" required><Input name="title" required /></Field></div>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -67,12 +66,12 @@ export function GrantPeriodsEditor({ periods, canEdit }: { periods: { id: string
         {periods.map((p) => (
           <div key={p.id} className="rounded-xl border border-line p-3 text-sm">
             <div className="flex items-center gap-2"><b className="text-ink">{p.code}</b><span className="text-muted">{p.name}</span>
-              {canEdit && <PeriodDialog p={p} trigger={<button className="ml-auto text-muted hover:text-ink" aria-label={`Edit ${p.code}`}><Pencil className="h-3.5 w-3.5" /></button>} />}</div>
+              {canEdit && <PeriodDialog p={p} trigger={<button className="ml-auto text-muted hover:text-ink" aria-label={`Edit ${p.code}`}>Edit</button>} />}</div>
             <p className="mt-1 text-xs text-muted">{p.startsOn} → {p.endsOn}</p>{p.notes && <p className="mt-1 text-xs text-ink-2">{p.notes}</p>}
           </div>
         ))}
       </div>
-      {canEdit && <PeriodDialog trigger={<button className={btn('ghost', 'sm')}><Plus className="h-4 w-4" />Add grant period</button>} />}
+      {canEdit && <PeriodDialog trigger={<button className={btn('ghost', 'sm')}>Add grant period</button>} />}
       <p className="text-xs text-muted">Dates follow the Action’s official schedule (23 Oct 2026 – 22 Oct 2030). Check them against your grant agreement.</p>
     </div>
   );

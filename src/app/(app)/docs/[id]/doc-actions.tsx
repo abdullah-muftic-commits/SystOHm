@@ -1,7 +1,7 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Download, BadgeCheck, LockOpen, Send, Bookmark as Flag, History } from 'lucide-react';
+import { Download, Send } from 'lucide-react';
 import { Dialog, ActionForm, SubmitButton, Menu, MenuItem, MenuLabel, useToast } from '@/components/ui-client';
 import { PeoplePicker } from '@/components/resource-client';
 import { Field, Textarea, Input, btn } from '@/components/ui';
@@ -28,19 +28,19 @@ export function DocActions({ id, status, locked, canEdit, canApprove, level, ver
   const close = () => setDlg(null);
   return (
     <>
-      {canEdit && !locked && status !== 'under_review' && <button className={btn('secondary', 'sm')} onClick={() => setDlg('review')}><Send className="h-4 w-4" />Request review</button>}
-      {canApprove && !locked && <button className={btn('primary', 'sm')} onClick={() => setDlg('approve')}><BadgeCheck className="h-4 w-4" />Approve</button>}
-      {locked && (canApprove || level >= 4) && <button className={btn('secondary', 'sm')} onClick={() => setDlg('unlock')}><LockOpen className="h-4 w-4" />Reopen</button>}
-      <Menu trigger={<button className={btn('ghost', 'sm')}><Download className="h-4 w-4" />Export</button>}>
+      {canEdit && !locked && status !== 'under_review' && <button className={btn('secondary', 'sm')} onClick={() => setDlg('review')}>Request review</button>}
+      {canApprove && !locked && <button className={btn('primary', 'sm')} onClick={() => setDlg('approve')}>Approve</button>}
+      {locked && (canApprove || level >= 4) && <button className={btn('secondary', 'sm')} onClick={() => setDlg('unlock')}>Reopen</button>}
+      <Menu trigger={<button className={btn('ghost', 'sm')}>Export</button>}>
         <MenuLabel>Download a copy</MenuLabel>
         <MenuItem onSelect={() => { window.location.href = `/api/docs/${id}/export?format=docx`; }}>Word (.docx)</MenuItem>
         <MenuItem onSelect={() => { window.location.href = `/api/docs/${id}/export?format=md`; }}>Markdown (.md)</MenuItem>
         <MenuItem onSelect={() => { window.location.href = `/api/docs/${id}/export?format=html`; }}>HTML (.html)</MenuItem>
         <MenuItem onSelect={() => window.open(`/api/docs/${id}/export?format=print`, '_blank')}>PDF (print to PDF)</MenuItem>
       </Menu>
-      <Menu trigger={<button className={btn('ghost', 'sm')}><History className="h-4 w-4" aria-hidden />{versions}<span className="sr-only"> saved versions</span></button>}>
-        <MenuItem icon={<History />} onSelect={() => router.push(`/docs/${id}/versions`)}>Version history & compare</MenuItem>
-        {canEdit && !locked && <MenuItem icon={<Flag />} onSelect={() => setDlg('version')}>Name the current version…</MenuItem>}
+      <Menu trigger={<button className={btn('ghost', 'sm')}>{versions}<span className="sr-only"> saved versions</span></button>}>
+        <MenuItem onSelect={() => router.push(`/docs/${id}/versions`)}>Version history & compare</MenuItem>
+        {canEdit && !locked && <MenuItem onSelect={() => setDlg('version')}>Name the current version…</MenuItem>}
       </Menu>
 
       <Dialog open={dlg === 'review'} onOpenChange={(o) => !o && close()} title="Request a review" description="Reviewers get comment access and a notification. The document status changes to “Under review”.">

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Dialog as D } from 'radix-ui';
-import { Search, ArrowRight, FileText, Users, CornerDownLeft } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { cn, KIND_LABEL } from '@/lib/utils';
 
 type Result = { id: string; kind: string; title: string; href: string; snippet?: string | null; group?: string | null; color?: string | null };
@@ -67,7 +67,7 @@ export function CommandPalette({ open, onOpenChange, isGuest, groups }: { open: 
           <D.Title className="sr-only">Search and command palette</D.Title>
           <D.Description className="sr-only">Type to search documents, files, discussions, tasks, people and more.</D.Description>
           <div className="flex items-center gap-3 border-b border-line px-4">
-            <Search className="h-5 w-5 text-muted" />
+            
             <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search documents, people, tasks, decisions…"
               className="h-14 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-muted" aria-label="Search" role="combobox" aria-expanded aria-controls="palette-list" aria-activedescendant={`pi-${idx}`} />
             {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-muted border-t-transparent" />}
@@ -79,7 +79,6 @@ export function CommandPalette({ open, onOpenChange, isGuest, groups }: { open: 
                 className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors', i === idx ? 'bg-primary-soft' : 'hover:bg-surface-2')}>
                 {it.type === 'result' ? (
                   <>
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-muted">{it.r.kind === 'person' ? <Users className="h-4 w-4" /> : <FileText className="h-4 w-4" />}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium text-ink">{it.label}</span>
                       <span className="block truncate text-xs text-muted">
@@ -90,11 +89,11 @@ export function CommandPalette({ open, onOpenChange, isGuest, groups }: { open: 
                   </>
                 ) : (
                   <>
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted"><ArrowRight className="h-4 w-4" /></span>
+                    
                     <span className="flex-1 text-ink-2">{it.label}</span>
                   </>
                 )}
-                {i === idx && <CornerDownLeft className="h-3.5 w-3.5 text-muted" />}
+                {i === idx && null}
               </button>
             ))}
           </div>

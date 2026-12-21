@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Pencil, Archive, ArchiveRestore, Plus, Search, X, Copy } from 'lucide-react';
+import { Archive, Search, Copy } from 'lucide-react';
 import { ActionForm, SubmitButton, ActionButton, Dialog } from '@/components/ui-client';
 import { Field, Input, Textarea, btn } from '@/components/ui';
 import { updateTemplate, setTemplateArchived, createTemplateFromResource } from '../actions';
@@ -12,7 +12,7 @@ export function TemplateControls({ t }: { t: TemplateRow }) {
   return (
     <div className="flex items-center gap-1">
       <Dialog open={open} onOpenChange={setOpen} title={`Edit “${t.name}”`} description="The name and description are shown to members when they choose a template."
-        trigger={<button type="button" className={btn('ghost', 'icon-sm')} aria-label={`Edit ${t.name}`} title="Edit name and description"><Pencil className="h-3.5 w-3.5" /></button>}>
+        trigger={<button type="button" className={btn('ghost', 'icon-sm')} aria-label={`Edit ${t.name}`} title="Edit name and description">Edit</button>}>
         <ActionForm action={updateTemplate.bind(null, t.id)} onSuccess={() => setOpen(false)} className="space-y-3">
           <Field label="Name"><Input name="name" defaultValue={t.name} required maxLength={120} /></Field>
           <Field label="Description" hint="One sentence on when to use it."><Textarea name="description" defaultValue={t.description ?? ''} rows={3} maxLength={500} /></Field>
@@ -20,11 +20,11 @@ export function TemplateControls({ t }: { t: TemplateRow }) {
         </ActionForm>
       </Dialog>
       {t.archivedAt ? (
-        <ActionButton action={() => setTemplateArchived(t.id, false)} title="Restore template" variant="ghost" size="icon-sm"><ArchiveRestore className="h-3.5 w-3.5" /></ActionButton>
+        <ActionButton action={() => setTemplateArchived(t.id, false)} title="Restore template" variant="ghost" size="xs">Restore</ActionButton>
       ) : (
         <ActionButton action={() => setTemplateArchived(t.id, true)} title="Archive template"
           confirm={`Archive “${t.name}”? It will no longer be offered when creating new items. Items already created from it are not affected, and you can restore it at any time.`}
-          variant="ghost" size="icon-sm"><Archive className="h-3.5 w-3.5" /></ActionButton>
+          variant="ghost" size="xs">Archive</ActionButton>
       )}
     </div>
   );
@@ -48,18 +48,18 @@ export function NewTemplateButton() {
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setPicked(null); setQ(''); } }} title="New template from an existing item"
       description="Copies the structure and content of a document, systems map, page or database you can open. Members will be able to start new items from it."
-      trigger={<button type="button" className={btn('primary', 'sm')}><Plus className="h-3.5 w-3.5" />New template</button>}>
+      trigger={<button type="button" className={btn('primary', 'sm')}>New template</button>}>
       <ActionForm action={createTemplateFromResource} onSuccess={() => setOpen(false)} className="space-y-3">
         <input type="hidden" name="resource_id" value={picked?.id ?? ''} />
         <Field label="Copy from">
           <div className="relative">
             {picked ? (
               <div className="flex items-center gap-2 rounded-lg border border-line bg-surface-2/60 px-3 py-2 text-sm">
-                <Copy className="h-3.5 w-3.5 text-muted" /><span className="flex-1 truncate">{picked.title}</span><span className="text-xs text-muted">{picked.kind}</span>
-                <button type="button" onClick={() => setPicked(null)} aria-label="Choose another item" className="text-muted hover:text-danger"><X className="h-3.5 w-3.5" /></button>
+                <span className="flex-1 truncate">{picked.title}</span><span className="text-xs text-muted">{picked.kind}</span>
+                <button type="button" onClick={() => setPicked(null)} aria-label="Choose another item" className="text-muted hover:text-danger">Choose another item</button>
               </div>
             ) : (
-              <div className="flex items-center gap-2 rounded-lg border border-line bg-surface px-3"><Search className="h-3.5 w-3.5 text-muted" />
+              <div className="flex items-center gap-2 rounded-lg border border-line bg-surface px-3">
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search documents, maps, pages, databases…" aria-label="Search for an item to copy" className="h-9 flex-1 bg-transparent text-sm outline-none" autoFocus /></div>
             )}
             {!picked && res.length > 0 && (

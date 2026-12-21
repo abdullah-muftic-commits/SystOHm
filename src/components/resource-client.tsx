@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Bookmark, BookmarkCheck, Bell, BellRing, Share2, Ellipsis, Pin, Archive, Trash, Link as LinkIcon, X, Search, Pencil, RotateCcw, Users, Lock, Globe, Eye, MessageSquareText, Check } from 'lucide-react';
+import { Pin, Archive, Search, Users, Lock, Globe } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Avatar, Badge, Button, Field, Input, Select, Textarea, btn } from './ui';
 import { ActionForm, ActionButton, Dialog, Menu, MenuItem, MenuSeparator, SubmitButton, useToast, CopyButton, type ActionResult } from './ui-client';
@@ -38,7 +38,7 @@ export function PeoplePicker({ name, initial = [], guests = false, single = fals
         {sel.map((p) => (
           <span key={p.id} className="inline-flex items-center gap-1 rounded-full bg-surface-2 py-0.5 pl-0.5 pr-2 text-xs animate-pop">
             <Avatar id={p.id} name={p.name} size={18} />{p.name}
-            <button type="button" aria-label={`Remove ${p.name}`} onClick={() => update(sel.filter((x) => x.id !== p.id))} className="text-muted hover:text-danger"><X className="h-3 w-3" /></button>
+            <button type="button" aria-label={`Remove ${p.name}`} onClick={() => update(sel.filter((x) => x.id !== p.id))} className="text-muted hover:text-danger">Remove</button>
           </span>
         ))}
         {(!single || sel.length === 0) && (
@@ -78,7 +78,7 @@ export function ResourceToolbar({ id, href, title, level, canShare, bookmarked, 
   if (deleted) return (
     <div className="flex items-center gap-2">
       <Badge tone="danger">In trash</Badge>
-      {level >= 4 && <ActionButton action={() => restoreFromTrash(id)} variant="primary" size="sm"><RotateCcw className="h-4 w-4" />Restore</ActionButton>}
+      {level >= 4 && <ActionButton action={() => restoreFromTrash(id)} variant="primary" size="sm">Restore</ActionButton>}
     </div>
   );
   return (
@@ -86,24 +86,24 @@ export function ResourceToolbar({ id, href, title, level, canShare, bookmarked, 
       {children}
       <button className={btn('ghost', 'icon-sm')} title={bm ? 'Remove from saved items' : 'Save for later'} aria-pressed={bm}
         onClick={() => start(async () => { const r = await toggleBookmark(id); if (r.ok) { setBm((r.data as { bookmarked: boolean }).bookmarked); toast('success', (r.data as { bookmarked: boolean }).bookmarked ? 'Saved to your homepage' : 'Removed from saved items'); } })}>
-        {bm ? <BookmarkCheck className="h-4 w-4 text-accent" /> : <Bookmark className="h-4 w-4" />}
+        {bm ? 'Saved' : 'Save'}
       </button>
       <button className={btn('ghost', 'icon-sm')} title={fo ? 'Stop following' : 'Follow — get notified about changes'} aria-pressed={fo}
         onClick={() => start(async () => { const r = await toggleFollow(id); if (r.ok) setFo((r.data as { following: boolean }).following); })}>
-        {fo ? <BellRing className="h-4 w-4 text-accent" /> : <Bell className="h-4 w-4" />}
+        {fo ? 'Following' : 'Follow'}
       </button>
       {canShare && sharing && (
         <Dialog open={shareOpen} onOpenChange={setShareOpen} wide title={`Share “${title}”`} description="Choose who can see and work on this item. Shared groups see the same item — no copies are made."
-          trigger={<button className={btn('secondary', 'sm')}><Share2 className="h-4 w-4" />Share</button>}>
+          trigger={<button className={btn('secondary', 'sm')}>Share</button>}>
           <SharingForm id={id} level={level} {...sharing} onDone={() => setShareOpen(false)} />
         </Dialog>
       )}
-      <Menu trigger={<button className={btn('ghost', 'icon-sm')} aria-label="More actions"><Ellipsis className="h-4 w-4" /></button>}>
+      <Menu trigger={<button className={btn('ghost', 'icon-sm')} aria-label="More actions">More actions</button>}>
         <div className="px-1 py-1"><CopyButton text={`/r/${id}`} label="Copy stable link" className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-surface-2" /></div>
-        {level >= 4 && <MenuItem icon={<Pin />} onSelect={() => start(async () => { await setPinned(id, !pinned); router.refresh(); })}>{pinned ? 'Unpin from workspace' : 'Pin to workspace'}</MenuItem>}
-        {level >= 4 && <MenuItem icon={<Archive />} onSelect={() => start(async () => { const r = await setArchived(id, !archived); toast(r.ok ? 'success' : 'error', r.ok ? (r.message ?? '') : r.error); router.refresh(); })}>{archived ? 'Unarchive' : 'Archive'}</MenuItem>}
-        <MenuItem icon={<Eye />} onSelect={() => router.push(`/audit?resource=${id}`)}>History & audit trail</MenuItem>
-        {level >= 4 && <><MenuSeparator /><MenuItem danger icon={<Trash />} onSelect={() => {
+        {level >= 4 && <MenuItem onSelect={() => start(async () => { await setPinned(id, !pinned); router.refresh(); })}>{pinned ? 'Unpin from workspace' : 'Pin to workspace'}</MenuItem>}
+        {level >= 4 && <MenuItem onSelect={() => start(async () => { const r = await setArchived(id, !archived); toast(r.ok ? 'success' : 'error', r.ok ? (r.message ?? '') : r.error); router.refresh(); })}>{archived ? 'Unarchive' : 'Archive'}</MenuItem>}
+        <MenuItem onSelect={() => router.push(`/audit?resource=${id}`)}>History & audit trail</MenuItem>
+        {level >= 4 && <><MenuSeparator /><MenuItem danger onSelect={() => {
           if (!confirm(`Move “${title}” to the trash? Managers can restore it for 30 days.`)) return;
           start(async () => { const r = await moveToTrash(id); toast(r.ok ? 'success' : 'error', r.ok ? (r.message ?? '') : r.error); if (r.ok) router.push(kind === 'channel' ? '/messages' : '/repository?view=trash'); });
         }}>Move to trash</MenuItem></>}
@@ -173,13 +173,13 @@ function SharingForm({ id, level, visibility, memberLevel, actionLevel, ownerGro
               </Select>
               <Input type="date" name={`grant_expires_${p.userId}`} defaultValue={p.expiresAt?.slice(0, 10) ?? ''} className="h-8 w-36 text-xs" title="Access expires on (optional)" aria-label="Expires on" />
               <label className="flex items-center gap-1 text-xs text-muted"><input type="checkbox" name={`grant_share_${p.userId}`} defaultChecked={p.canShare} />can share</label>
-              <button type="button" onClick={() => setPeople((s) => s.filter((x) => x.userId !== p.userId))} className="text-muted hover:text-danger" aria-label={`Remove ${p.name}`}><X className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setPeople((s) => s.filter((x) => x.userId !== p.userId))} className="text-muted hover:text-danger" aria-label={`Remove ${p.name}`}>Remove</button>
             </li>
           ))}
         </ul>
       </Field>
       <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
-        <span className="flex items-center gap-1.5 text-xs text-muted"><Lock className="h-3.5 w-3.5" />Enforced by the database for every request, search and download.</span>
+        <span className="flex items-center gap-1.5 text-xs text-muted">Enforced by the database for every request, search and download.</span>
         <SubmitButton>Save access</SubmitButton>
       </div>
     </ActionForm>
@@ -189,7 +189,7 @@ function SharingForm({ id, level, visibility, memberLevel, actionLevel, ownerGro
 export function VisibilityBadge({ visibility, groups }: { visibility: string; groups?: string[] }) {
   const o = VISIBILITY_OPTIONS.find((v) => v.value === visibility);
   const Icon = visibility === 'private' ? Lock : visibility === 'action' ? Globe : Users;
-  return <Badge tone={visibility === 'private' ? 'neutral' : visibility === 'action' ? 'primary' : 'info'} title={o?.help}><Icon className="h-3 w-3" />{o?.label ?? visibility}{groups?.length ? ` + ${groups.join(', ')}` : ''}</Badge>;
+  return <Badge tone={visibility === 'private' ? 'neutral' : visibility === 'action' ? 'primary' : 'info'} title={o?.help}>{o?.label ?? visibility}{groups?.length ? ` + ${groups.join(', ')}` : ''}</Badge>;
 }
 
 /* ----------------------------------------------------------------------------- Details editing */
@@ -199,7 +199,7 @@ export function DetailsDialog({ id, values, categories, metaFields }: {
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <Dialog open={open} onOpenChange={setOpen} wide title="Edit details" trigger={<button className={btn('ghost', 'xs')}><Pencil className="h-3.5 w-3.5" />Edit details</button>}>
+    <Dialog open={open} onOpenChange={setOpen} wide title="Edit details" trigger={<button className={btn('ghost', 'xs')}>Edit details</button>}>
       <ActionForm action={updateDetails.bind(null, id)} success="Details saved" onSuccess={() => setOpen(false)} className="space-y-3">
         <Field label="Title"><Input name="title" defaultValue={values.title} required /></Field>
         <Field label="Description"><Textarea name="description" defaultValue={values.description ?? ''} /></Field>
@@ -243,13 +243,13 @@ export function LinksPanel({ id, canEdit, links }: { id: string; canEdit: boolea
           <li key={l.linkId + l.direction} className="group flex items-center gap-2 text-sm">
             <span className="w-24 shrink-0 text-xs text-muted">{l.direction === 'in' ? `← ${l.relation}` : l.relation}</span>
             <Link href={l.href} className="min-w-0 flex-1 truncate text-primary hover:underline">{l.title}</Link>
-            {canEdit && l.direction === 'out' && <button className="opacity-0 group-hover:opacity-100 text-muted hover:text-danger" aria-label="Remove link" onClick={() => start(async () => { await removeLink(l.linkId); router.refresh(); })}><X className="h-3.5 w-3.5" /></button>}
+            {canEdit && l.direction === 'out' && <button className="opacity-0 group-hover:opacity-100 text-muted hover:text-danger" aria-label="Remove link" onClick={() => start(async () => { await removeLink(l.linkId); router.refresh(); })}>Remove</button>}
           </li>
         ))}
       </ul>
       {canEdit && (
         <div className="relative mt-3">
-          <div className="flex items-center gap-2 rounded-lg border border-line bg-surface px-2"><Search className="h-3.5 w-3.5 text-muted" />
+          <div className="flex items-center gap-2 rounded-lg border border-line bg-surface px-2">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Link a related item…" className="h-8 flex-1 bg-transparent text-sm outline-none" aria-label="Find item to link" /></div>
           {res.length > 0 && (
             <ul className="absolute z-20 mt-1 w-full rounded-xl border border-line bg-surface p-1 shadow-lift">
@@ -257,7 +257,7 @@ export function LinksPanel({ id, canEdit, links }: { id: string; canEdit: boolea
                 <li key={r.id}><button className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-surface-2" onClick={() => start(async () => {
                   const fd = new FormData(); fd.set('to', r.id); fd.set('relation', 'related');
                   const x = await addLink(id, fd); if (!x.ok) toast('error', x.error); setQ(''); router.refresh();
-                })}><LinkIcon className="h-3.5 w-3.5 text-muted" /><span className="flex-1 truncate">{r.title}</span><span className="text-xs text-muted">{r.kind}</span></button></li>
+                })}><span className="flex-1 truncate">{r.title}</span><span className="text-xs text-muted">{r.kind}</span></button></li>
               ))}
             </ul>
           )}
@@ -315,7 +315,7 @@ export function CommentsPanel({ resourceId, comments, canComment, userId, canRes
               {canComment && !c.resolvedAt && <ReplyBox resourceId={resourceId} parentId={c.id} />}
               {(canResolveAll || c.createdBy === userId) && (
                 <button className="ml-auto flex items-center gap-1 text-xs text-muted hover:text-success" onClick={() => start(async () => { await resolveComment(c.id, !c.resolvedAt); router.refresh(); })}>
-                  <Check className="h-3.5 w-3.5" />{c.resolvedAt ? 'Reopen' : 'Resolve'}
+                  {c.resolvedAt ? 'Reopen' : 'Resolve'}
                 </button>
               )}
               {c.createdBy === userId && !c.deletedAt && <button className="text-xs text-muted hover:text-danger" onClick={() => { if (confirm('Delete this comment?')) start(async () => { await deleteComment(c.id); router.refresh(); }); }}>Delete</button>}
@@ -342,7 +342,7 @@ function CommentBody({ c }: { c: CommentRow }) {
 
 function ReplyBox({ resourceId, parentId }: { resourceId: string; parentId: string }) {
   const [open, setOpen] = useState(false);
-  if (!open) return <button onClick={() => setOpen(true)} className="flex items-center gap-1 text-xs text-muted hover:text-primary"><MessageSquareText className="h-3.5 w-3.5" />Reply</button>;
+  if (!open) return <button onClick={() => setOpen(true)} className="flex items-center gap-1 text-xs text-muted hover:text-primary">Reply</button>;
   return (
     <ActionForm action={addComment.bind(null, resourceId)} resetOnSuccess onSuccess={() => setOpen(false)} className="flex w-full gap-2">
       <input type="hidden" name="parent_id" value={parentId} />

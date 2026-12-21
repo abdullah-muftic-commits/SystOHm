@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ImageOff, CalendarDays, Megaphone, FileText, ListChecks, Files, Link2, Lock, Database } from 'lucide-react';
+import { Database } from 'lucide-react';
 import type { CurrentUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
@@ -23,10 +23,10 @@ export function spanClass(w: number) {
   return cn('col-span-12', map[w] ?? 'md:col-span-12');
 }
 
-function Panel({ icon, title, action, children, className }: { icon: React.ReactNode; title: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+function Panel({ title, action, children, className }: { icon?: React.ReactNode; title: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section className={cn('flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-soft', className)}>
-      <header className="flex items-center gap-2 px-4 pb-1 pt-3.5 text-sm font-medium text-ink"><span className="text-muted [&_svg]:h-4 [&_svg]:w-4">{icon}</span>{title}<span className="ml-auto text-xs font-normal">{action}</span></header>
+      <header className="flex items-center gap-2 px-4 pb-1 pt-3.5 text-sm font-medium text-ink">{title}<span className="ml-auto text-xs font-normal">{action}</span></header>
       <div className="min-h-0 flex-1 px-2 pb-3">{children}</div>
     </section>
   );
@@ -71,12 +71,12 @@ export async function PageBlock({ b, u, pageId, groupId, groups }: { b: Block; u
     case 'links': {
       const p = P as BlockProps['links'];
       return (
-        <Panel icon={<Link2 />} title="Links">
+        <Panel title="Links">
           {p.items.length === 0 ? <Empty>No links yet.</Empty> : (
             <ul>{p.items.map((l, i) => {
               const ext = /^https?:/i.test(l.url);
               return <li key={i}><a href={l.url} {...(ext ? { target: '_blank', rel: 'noopener noreferrer nofollow' } : {})} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-surface-2">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"><Link2 className="h-3.5 w-3.5" /></span>
+                
                 <span className="min-w-0 flex-1 truncate">{l.label || l.url}</span>{ext && <span className="truncate text-xs text-muted">{new URL(l.url).hostname}</span>}</a></li>;
             })}</ul>
           )}
@@ -85,11 +85,11 @@ export async function PageBlock({ b, u, pageId, groupId, groups }: { b: Block; u
     }
     case 'image': {
       const p = P as BlockProps['image'];
-      if (!p.fileId) return <div className="grid place-items-center rounded-2xl border border-dashed border-line bg-surface-2/50 text-sm text-muted" style={{ height: p.height }}><ImageOff className="mb-1 h-5 w-5" />No image chosen</div>;
+      if (!p.fileId) return <div className="grid place-items-center rounded-2xl border border-dashed border-line bg-surface-2/50 text-sm text-muted" style={{ height: p.height }}>No image chosen</div>;
       // Only shown if the viewer may open the file itself; otherwise nothing about it (not even its name) is revealed.
       const [f] = await asUser(u.id, (tx) => tx<{ mime: string }[]>`
         select v.mime_type as mime from files f join resources r on r.id = f.resource_id and r.deleted_at is null join file_versions v on v.id = f.current_version_id where f.resource_id = ${p.fileId}`);
-      if (!f || !f.mime.startsWith('image/')) return <div className="grid place-items-center gap-1 rounded-2xl border border-dashed border-line bg-surface-2/50 text-center text-sm text-muted" style={{ height: p.height }}><Lock className="h-5 w-5" />This image is not available to you.</div>;
+      if (!f || !f.mime.startsWith('image/')) return <div className="grid place-items-center gap-1 rounded-2xl border border-dashed border-line bg-surface-2/50 text-center text-sm text-muted" style={{ height: p.height }}>This image is not available to you.</div>;
       return (
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -107,7 +107,7 @@ export async function PageBlock({ b, u, pageId, groupId, groups }: { b: Block; u
          where a.published_at is not null and (a.expires_at is null or a.expires_at > now()) and (${p.groupId}::uuid is null or r.owner_group_id = ${p.groupId}::uuid)
          order by r.pinned desc, a.published_at desc limit ${p.limit}`);
       return (
-        <Panel icon={<Megaphone />} title={g ? `${g.code} announcements` : 'Announcements'} action={<Link href={g ? `/wg/${g.slug}/announcements` : '/announcements'} className="text-primary hover:underline">All</Link>}>
+        <Panel title={g ? `${g.code} announcements` : 'Announcements'} action={<Link href={g ? `/wg/${g.slug}/announcements` : '/announcements'} className="text-primary hover:underline">All</Link>}>
           {rows.length === 0 ? <Empty>No announcements yet.</Empty> : (
             <ul>{rows.map((a) => (
               <li key={a.id}><Link href={`/announcements/${a.id}`} className="block rounded-lg px-2 py-2 transition hover:bg-surface-2">
@@ -123,7 +123,7 @@ export async function PageBlock({ b, u, pageId, groupId, groups }: { b: Block; u
       const g = p.groupId ? groups.get(p.groupId) : null;
       const rows = await asUser(u.id, (tx) => listMeetings(tx, u.id, { from: new Date(), to: new Date(Date.now() + p.days * 86400_000), groupId: p.groupId ?? undefined, limit: p.limit }));
       return (
-        <Panel icon={<CalendarDays />} title={g ? `${g.code} calendar` : 'Upcoming'} action={<Link href="/calendar" className="text-primary hover:underline">Calendar</Link>}>
+        <Panel title={g ? `${g.code} calendar` : 'Upcoming'} action={<Link href="/calendar" className="text-primary hover:underline">Calendar</Link>}>
           {rows.length === 0 ? <Empty>Nothing scheduled in the next {p.days} days.</Empty> : (
             <ul>{rows.map((m) => (
               <li key={m.id}><Link href={`/meetings/${m.id}`} className="flex items-center gap-3 rounded-lg px-2 py-1.5 transition hover:bg-surface-2">
@@ -144,7 +144,7 @@ export async function PageBlock({ b, u, pageId, groupId, groups }: { b: Block; u
       const statuses = s.task_statuses.items.filter((st) => p.includeDone || st.key !== 'completed');
       const g = p.groupId ? groups.get(p.groupId) : null;
       return (
-        <Panel icon={<ListChecks />} title={p.mine ? 'My tasks' : g ? `${g.code} tasks` : 'Tasks'} action={<Link href={g ? `/wg/${g.slug}/tasks` : '/tasks'} className="text-primary hover:underline">Open tasks</Link>}>
+        <Panel title={p.mine ? 'My tasks' : g ? `${g.code} tasks` : 'Tasks'} action={<Link href={g ? `/wg/${g.slug}/tasks` : '/tasks'} className="text-primary hover:underline">Open tasks</Link>}>
           {tasks.length === 0 ? <Empty>No open tasks.</Empty> : <div className="px-2"><TaskBoard tasks={tasks} statuses={statuses} /></div>}
         </Panel>
       );
@@ -154,7 +154,7 @@ export async function PageBlock({ b, u, pageId, groupId, groups }: { b: Block; u
       const g = p.groupId ? groups.get(p.groupId) : null;
       const rows = await asUser(u.id, (tx) => listResources(tx, { kinds: ['document', 'file', 'map'], groupId: p.groupId ?? undefined, parentId: p.folderId ?? undefined, limit: p.limit, order: p.order }));
       return (
-        <Panel icon={<Files />} title={g ? `${g.code} documents` : 'Documents'} action={<Link href={g ? `/wg/${g.slug}/documents` : '/repository'} className="text-primary hover:underline">Repository</Link>}>
+        <Panel title={g ? `${g.code} documents` : 'Documents'} action={<Link href={g ? `/wg/${g.slug}/documents` : '/repository'} className="text-primary hover:underline">Repository</Link>}>
           {rows.length === 0 ? <Empty>No documents yet.</Empty> : <div className="space-y-0.5">{rows.map((r) => <ResourceItem key={r.id} r={r} compact />)}</div>}
         </Panel>
       );
@@ -164,7 +164,7 @@ export async function PageBlock({ b, u, pageId, groupId, groups }: { b: Block; u
         select r.id, r.title, pg.icon, r.updated_at from pages pg join resources r on r.id = pg.resource_id
          where r.parent_id = ${pageId} and r.deleted_at is null and r.archived_at is null order by pg.nav_position, r.created_at`);
       return (
-        <Panel icon={<FileText />} title="Pages in this section">
+        <Panel title="Pages in this section">
           {kids.length === 0 ? <Empty>No sub-pages yet.</Empty> : (
             <ul>{kids.map((k) => <li key={k.id}><Link href={`/pages/${k.id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-surface-2">
               <span className="w-5 text-center">{k.icon ?? '📄'}</span><span className="min-w-0 flex-1 truncate">{k.title}</span><span className="text-xs text-muted">{ago(k.updatedAt)}</span></Link></li>)}</ul>
@@ -174,7 +174,7 @@ export async function PageBlock({ b, u, pageId, groupId, groups }: { b: Block; u
     }
     case 'database': {
       const p = P as BlockProps['database'];
-      if (!p.databaseId) return <Panel icon={<Database />} title="Database"><Empty>No database chosen.</Empty></Panel>;
+      if (!p.databaseId) return <Panel title="Database"><Empty>No database chosen.</Empty></Panel>;
       return <DatabaseBlockView u={u} databaseId={p.databaseId} viewId={p.viewId} limit={p.limit} />;
     }
   }

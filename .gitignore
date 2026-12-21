@@ -10,3 +10,4 @@ playwright-report/
 next-env.d.ts
 .devcontainer/logs/
 .env.backup-*
+.taste-skill/

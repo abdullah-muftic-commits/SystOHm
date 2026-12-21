@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
 import { ActionForm, Dialog, SubmitButton } from '@/components/ui-client';
 import { Field, Input, Select, Textarea, Checkbox, btn } from '@/components/ui';
 import { createAnnouncement } from './actions';
@@ -11,7 +10,7 @@ export function ComposeAnnouncement({ canAction, groups, defaultGroup, openIniti
   const [schedule, setSchedule] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen} wide title="New announcement" description="Announcements are for important, one-way updates. Use channels for discussion."
-      trigger={<button className={btn('primary', 'sm')}><Plus className="h-4 w-4" />New announcement</button>}>
+      trigger={<button className={btn('primary', 'sm')}>New announcement</button>}>
       <ActionForm action={createAnnouncement} onSuccess={() => setOpen(false)} className="space-y-3">
         <Field label="Title" required><Input name="title" required autoFocus placeholder="e.g. Call for STSM applications is open" /></Field>
         <Field label="Message" required hint="Plain text. Links are clickable. **bold** and _italic_ are supported."><Textarea name="body" required className="min-h-32" /></Field>

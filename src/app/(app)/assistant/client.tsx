@@ -1,7 +1,6 @@
 'use client';
 import { Fragment, useState, useTransition } from 'react';
 import Link from 'next/link';
-import { Bot, Search, MessagesSquare, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { Select, Textarea, btn } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { askAssistant, summariseChannel, type AssistantReply } from './actions';
@@ -43,13 +42,13 @@ function Result({ r }: { r: AssistantReply }) {
         {r.answer ? (
           <article className="border border-line bg-surface p-5" aria-live="polite">
             <div className="mb-3 flex items-center gap-2 border-b border-line pb-3 font-mono text-[11px] tracking-[0.08em] text-muted">
-              <Bot className="h-3.5 w-3.5" />AI-generated draft · check the cited sources
+              AI-generated draft · check the cited sources
             </div>
             <Answer text={r.answer} sources={r.sources} />
             <p className="mt-4 border-t border-line pt-3 text-xs text-muted">This text is not a decision, approved minutes or an assigned task. To act on it, create the decision, minutes or task yourself.</p>
           </article>
         ) : r.notice ? (
-          <p className="flex items-start gap-2 border border-l-[3px] border-line border-l-ochre bg-surface px-4 py-3 text-sm text-ink-2" aria-live="polite"><TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-ochre" />{r.notice}</p>
+          <p className="flex items-start gap-2 border border-l-[3px] border-line border-l-ochre bg-surface px-4 py-3 text-sm text-ink-2" aria-live="polite">{r.notice}</p>
         ) : null}
         {r.answer && r.notice && <p className="mt-2 text-xs text-muted">{r.notice}</p>}
       </div>
@@ -90,13 +89,13 @@ export function AssistantClient({ enabled, reason, providerNote, channels }: {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 border border-line bg-surface px-4 py-3 text-xs text-ink-2">
-        <ShieldCheck className="h-4 w-4 text-primary" />
+        
         <span>Uses only what you can open. {providerNote}</span>
         {!enabled && reason && <span className="text-ochre">{reason}</span>}
       </div>
       <div role="tablist" aria-label="Assistant tasks" className="mb-4 flex border-b border-line">
-        <button role="tab" aria-selected={tab === 'ask'} className={tabCls(tab === 'ask')} onClick={() => { setTab('ask'); setReply(null); setError(null); }}><Search className="h-4 w-4" />Ask the knowledge base</button>
-        <button role="tab" aria-selected={tab === 'summarise'} className={tabCls(tab === 'summarise')} onClick={() => { setTab('summarise'); setReply(null); setError(null); }} disabled={!enabled}><MessagesSquare className="h-4 w-4" />Summarise a discussion</button>
+        <button role="tab" aria-selected={tab === 'ask'} className={tabCls(tab === 'ask')} onClick={() => { setTab('ask'); setReply(null); setError(null); }}>Ask the knowledge base</button>
+        <button role="tab" aria-selected={tab === 'summarise'} className={tabCls(tab === 'summarise')} onClick={() => { setTab('summarise'); setReply(null); setError(null); }} disabled={!enabled}>Summarise a discussion</button>
       </div>
       {tab === 'ask' ? (
         <form onSubmit={(e) => { e.preventDefault(); go(() => askAssistant(q)); }} className="space-y-3">

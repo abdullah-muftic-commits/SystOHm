@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Hash, Lock, Globe, CircleQuestionMark, MessagesSquare, Users, Activity as ActivityIcon, Mail } from 'lucide-react';
+import { Hash, Lock, Globe } from 'lucide-react';
 import type { CurrentUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { listChannels } from '@/lib/messages';
@@ -23,7 +23,7 @@ export async function DiscussionsView({ u, groupId }: { u: CurrentUser; groupId:
     return { channels, latest: new Map(latest.map((l) => [l.channelId, l])) };
   });
   const visible = data.channels.filter((c) => c.channelType !== 'dm' && c.channelType !== 'group_dm');
-  if (!visible.length) return <EmptyState icon={<MessagesSquare />} title="No channels yet" action={<Link href="/messages?new=channel" className="text-sm font-medium text-primary">Create a channel →</Link>}>Channels keep group discussions searchable and out of email.</EmptyState>;
+  if (!visible.length) return <EmptyState title="No channels yet" action={<Link href="/messages?new=channel" className="text-sm font-medium text-primary">Create a channel →</Link>}>Channels keep group discussions searchable and out of email.</EmptyState>;
   return (
     <div className="grid gap-3 md:grid-cols-2">
       {visible.map((c, i) => {
@@ -33,11 +33,11 @@ export async function DiscussionsView({ u, groupId }: { u: CurrentUser; groupId:
           <Link key={c.id} href={`/messages/${c.id}`} className="group block">
             <Card hover className="h-full p-4">
               <div className="flex items-center gap-2">
-                <Icon className="h-4 w-4 text-muted" />
+                
                 <span className={cn('font-medium text-ink group-hover:text-primary', c.unread > 0 && 'font-medium')}>{c.title}</span>
                 {c.channelType === 'request' && <Badge tone="accent">Request</Badge>}
                 {c.unread > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] font-medium text-primary-fg">{c.unread} new</span>}
-                {(l?.open ?? 0) > 0 && <Badge tone="ochre"><CircleQuestionMark className="h-3 w-3" />{l!.open} open</Badge>}
+                {(l?.open ?? 0) > 0 && <Badge tone="ochre">{l!.open} open</Badge>}
                 <span className="ml-auto text-xs text-muted">{l?.total ?? 0} messages</span>
               </div>
               {c.topic && <p className="mt-1 line-clamp-1 text-xs text-muted">{c.topic}</p>}
@@ -56,7 +56,7 @@ const ROLE_LABEL: Record<string, string> = { leader: 'Leader', co_leader: 'Co-le
 
 export async function MembersView({ u, groupId }: { u: CurrentUser; groupId: string }) {
   const members = await asUser(u.id, (tx) => groupMembers(tx, groupId));
-  if (!members.length) return <EmptyState icon={<Users />} title="No members yet" />;
+  if (!members.length) return <EmptyState title="No members yet" />;
   const roles = ['leader', 'co_leader', 'member', 'observer'];
   return (
     <div className="space-y-6">
@@ -84,7 +84,7 @@ export async function MembersView({ u, groupId }: { u: CurrentUser; groupId: str
           </section>
         );
       })}
-      <p className="flex items-center gap-1.5 text-xs text-muted"><Mail className="h-3.5 w-3.5" />Contact details follow each person’s privacy settings. Membership changes are made by group leaders under Customise → Members, or by administrators.</p>
+      <p className="flex items-center gap-1.5 text-xs text-muted">Contact details follow each person’s privacy settings. Membership changes are made by group leaders under Customise → Members, or by administrators.</p>
     </div>
   );
 }
@@ -99,7 +99,7 @@ export async function ActivityView({ u, groupId, sp }: { u: CurrentUser; groupId
         {verbs.map(([k, l]) => <Link key={k} href={k ? `?verb=${k}` : '?'} className={cn('rounded-lg px-3 py-1', (verb ?? '') === k ? 'bg-primary-soft font-medium text-primary' : 'text-muted hover:bg-surface-2 hover:text-ink')}>{l}</Link>)}
       </div>
       <Card className="p-2"><ActivityFeed items={items} tz={u.timezone} empty="No activity recorded yet." /></Card>
-      <p className="flex items-center gap-1.5 text-xs text-muted"><ActivityIcon className="h-3.5 w-3.5" />Activity shows only items you are allowed to see. The formal audit trail is separate and append-only.</p>
+      <p className="flex items-center gap-1.5 text-xs text-muted">Activity shows only items you are allowed to see. The formal audit trail is separate and append-only.</p>
     </div>
   );
 }

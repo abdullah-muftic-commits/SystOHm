@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Dialog as D } from 'radix-ui';
-import { ArrowRight, Check, Copy, Download, Eye, Link2, Pin, Quote, ShieldCheck, ShieldQuestion, ShieldAlert, X, ExternalLink, FolderOpen, FileText } from 'lucide-react';
+import { Copy, Download } from 'lucide-react';
 import { useToast } from '@/components/ui-client';
 import { Badge, GroupTag, btn } from '@/components/ui';
 import { DocStatus } from '@/components/items';
@@ -55,7 +55,7 @@ function useCopy() {
   return { done, copy };
 }
 
-const iconBtn = 'relative z-10 grid h-8 w-8 place-items-center rounded-sm border border-transparent text-muted transition-colors duration-200 ease-out hover:border-line hover:bg-surface hover:text-ink';
+const iconBtn = 'relative z-10 inline-flex h-8 items-center whitespace-nowrap rounded-sm border border-transparent px-2 text-xs text-muted transition-colors duration-200 ease-out hover:border-line hover:bg-surface hover:text-ink';
 
 export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean }) {
   const [preview, setPreview] = useState<IndexRow | null>(null);
@@ -71,7 +71,7 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
             const fmt = formatOf(r);
             const canDownload = r.kind === 'file' && r.scan !== 'infected' && !trash;
             return (
-              <li key={r.id} className="row-archival grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 md:grid-cols-[7.5rem_minmax(0,1fr)_auto] 2xl:grid-cols-[7.5rem_minmax(0,1fr)_14rem_7.5rem]">
+              <li key={r.id} className="row-archival grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 md:grid-cols-[7.5rem_minmax(0,1fr)_auto] 2xl:grid-cols-[7.5rem_minmax(0,1fr)_14rem_auto]">
                 {/* 1 · reference */}
                 <div className="hidden min-w-0 font-mono text-[11px] leading-5 text-muted md:block">
                   <div className="truncate text-ink-2">{r.groupCode ?? 'ACTION'}</div>
@@ -80,7 +80,7 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
                 {/* 2 · title and abstract */}
                 <div className="min-w-0">
                   <div className="flex min-w-0 items-center gap-2">
-                    {r.pinned && <Pin className="h-3 w-3 shrink-0 text-accent" aria-label="Pinned" />}
+                    {r.pinned && null}
                     <Link href={r.href} className={cn('line-clamp-2 break-words text-[0.95rem] font-medium text-ink outline-none after:absolute after:inset-0 after:content-[""] focus-visible:outline-none', r.kind === 'folder' && 'font-medium')}>
                       {r.title}
                     </Link>
@@ -92,7 +92,7 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
                     {r.kind === 'file' && r.status !== 'working' && <Badge tone={r.status === 'approved' ? 'success' : 'info'}>{r.status}</Badge>}
                     <span className="capitalize">{r.visibility.replaceAll('_', ' ')}</span>
                     {r.versions ? <span className="font-mono">v{r.versions}</span> : null}
-                    {r.kind === 'file' && (r.scan === 'clean' ? <span title="Malware scan passed"><ShieldCheck className="h-3.5 w-3.5 text-success" /></span> : r.scan === 'infected' ? <span title="Blocked by the malware scan"><ShieldAlert className="h-3.5 w-3.5 text-danger" /></span> : r.scan === 'not_scanned' ? <span title="Not scanned — no scanner configured"><ShieldQuestion className="h-3.5 w-3.5" /></span> : null)}
+                    {r.kind === 'file' && (r.scan === 'clean' ? <span title="Malware scan passed">Malware scan passed</span> : r.scan === 'infected' ? <span title="Blocked by the malware scan">Blocked by the malware scan</span> : r.scan === 'not_scanned' ? <span title="Not scanned — no scanner configured">Not scanned — no scanner configured</span> : null)}
                     {r.shared?.length ? <span className="font-mono" title="Appears in these group repositories (same item, no copies)">↔ {r.shared.join(' · ')}</span> : null}
                     {r.tags.slice(0, 3).map((t) => <span key={t} className="font-mono">#{t}</span>)}
                   </div>
@@ -109,15 +109,15 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
                 {/* 4 · actions */}
                 <div className="flex items-center justify-end gap-0.5">
                   {trash ? <span className="relative z-10"><RestoreItem id={r.id} /></span> : <>
-                    <button type="button" className={iconBtn} onClick={() => setPreview(r)} aria-label={`Quick preview: ${r.title}`} title="Quick preview"><Eye className="h-4 w-4" /></button>
+                    <button type="button" className={iconBtn} onClick={() => setPreview(r)} aria-label={`Quick preview: ${r.title}`} title="Quick preview">Preview</button>
                     <button type="button" className={iconBtn} aria-label={`Copy link to ${r.title}`} title="Copy link"
                       onClick={() => copy(`l:${r.id}`, window.location.origin + r.href, 'Link copied to clipboard')}>
-                      {done === `l:${r.id}` ? <Check className="h-4 w-4 text-primary" /> : <Link2 className="h-4 w-4" />}
+                      {done === `l:${r.id}` ? 'Copied' : 'Copy link'}
                     </button>
                     {canDownload
-                      ? <a className={iconBtn} href={`/api/files/${r.id}/download`} download aria-label={`Download ${r.title}`} title="Download"><Download className="h-4 w-4" /></a>
+                      ? <a className={iconBtn} href={`/api/files/${r.id}/download`} download aria-label={`Download ${r.title}`} title="Download">Download</a>
                       : <span className="hidden w-8 2xl:block" aria-hidden />}
-                    <ArrowRight aria-hidden className="row-arrow ml-1 hidden h-4 w-4 text-muted 2xl:block" />
+                    
                   </>}
                 </div>
               </li>
@@ -146,7 +146,7 @@ function PreviewDrawer({ row, onClose }: { row: IndexRow | null; onClose: () => 
               <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-6">
                 <span className="font-mono text-[11px] tracking-[0.06em] text-muted">{row.groupCode ?? 'ACTION'} <span className="text-line-strong">•</span> {refOf(row)}</span>
                 <span className="font-mono text-[11px] text-muted">{formatOf(row)}</span>
-                <D.Close className="ml-auto grid h-8 w-8 place-items-center rounded-sm text-muted transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Close preview (Esc)"><X className="h-4 w-4" /></D.Close>
+                <D.Close className="px-2 text-xs ml-auto grid h-8  place-items-center rounded-sm text-muted transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Close preview (Esc)">Close</D.Close>
               </div>
               <div className="flex-1 overflow-y-auto px-6 py-6">
                 <D.Title className="font-display text-[1.9rem] leading-[1.15] text-ink">{row.title}</D.Title>
@@ -172,7 +172,7 @@ function PreviewDrawer({ row, onClose }: { row: IndexRow | null; onClose: () => 
                       ['Last edited', <span key="u"><span className="font-mono text-xs tabular-nums">{isoDay(row.updatedAt)}</span>{row.updatedByName ? <span className="block text-xs text-muted">{row.updatedByName}</span> : null}</span>],
                       [row.kind === 'folder' ? 'Contents' : 'Format', <span key="f" className="font-mono text-xs">{row.kind === 'folder' ? `${row.children ?? 0} ${(row.children ?? 0) === 1 ? 'item' : 'items'}` : `${formatOf(row)}${row.size ? ` • ${formatBytes(Number(row.size))}` : ''}${row.versions && row.versions > 1 ? ` • v${row.versions}` : ''}`}</span>],
                       ['Licence', row.licence ?? '—'],
-                      ['DOI', doi ? <a key="d" href={doi} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-all font-mono text-xs text-cobalt underline-offset-2 hover:underline">{row.doi}<ExternalLink className="h-3 w-3 shrink-0" /></a> : '—'],
+                      ['DOI', doi ? <a key="d" href={doi} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-all font-mono text-xs text-cobalt underline-offset-2 hover:underline">{row.doi}</a> : '—'],
                     ] as [string, React.ReactNode][]).map(([k, v]) => (
                       <div key={k} className="min-w-0 border-b border-r border-line px-3 py-2.5">
                         <dt className="eyebrow text-[10px]">{k}</dt>
@@ -185,9 +185,9 @@ function PreviewDrawer({ row, onClose }: { row: IndexRow | null; onClose: () => 
                 {row.kind !== 'folder' && (
                   <section className="mt-6">
                     <div className="mb-2 flex items-center justify-between">
-                      <h3 className="eyebrow flex items-center gap-1.5"><Quote className="h-3 w-3" />{cite.recorded ? 'Cite this document' : 'Suggested reference'}</h3>
+                      <h3 className="eyebrow flex items-center gap-1.5">{cite.recorded ? 'Cite this document' : 'Suggested reference'}</h3>
                       <button type="button" onClick={() => copy('cite', cite.text, 'Citation copied to clipboard')} className={btn('secondary', 'xs')} aria-label="Copy citation">
-                        {done === 'cite' ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}{done === 'cite' ? 'Copied' : 'Copy'}
+                        {done === 'cite' ? 'Copied' : 'Copy'}
                       </button>
                     </div>
                     <pre className="whitespace-pre-wrap break-words border border-line bg-surface-2 px-3.5 py-3 font-mono text-[12px] leading-relaxed text-ink-2">{cite.text}</pre>
@@ -197,12 +197,12 @@ function PreviewDrawer({ row, onClose }: { row: IndexRow | null; onClose: () => 
               </div>
               <div className="shrink-0 space-y-2 border-t border-line bg-bg px-6 py-4">
                 {row.kind === 'file' && row.scan !== 'infected'
-                  ? <a href={`/api/files/${row.id}/download`} download className={btn('primary', 'lg', 'w-full')}><Download className="h-4 w-4" />Download{row.size ? <span className="font-mono text-xs opacity-80">{formatOf(row)} • {formatBytes(Number(row.size))}</span> : null}</a>
-                  : <Link href={row.href} className={btn('primary', 'lg', 'w-full')}>{row.kind === 'folder' ? <><FolderOpen className="h-4 w-4" />Open folder</> : <><FileText className="h-4 w-4" />Open document</>}</Link>}
+                  ? <a href={`/api/files/${row.id}/download`} download className={btn('primary', 'lg', 'w-full')}>Download{row.size ? <span className="font-mono text-xs opacity-80">{formatOf(row)} • {formatBytes(Number(row.size))}</span> : null}</a>
+                  : <Link href={row.href} className={btn('primary', 'lg', 'w-full')}>{row.kind === 'folder' ? <>Open folder</> : <>Open document</>}</Link>}
                 <div className="flex items-center justify-between text-sm">
-                  {row.kind === 'file' ? <Link href={row.href} className="inline-flex items-center gap-1 text-ink-2 hover:text-ink">Open full record<ArrowRight className="h-3.5 w-3.5" /></Link> : <span />}
+                  {row.kind === 'file' ? <Link href={row.href} className="inline-flex items-center gap-1 text-ink-2 hover:text-ink">Open full record</Link> : <span />}
                   <button type="button" className="inline-flex items-center gap-1.5 text-ink-2 hover:text-ink" onClick={() => copy('link', origin + row.href, 'Link copied to clipboard')}>
-                    {done === 'link' ? <Check className="h-3.5 w-3.5 text-primary" /> : <Link2 className="h-3.5 w-3.5" />}Copy link
+                    Copy link
                   </button>
                 </div>
               </div>

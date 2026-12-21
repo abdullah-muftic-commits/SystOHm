@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Search, Ban, CheckCircle2, RotateCcw, X, ArrowRight, ArrowLeft } from 'lucide-react';
 import { ActionButton, ActionForm, SubmitButton } from '@/components/ui-client';
 import { Badge } from '@/components/ui';
 import { addDependency, setDependencyStatus, removeDependency } from '@/app/(app)/resource-actions';
@@ -32,10 +31,10 @@ export function DependenciesPanel({ id, canEdit, deps }: { id: string; canEdit: 
         <Link href={d.otherHref} className="min-w-0 flex-1 truncate text-ink hover:text-primary">{d.otherCode ? <span className="mr-1 text-xs text-muted">{d.otherCode}</span> : null}{d.otherTitle}</Link>
         {canEdit && d.direction === 'out' && (
           <span className="flex opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
-            {d.status !== 'blocked' && <ActionButton action={() => setDependencyStatus(d.id, 'blocked')} variant="ghost" size="xs" title="Mark as blocked and notify the owner"><Ban className="h-3.5 w-3.5" /></ActionButton>}
-            {d.status !== 'resolved' && <ActionButton action={() => setDependencyStatus(d.id, 'resolved')} variant="ghost" size="xs" title="Mark as resolved"><CheckCircle2 className="h-3.5 w-3.5" /></ActionButton>}
-            {d.status !== 'open' && <ActionButton action={() => setDependencyStatus(d.id, 'open')} variant="ghost" size="xs" title="Reopen"><RotateCcw className="h-3.5 w-3.5" /></ActionButton>}
-            <ActionButton action={() => removeDependency(d.id)} variant="ghost" size="xs" confirm="Remove this dependency?" title="Remove"><X className="h-3.5 w-3.5" /></ActionButton>
+            {d.status !== 'blocked' && <ActionButton action={() => setDependencyStatus(d.id, 'blocked')} variant="ghost" size="xs" title="Mark as blocked and notify the owner">Mark as blocked and notify the owner</ActionButton>}
+            {d.status !== 'resolved' && <ActionButton action={() => setDependencyStatus(d.id, 'resolved')} variant="ghost" size="xs" title="Mark as resolved">Mark as resolved</ActionButton>}
+            {d.status !== 'open' && <ActionButton action={() => setDependencyStatus(d.id, 'open')} variant="ghost" size="xs" title="Reopen">Reopen</ActionButton>}
+            <ActionButton action={() => removeDependency(d.id)} variant="ghost" size="xs" confirm="Remove this dependency?" title="Remove">Remove</ActionButton>
           </span>
         )}
       </div>
@@ -45,12 +44,12 @@ export function DependenciesPanel({ id, canEdit, deps }: { id: string; canEdit: 
   return (
     <div className="space-y-3">
       <div>
-        <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted"><ArrowRight className="h-3 w-3" />This depends on</div>
+        <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted">This depends on</div>
         {out.length ? <ul className="space-y-0.5">{out.map((d) => <Row key={d.id} d={d} />)}</ul> : <p className="px-2 text-sm text-muted">Nothing recorded.</p>}
       </div>
       {inc.length > 0 && (
         <div>
-          <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted"><ArrowLeft className="h-3 w-3" />Waiting on this</div>
+          <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted">Waiting on this</div>
           <ul className="space-y-0.5">{inc.map((d) => <Row key={d.id} d={d} />)}</ul>
         </div>
       )}
@@ -59,10 +58,10 @@ export function DependenciesPanel({ id, canEdit, deps }: { id: string; canEdit: 
           <input type="hidden" name="to" value={picked?.id ?? ''} />
           {picked ? (
             <div className="flex items-center gap-2 rounded-lg border border-line bg-surface-2/60 px-2 py-1.5 text-sm"><span className="flex-1 truncate">{picked.title}</span>
-              <button type="button" onClick={() => setPicked(null)} aria-label="Clear" className="text-muted hover:text-danger"><X className="h-3.5 w-3.5" /></button></div>
+              <button type="button" onClick={() => setPicked(null)} aria-label="Clear" className="text-muted hover:text-danger">Clear</button></div>
           ) : (
             <div className="relative">
-              <div className="flex items-center gap-2 rounded-lg border border-line bg-surface px-2"><Search className="h-3.5 w-3.5 text-muted" />
+              <div className="flex items-center gap-2 rounded-lg border border-line bg-surface px-2">
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add something this depends on…" aria-label="Find the item this depends on" className="h-8 flex-1 bg-transparent text-sm outline-none" /></div>
               {res.length > 0 && (
                 <ul className="absolute z-20 mt-1 w-full rounded-xl border border-line bg-surface p-1 shadow-lift">

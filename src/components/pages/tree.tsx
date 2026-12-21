@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type Node = { id: string; title: string; icon: string | null; parentId: string | null; archived: boolean };
@@ -25,7 +24,7 @@ export function PageTree({ nodes, current, groupSlug }: { nodes: Node[]; current
             <div className={cn('group flex items-center rounded-lg text-sm transition', n.id === current ? 'bg-accent-soft font-medium text-accent' : 'text-ink-2 hover:bg-surface-2 hover:text-ink')}>
               <button type="button" aria-label={isOpen ? `Collapse ${n.title}` : `Expand ${n.title}`} aria-expanded={isOpen} disabled={!kids}
                 onClick={() => setOpen((s) => { const x = new Set(s); if (x.has(n.id)) x.delete(n.id); else x.add(n.id); return x; })}
-                className={cn('grid h-7 w-5 place-items-center text-muted', !kids && 'invisible')}><ChevronRight className={cn('h-3.5 w-3.5 transition-transform', isOpen && 'rotate-90')} /></button>
+                className={cn('grid h-7 w-5 place-items-center text-muted', !kids && 'invisible')}>{isOpen ? '−' : '+'}</button>
               <Link href={`/pages/${n.id}`} className="flex min-w-0 flex-1 items-center gap-1.5 py-1.5 pr-2"><span className="w-4 text-center text-xs">{n.icon ?? '📄'}</span><span className="truncate">{n.title}</span></Link>
             </div>
             {kids > 0 && isOpen && render(n.id, depth + 1)}

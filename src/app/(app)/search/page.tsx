@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Search as SearchIcon, User, MessageSquare, ShieldCheck } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { search } from '@/lib/search';
@@ -30,11 +29,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader icon={<SearchIcon />} eyebrow="Find anything" title="Search" subtitle={<>Documents, files, tasks, meetings, decisions, messages and people. Tip: press <Kbd>Ctrl</Kbd> <Kbd>K</Kbd> anywhere for quick search.</>} />
+      <PageHeader eyebrow="Find anything" title="Search" subtitle={<>Documents, files, tasks, meetings, decisions, messages and people. Tip: press <Kbd>Ctrl</Kbd> <Kbd>K</Kbd> anywhere for quick search.</>} />
       <form role="search" className="mb-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
         {kind !== 'all' && <input type="hidden" name="kind" value={kind} />}
         <div className="relative">
-          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          
           <Input name="q" defaultValue={q} autoFocus placeholder='Try "scoping review" or "Delphi -survey"' aria-label="Search terms" className="h-10 pl-9 text-[15px]" />
         </div>
         <Select name="group" defaultValue={groupId ?? ''} aria-label="Owning group" className="h-10 w-auto max-w-44"><option value="">Any group</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.code}</option>)}</Select>
@@ -53,15 +52,15 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </nav>
       )}
       {!q ? (
-        <EmptyState icon={<SearchIcon />} title="What are you looking for?">Use quotes for exact phrases and a minus sign to exclude words. Results only ever include items you are allowed to open.</EmptyState>
+        <EmptyState title="What are you looking for?">Use quotes for exact phrases and a minus sign to exclude words. Results only ever include items you are allowed to open.</EmptyState>
       ) : results.length === 0 ? (
-        <EmptyState icon={<SearchIcon />} title={`No results for “${q}”`}>Check the spelling, try fewer words or remove filters.</EmptyState>
+        <EmptyState title={`No results for “${q}”`}>Check the spelling, try fewer words or remove filters.</EmptyState>
       ) : (
         <Card className="divide-y divide-line overflow-hidden">
           {results.map((r, i) => (
             <Link key={`${r.kind}-${r.id}`} href={r.href} className="group flex gap-3 px-4 py-3 transition hover:bg-surface-2">
               <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-surface-2 text-muted group-hover:bg-surface-3">
-                {r.kind === 'person' ? <User className="h-4 w-4" /> : r.kind === 'message' ? <MessageSquare className="h-4 w-4" /> : <KindIcon kind={r.kind} className="h-4 w-4" />}
+                
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2"><span className="truncate font-medium text-ink group-hover:text-primary">{r.title}</span>{r.group && <GroupTag code={r.group} color={r.color} />}</span>
@@ -73,7 +72,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           ))}
         </Card>
       )}
-      {q && <p className="mt-4 flex items-center gap-1.5 text-xs text-muted"><ShieldCheck className="h-3.5 w-3.5" />Search runs with your permissions: restricted items are excluded from results, snippets and counts.</p>}
+      {q && <p className="mt-4 flex items-center gap-1.5 text-xs text-muted">Search runs with your permissions: restricted items are excluded from results, snippets and counts.</p>}
     </div>
   );
 }

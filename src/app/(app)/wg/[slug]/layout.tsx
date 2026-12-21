@@ -6,7 +6,6 @@ import { WgTabs } from './tabs';
 import { Badge, AvatarStack, LinkButton } from '@/components/ui';
 import { FollowGroupButton } from './follow';
 import { ProgressReportLinks } from '@/components/report-links';
-import { Settings2 } from 'lucide-react';
 
 
 
@@ -53,7 +52,7 @@ export default async function WgLayout({ children, params }: { children: React.R
           <div className="flex flex-wrap items-center gap-2">
             <ProgressReportLinks group={g.code} />
             <FollowGroupButton id={g.id} following={data.following} />
-            {canCustomise && <LinkButton href={`/wg/${g.slug}/customise`} size="sm"><Settings2 className="h-4 w-4" />Customise</LinkButton>}
+            {canCustomise && <LinkButton href={`/wg/${g.slug}/customise`} size="sm">Customise</LinkButton>}
           </div>
         </div>
         <WgTabs slug={g.slug} hidden={[...hidden]} pages={pages} />

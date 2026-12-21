@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
-import { Hash, Lock, Globe, Plus, Search, Users, ArrowRightLeft, BellOff, MessageSquarePlus } from 'lucide-react';
+import { Hash, Lock, Globe, Search, Users, ArrowRightLeft } from 'lucide-react';
 import { Avatar, Field, Input, Select, Textarea } from '@/components/ui';
 import { ActionForm, Dialog, SubmitButton, Tip } from '@/components/ui-client';
 import { PeoplePicker } from '@/components/resource-client';
@@ -31,15 +31,15 @@ export function ChannelSidebar({ channels, groups, openNew }: { channels: Sideba
   const dms = channels.filter((c) => (c.channelType === 'dm' || c.channelType === 'group_dm') && f(c));
   return (
     <nav className="flex h-full min-h-0 flex-col" aria-label="Conversations">
-      <div className="flex items-center gap-2 px-3 pb-2 pt-3">
-        <h1 className="font-display text-lg text-ink">Messages</h1>
-        <div className="ml-auto flex gap-1">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 pb-2 pt-3">
+        <h1 className="whitespace-nowrap font-display text-lg text-ink">Messages</h1>
+        <div className="ml-auto flex gap-1 text-xs">
           <NewDirect initialOpen={openNew === 'dm'} />
           <NewChannel groups={groups} initialOpen={openNew === 'channel'} />
         </div>
       </div>
       <div className="relative px-3 pb-2">
-        <Search className="pointer-events-none absolute left-5 top-1/2 h-3.5 w-3.5 -translate-y-[70%] text-muted" />
+        
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a conversation" aria-label="Find a conversation"
           className="h-8 w-full rounded-lg border border-line bg-surface pl-7 pr-2 text-xs outline-none focus:border-primary" />
       </div>
@@ -74,9 +74,9 @@ function Row({ c, active }: { c: SidebarChannel; active: boolean }) {
       <Link href={`/messages/${c.id}`} aria-current={active ? 'page' : undefined}
         className={cn('group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors', active ? 'bg-primary-soft text-ink' : 'text-ink-2 hover:bg-surface-2', c.archived && 'opacity-60')}>
         {isDm ? (c.dmPeople?.length === 1 ? <Avatar id={c.dmPeople[0].id} name={c.dmPeople[0].name} size={20} /> : <span className="grid h-5 w-5 place-items-center rounded-md bg-surface-3 text-[10px] font-medium text-muted">{(c.dmPeople?.length ?? 0) + 1}</span>)
-          : <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-primary' : 'text-muted')} />}
+          : null}
         <span className={cn('min-w-0 flex-1 truncate', bold && 'font-medium text-ink')}>{label}</span>
-        {c.muted && <BellOff className="h-3 w-3 text-muted" aria-label="Muted" />}
+        {c.muted && null}
         {c.mentions > 0 ? <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-medium text-white animate-pop" aria-label={`${c.mentions} mentions`}>@{c.mentions}</span>
           : bold ? <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-fg" aria-label={`${c.unread} unread`}>{c.unread > 99 ? '99+' : c.unread}</span> : null}
       </Link>
@@ -88,7 +88,7 @@ function NewDirect({ initialOpen }: { initialOpen?: boolean }) {
   const [open, setOpen] = useState(!!initialOpen);
   return (
     <Dialog open={open} onOpenChange={setOpen} title="New direct message" description="Private conversation with one or more people. Only the participants can read it."
-      trigger={<Tip content="New direct message"><button className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="New direct message"><MessageSquarePlus className="h-4 w-4" /></button></Tip>}
+      trigger={<Tip content="New direct message"><button className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="New message">New message</button></Tip>}
 >
       <ActionForm action={openDirect} className="space-y-3">
         <Field label="To"><PeoplePicker name="people" placeholder="Search for people…" /></Field>
@@ -103,7 +103,7 @@ function NewChannel({ groups, initialOpen }: { groups: { id: string; code: strin
   const [open, setOpen] = useState(!!initialOpen);
   return (
     <Dialog open={open} onOpenChange={setOpen} title="New channel" description="Topic channels keep discussions focused and searchable. Prefer them to long email chains."
-      trigger={<Tip content="New channel"><button className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="New channel"><Plus className="h-4 w-4" /></button></Tip>}>
+      trigger={<Tip content="New channel"><button className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="New channel">New channel</button></Tip>}>
       <ActionForm action={createChannel} className="space-y-3">
         <Field label="Name" hint="Lower case, short, e.g. “survey-design”."><Input name="title" required placeholder="survey-design" autoFocus /></Field>
         <Field label="Purpose (optional)"><Textarea name="topic" placeholder="What is this channel for?" className="min-h-14" /></Field>

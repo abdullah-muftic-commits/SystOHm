@@ -1,4 +1,3 @@
-import { ShieldAlert } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { sys } from '@/lib/db';
 import { EmptyState, Notice } from '@/components/ui';
@@ -30,7 +29,7 @@ export default async function AdminRoles() {
           {full && <NewRoleButton />}
         </div>
         <Notice tone="warning" title="Sensitive permissions" className="mb-4">
-          <span className="flex items-start gap-2"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />“Confidential content access” lets holders read private material; each use is recorded in the audit trail. MC membership never grants research access on its own.</span>
+          <span className="flex items-start gap-2">“Confidential content access” lets holders read private material; each use is recorded in the audit trail. MC membership never grants research access on its own.</span>
         </Notice>
         {!full && <Notice tone="info" className="mb-4">You can see which permissions each role has, but only people with “Manage roles” can change them.</Notice>}
         <PermissionMatrix roles={actionRoles} perms={perms} editable={full} />

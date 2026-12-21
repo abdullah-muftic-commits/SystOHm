@@ -1,7 +1,6 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Trash, Send, UploadCloud } from 'lucide-react';
 import { Dialog, useToast, ActionButton } from '@/components/ui-client';
 import { Field, Input, Textarea, Select, Checkbox, btn, Notice } from '@/components/ui';
 import { prepareDeposit, updateDeposit, recordDoi, sendToZenodo } from './actions';
@@ -55,12 +54,12 @@ export function DepositForm({ resourceId, depositId, initial, licences, uploadTy
                 <Input aria-label={`Author ${i + 1} name`} placeholder="Family name, Given names" value={c.name} onChange={(e) => setCreator(i, 'name', e.target.value)} />
                 <Input aria-label={`Author ${i + 1} affiliation`} placeholder="Affiliation" value={c.affiliation ?? ''} onChange={(e) => setCreator(i, 'affiliation', e.target.value)} />
                 <Input aria-label={`Author ${i + 1} ORCID iD`} placeholder="ORCID iD" className="font-mono text-xs" value={c.orcid ?? ''} onChange={(e) => setCreator(i, 'orcid', e.target.value)} />
-                <button type="button" className={btn('ghost', 'icon')} aria-label={`Remove author ${i + 1}`} onClick={() => set('creators', m.creators.filter((_, j) => j !== i))}><Trash className="h-4 w-4" /></button>
+                <button type="button" className={btn('ghost', 'icon')} aria-label={`Remove author ${i + 1}`} onClick={() => set('creators', m.creators.filter((_, j) => j !== i))}>Remove</button>
               </li>
             ))}
           </ol>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <button type="button" className={btn('secondary', 'sm')} onClick={() => set('creators', [...m.creators, { name: '', affiliation: '', orcid: '' }])}><Plus className="h-3.5 w-3.5" />Add author</button>
+            <button type="button" className={btn('secondary', 'sm')} onClick={() => set('creators', [...m.creators, { name: '', affiliation: '', orcid: '' }])}>Add author</button>
             {unused.length > 0 && <span className="text-xs text-muted">Recorded contributors:</span>}
             {unused.map((s) => (
               <button key={s.name} type="button" title={`Recorded contribution: ${s.role}`} className="rounded-sm border border-line px-2 py-0.5 text-xs text-ink-2 hover:border-primary hover:text-primary"
@@ -89,7 +88,7 @@ export function DepositForm({ resourceId, depositId, initial, licences, uploadTy
 
 export function SendButton({ id, configured }: { id: string; configured: boolean }) {
   if (!configured) return null;
-  return <ActionButton action={() => sendToZenodo(id)} variant="primary" confirm="Create a draft on Zenodo and upload the files? It will not be published until someone publishes it on Zenodo."><UploadCloud className="h-3.5 w-3.5" />Create Zenodo draft</ActionButton>;
+  return <ActionButton action={() => sendToZenodo(id)} variant="primary" confirm="Create a draft on Zenodo and upload the files? It will not be published until someone publishes it on Zenodo.">Create Zenodo draft</ActionButton>;
 }
 
 export function DoiForm({ id }: { id: string }) {
@@ -104,7 +103,7 @@ export function DoiForm({ id }: { id: string }) {
       setDoi(''); router.refresh();
     }); }}>
       <Input aria-label="DOI assigned by Zenodo" placeholder="10.5281/zenodo.…" className="h-8 w-52 font-mono text-xs" value={doi} onChange={(e) => setDoi(e.target.value)} />
-      <button className={btn('secondary', 'sm')} disabled={pending || !doi.trim()}><Send className="h-3.5 w-3.5" />Record DOI</button>
+      <button className={btn('secondary', 'sm')} disabled={pending || !doi.trim()}>Record DOI</button>
     </form>
   );
 }

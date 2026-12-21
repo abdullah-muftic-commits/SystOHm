@@ -1,4 +1,3 @@
-import { FilePlus2 } from 'lucide-react';
 import { requireMember } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
@@ -21,7 +20,7 @@ export default async function NewDoc({ searchParams }: { searchParams: Promise<{
   const defaultGroup = sp.group && groups.some((g) => g.groupId === sp.group) ? sp.group : groups[0]?.groupId ?? '';
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader icon={<FilePlus2 />} eyebrow="Documents" title="New document" subtitle="Start from a template or a blank page. You can change sharing at any time." />
+      <PageHeader eyebrow="Documents" title="New document" subtitle="Start from a template or a blank page. You can change sharing at any time." />
       <form action={createDocument} className="space-y-6">
         <TemplatePicker templates={templates} initial={sp.template ?? ''} />
         <Card className="space-y-4 p-6">

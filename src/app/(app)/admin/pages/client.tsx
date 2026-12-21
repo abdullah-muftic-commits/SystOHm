@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Save, RotateCcw, Eye, PencilLine } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { ActionForm, SubmitButton } from '@/components/ui-client';
 import { Textarea, btn } from '@/components/ui';
 import { savePublicPages, previewMarkdown } from '../actions';
@@ -43,8 +43,8 @@ export function PublicPagesEditor({ pages, defaults }: { pages: Pages; defaults:
         </div>
         {meta.markdown && (
           <div className="flex gap-1">
-            <button type="button" onClick={() => setMode('edit')} aria-pressed={mode === 'edit'} className={btn(mode === 'edit' ? 'secondary' : 'ghost', 'sm')}><PencilLine className="h-3.5 w-3.5" />Write</button>
-            <button type="button" onClick={() => setMode('preview')} aria-pressed={mode === 'preview'} className={btn(mode === 'preview' ? 'secondary' : 'ghost', 'sm')}><Eye className="h-3.5 w-3.5" />Preview</button>
+            <button type="button" onClick={() => setMode('edit')} aria-pressed={mode === 'edit'} className={btn(mode === 'edit' ? 'secondary' : 'ghost', 'sm')}>Write</button>
+            <button type="button" onClick={() => setMode('preview')} aria-pressed={mode === 'preview'} className={btn(mode === 'preview' ? 'secondary' : 'ghost', 'sm')}>Preview</button>
           </div>
         )}
       </div>
@@ -57,8 +57,8 @@ export function PublicPagesEditor({ pages, defaults }: { pages: Pages; defaults:
       )}
       {meta.markdown && mode === 'edit' && <p className="text-xs text-muted">Formatting: <code>## Heading</code>, <code>**bold**</code>, <code>- list</code>, <code>[link](https://…)</code>, tables. HTML is shown as text, not rendered.</p>}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-        <button type="button" className={btn('ghost', 'sm')} onClick={() => setV({ ...v, [tab]: defaults[tab] })}><RotateCcw className="h-3.5 w-3.5" />Use default text for “{meta.label}”</button>
-        <div className="flex items-center gap-3">{dirty && <span className="text-xs text-accent">Unsaved changes</span>}<SubmitButton size="sm"><Save className="h-3.5 w-3.5" />Save pages</SubmitButton></div>
+        <button type="button" className={btn('ghost', 'sm')} onClick={() => setV({ ...v, [tab]: defaults[tab] })}>Use default text for “{meta.label}”</button>
+        <div className="flex items-center gap-3">{dirty && <span className="text-xs text-accent">Unsaved changes</span>}<SubmitButton size="sm">Save pages</SubmitButton></div>
       </div>
     </ActionForm>
   );

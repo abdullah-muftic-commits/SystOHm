@@ -3,7 +3,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition, type ReactNode, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Dialog as D, DropdownMenu as M, Tooltip as T, Popover as P } from 'radix-ui';
-import { CircleCheck, TriangleExclamationPoint, X, Info, Check, Link as LinkIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { btn, type ButtonVariant, type ButtonSize } from './ui';
 
@@ -28,9 +27,9 @@ export function Toaster({ children }: { children: ReactNode }) {
         {items.map((t) => (
           <div key={t.id} className={cn('pointer-events-auto flex items-start gap-3 border border-l-[3px] border-line bg-surface px-4 py-3 text-sm shadow-lift animate-slide-in-right',
             t.kind === 'success' ? 'border-l-primary' : t.kind === 'error' ? 'border-l-danger' : 'border-l-cobalt')}>
-            {t.kind === 'success' ? <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> : t.kind === 'error' ? <TriangleExclamationPoint className="mt-0.5 h-4 w-4 shrink-0 text-danger" /> : <Info className="mt-0.5 h-4 w-4 shrink-0 text-cobalt" />}
+            
             <span className="flex-1 text-ink leading-snug">{t.text}</span>
-            <button aria-label="Dismiss" onClick={() => setItems((s) => s.filter((x) => x.id !== t.id))} className="text-muted hover:text-ink"><X className="h-3.5 w-3.5" /></button>
+            <button aria-label="Dismiss" onClick={() => setItems((s) => s.filter((x) => x.id !== t.id))} className="text-muted hover:text-ink">Dismiss</button>
           </div>
         ))}
       </div>
@@ -124,7 +123,7 @@ export function Dialog({ trigger, title, description, children, open, onOpenChan
           <D.Title className="font-display pr-8 text-2xl leading-tight text-ink">{title}</D.Title>
           {description ? <D.Description className="mt-1 text-sm text-muted">{description}</D.Description> : <D.Description className="sr-only">Dialog</D.Description>}
           <div className="mt-5">{typeof children === 'function' ? children(() => set(false)) : children}</div>
-          <D.Close className="absolute right-4 top-4 rounded-sm p-1.5 text-muted transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Close (Esc)"><X className="h-4 w-4" /></D.Close>
+          <D.Close className="absolute right-4 top-4 rounded-sm p-1.5 text-muted transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Close (Esc)">Close</D.Close>
         </D.Content>
       </D.Portal>
     </D.Root>
@@ -194,7 +193,7 @@ export function CopyButton({ text, label = 'Copy link', className, toastText = '
       const full = text.startsWith('/') ? window.location.origin + text : text;
       try { await navigator.clipboard.writeText(full); setCopied(true); toast('success', toastText); setTimeout(() => setCopied(false), 1800); } catch { toast('info', full); }
     }}>
-      {copied ? <Check className="h-4 w-4 text-primary" /> : <LinkIcon className="h-4 w-4" />}{copied ? 'Copied' : label}
+      {copied ? 'Copied' : label}
     </button>
   );
 }

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LifeBuoy, Keyboard, Eye, Users, MessagesSquare, FileText, ListChecks, CalendarDays, Gavel, Waypoints, Search, Bell, ShieldCheck, Accessibility, Flag } from 'lucide-react';
+import { Keyboard, Eye, Users, MessagesSquare, FileText, ListChecks, CalendarDays, Gavel, Waypoints, Search, Bell, ShieldCheck, Accessibility, Flag } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import { renderMarkdown } from '@/lib/markdown';
@@ -28,7 +28,7 @@ function S({ id, title, icon: Icon, children }: { id: string; title: string; ico
   return (
     <section id={id} className="scroll-mt-20">
       <Card className="p-6">
-        <h2 className="flex items-center gap-2 font-display text-xl text-ink"><span className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent"><Icon className="h-4 w-4" /></span>{title}</h2>
+        <h2 className="flex items-center gap-2 font-display text-xl text-ink">{title}</h2>
         <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-2 [&_b]:font-medium [&_b]:text-ink [&_li]:ml-5 [&_li]:list-disc [&_a]:text-primary [&_a:hover]:underline">{children}</div>
       </Card>
     </section>
@@ -48,12 +48,12 @@ export default async function HelpPage() {
   const s = await getSettings();
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader icon={<LifeBuoy />} eyebrow="User guide" title="How SystOHm Connect works" subtitle="Short answers in plain language. If something is unclear, ask in the cross-WG lounge or contact the platform administrators." />
+      <PageHeader eyebrow="User guide" title="How SystOHm Connect works" subtitle="Short answers in plain language. If something is unclear, ask in the cross-WG lounge or contact the platform administrators." />
       {s.pages.helpIntro && <Card className="prose-sc mb-6 p-6" dangerouslySetInnerHTML={{ __html: renderMarkdown(s.pages.helpIntro) }} />}
       <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <nav aria-label="Help topics" className="lg:sticky lg:top-20 lg:self-start">
           <ul className="flex flex-wrap gap-1 lg:flex-col">
-            {SECTIONS.map((x) => <li key={x.id}><a href={`#${x.id}`} className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-ink-2 transition hover:bg-surface-2 hover:text-ink"><x.icon className="h-3.5 w-3.5 text-muted" />{x.title}</a></li>)}
+            {SECTIONS.map((x) => <li key={x.id}><a href={`#${x.id}`} className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-ink-2 transition hover:bg-surface-2 hover:text-ink">{x.title}</a></li>)}
           </ul>
         </nav>
         <div className="space-y-5">

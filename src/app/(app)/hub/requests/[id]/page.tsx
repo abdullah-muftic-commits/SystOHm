@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Waypoints, ArrowRight, MessagesSquare, ListChecks, History, Users, Target, Flag } from 'lucide-react';
+import { History } from 'lucide-react';
 import { requireUser, can } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { getResource, touchView } from '@/lib/resources';
@@ -64,11 +64,11 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="mx-auto max-w-6xl">
-      <nav className="mb-3 text-xs text-muted"><Link href="/hub" className="hover:text-ink"><Waypoints className="mr-1 inline h-3 w-3" />Cross-WG Hub</Link></nav>
+      <nav className="mb-3 text-xs text-muted"><Link href="/hub" className="hover:text-ink">Cross-WG Hub</Link></nav>
       <header className="mb-6 animate-rise">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
           <Badge tone={st.tone}>{st.label}</Badge><Badge>{REQUEST_TYPES[x.requestType] ?? x.requestType}</Badge>
-          {x.priority !== 'normal' && <Badge tone={x.priority === 'urgent' ? 'danger' : x.priority === 'high' ? 'ochre' : 'neutral'}><Flag className="h-3 w-3" />{x.priority}</Badge>}
+          {x.priority !== 'normal' && <Badge tone={x.priority === 'urgent' ? 'danger' : x.priority === 'high' ? 'ochre' : 'neutral'}>{x.priority}</Badge>}
           {x.dueDate && <DueLabel date={x.dueDate} done={closed} />}
           <VisibilityBadge visibility={r.visibility} groups={ctx.sharedCodes} />
         </div>
@@ -84,7 +84,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
             <div className="text-[11px] font-medium text-muted">Asking</div>
             <div className="mt-1 flex items-center gap-2"><GroupTag code={x.requestingCode} color={x.requestingColor} href={`/wg/${x.requestingSlug}`} /><span className="truncate text-sm text-ink">{x.requestingName}</span></div>
           </div>
-          <ArrowRight className="hidden h-6 w-6 text-muted md:block" aria-hidden />
+          
           <ul className="space-y-2">
             {d.targets.map((t) => {
               const rs = RESPONSE[t.responseStatus];
@@ -116,7 +116,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         <div className="min-w-0 space-y-5">
           <Card className="p-6">
             {r.description && <><h2 className="mb-2 text-xs font-medium text-muted">Context</h2><div className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink"><RichText text={r.description} /></div></>}
-            <h2 className={`mb-2 flex items-center gap-1.5 text-xs font-medium text-muted ${r.description ? 'mt-6' : ''}`}><Target className="h-3.5 w-3.5" />Expected contribution</h2>
+            <h2 className={`mb-2 flex items-center gap-1.5 text-xs font-medium text-muted ${r.description ? 'mt-6' : ''}`}>Expected contribution</h2>
             <div className="whitespace-pre-wrap text-sm leading-relaxed text-ink-2">{x.expectedContribution ? <RichText text={x.expectedContribution} /> : <span className="text-muted">Not specified.</span>}</div>
             {x.outcome && <div className="mt-6 rounded-xl bg-success-soft p-4"><h2 className="mb-1 text-xs font-medium text-success">Outcome</h2><div className="whitespace-pre-wrap text-sm text-ink"><RichText text={x.outcome} /></div></div>}
           </Card>
@@ -127,15 +127,15 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
           {x.channelId && x.channelVisible && (
             <Link href={`/messages/${x.channelId}`} className="block">
               <Card hover className="flex items-center gap-4 p-4">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent/15 text-accent"><MessagesSquare className="h-5 w-5" /></span>
+                
                 <div className="flex-1"><div className="font-medium text-ink">Request channel</div><div className="text-xs text-muted">{x.messageCount ? `${x.messageCount} message${x.messageCount === 1 ? '' : 's'} so far` : 'Start the conversation with the other group'}</div></div>
-                <ArrowRight className="h-4 w-4 text-muted" />
+                
               </Card>
             </Link>
           )}
 
           <Card>
-            <CardHeader title="Follow-up tasks" icon={<ListChecks />} action={r.level >= 2 && !u.isGuest && taskGroups.length ? <NewTaskButton label="Add task" groups={taskGroups} defaultGroup={taskGroups.find((g) => g.id !== x.requestingGroupId)?.id ?? taskGroups[0].id} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items} projects={[]} origin={{ id }} defaults={{ title: r.title.slice(0, 200), deliverableId: relatedOutput?.id }} /> : undefined} />
+            <CardHeader title="Follow-up tasks" action={r.level >= 2 && !u.isGuest && taskGroups.length ? <NewTaskButton label="Add task" groups={taskGroups} defaultGroup={taskGroups.find((g) => g.id !== x.requestingGroupId)?.id ?? taskGroups[0].id} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items} projects={[]} origin={{ id }} defaults={{ title: r.title.slice(0, 200), deliverableId: relatedOutput?.id }} /> : undefined} />
             <ul className="px-3 pb-3">
               {d.tasks.length === 0 && <li className="px-2 pb-2 text-sm text-muted">No tasks yet. Break the work down so each side knows who does what.</li>}
               {d.tasks.map((t) => <li key={t.id} className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-surface-2"><TaskStatusDot id={t.id} status={t.taskStatus} color={settings.task_statuses.items.find((s) => s.key === t.taskStatus)?.color ?? '#999'} canEdit={t.level >= 3} /><Link href={`/tasks/${t.id}`} className="flex-1 truncate text-sm text-ink hover:underline">{t.title}</Link><GroupTag code={t.groupCode} color={t.groupColor} /><span className="text-xs text-muted">{t.responsibleName}{t.dueDate && ` · ${fmtDay(t.dueDate)}`}</span></li>)}
@@ -146,7 +146,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         </div>
         <aside className="space-y-5">
           <Card>
-            <CardHeader title="People" icon={<Users />} action={r.level >= 3 && !u.isGuest ? <AddRequestPeople id={id} /> : undefined} />
+            <CardHeader title="People" action={r.level >= 3 && !u.isGuest ? <AddRequestPeople id={id} /> : undefined} />
             <ul className="space-y-1 px-4 pb-4">
               {d.people.map((p) => <li key={`${p.userId}-${p.side}`} className="flex items-center gap-2 text-sm"><Avatar id={p.userId} name={p.name} size={24} /><Link href={`/people/${p.userId}`} className="flex-1 truncate text-ink hover:underline">{p.name}</Link><Badge tone={p.side === 'requester' ? 'accent' : 'info'}>{p.side === 'requester' ? 'asking' : 'helping'}</Badge></li>)}
             </ul>
@@ -158,7 +158,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
             ['Closed', x.closedAt ? fmtDateTime(x.closedAt, u.timezone) : '—'],
           ]} /></Card>
           <Card><CardHeader title="Linked items" /><div className="px-4 pb-4"><LinksPanel id={id} canEdit={r.level >= 3} links={ctx.links} /></div></Card>
-          <Card><CardHeader title="History" icon={<History />} /><div className="px-2 pb-3"><ActivityFeed items={ctx.activity} tz={u.timezone} /></div></Card>
+          <Card><CardHeader title="History" /><div className="px-2 pb-3"><ActivityFeed items={ctx.activity} tz={u.timezone} /></div></Card>
           {!closed && requesterSide && <LinkButton href={`/hub?new=1`} variant="ghost" size="sm" className="w-full">Ask another group</LinkButton>}
         </aside>
       </div>

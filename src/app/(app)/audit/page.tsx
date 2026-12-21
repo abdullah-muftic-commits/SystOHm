@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { ScrollText, ShieldCheck, ShieldAlert, Download, Lock, ChevronRight } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { asUser, sys } from '@/lib/db';
 import { queryAudit } from '@/lib/audit-query';
@@ -31,9 +30,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader icon={<ScrollText />} eyebrow="Accountability" title="Audit trail"
+      <PageHeader eyebrow="Accountability" title="Audit trail"
         subtitle="An append-only record of significant actions. Entries cannot be edited or deleted by anyone using the application, and each entry is chained to the previous one by a cryptographic hash."
-        actions={rows.length > 0 ? <a href={`/api/audit/export?${exportQs}`} className={btn('secondary', 'sm')}><Download className="h-4 w-4" />Export CSV</a> : undefined} />
+        actions={rows.length > 0 ? <a href={`/api/audit/export?${exportQs}`} className={btn('secondary', 'sm')}>Export CSV</a> : undefined} />
 
       <Notice className="mb-5" title={full ? 'You can see the full audit trail' : 'What you can see here'}>
         {full ? 'Including security events (sign-ins, role and permission changes, configuration). Exports are themselves recorded.'
@@ -44,9 +43,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       {full && (
         <Card className="mb-5 flex flex-wrap items-center gap-4 p-4">
           {chain ? (chain.ok
-            ? <><ShieldCheck className="h-6 w-6 text-success" /><div className="flex-1"><div className="font-medium text-ink">Integrity verified</div><div className="text-xs text-muted">All {chain.checked.toLocaleString()} entries match their hash chain. No entry has been altered or removed.</div></div></>
-            : <><ShieldAlert className="h-6 w-6 text-danger" /><div className="flex-1"><div className="font-medium text-danger">Integrity check failed</div><div className="text-xs text-muted">The chain breaks at entry #{chain.firstBadId}. Treat this as a security incident and restore from backup (see the recovery guide).</div></div></>)
-            : <><ShieldCheck className="h-6 w-6 text-muted" /><div className="flex-1"><div className="font-medium text-ink">Hash-chain verification</div><div className="text-xs text-muted">Recomputes every hash to prove the log has not been tampered with at database level.</div></div></>}
+            ? <><div className="flex-1"><div className="font-medium text-ink">Integrity verified</div><div className="text-xs text-muted">All {chain.checked.toLocaleString()} entries match their hash chain. No entry has been altered or removed.</div></div></>
+            : <><div className="flex-1"><div className="font-medium text-danger">Integrity check failed</div><div className="text-xs text-muted">The chain breaks at entry #{chain.firstBadId}. Treat this as a security incident and restore from backup (see the recovery guide).</div></div></>)
+            : <><div className="flex-1"><div className="font-medium text-ink">Hash-chain verification</div><div className="text-xs text-muted">Recomputes every hash to prove the log has not been tampered with at database level.</div></div></>}
           <Link href={qs({ verify: '1', before: undefined })} className={btn(chain ? 'ghost' : 'secondary', 'sm')}>{chain ? 'Verify again' : 'Verify now'}</Link>
         </Card>
       )}
@@ -66,7 +65,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       {(sp.resource || sp.actor) && <p className="mb-3 text-xs text-muted">Filtered to one {sp.resource ? 'item' : 'person'}. <Link href={qs({ resource: undefined, actor: undefined })} className="text-primary hover:underline">Remove</Link></p>}
 
       {rows.length === 0 ? (
-        <EmptyState icon={<ScrollText />} title="No entries">{scoped ? 'Nothing matches these filters.' : 'There are no audit entries for items you manage yet.'}</EmptyState>
+        <EmptyState title="No entries">{scoped ? 'Nothing matches these filters.' : 'There are no audit entries for items you manage yet.'}</EmptyState>
       ) : (
         <Card className="overflow-hidden">
           <ul className="divide-y divide-line">
@@ -74,13 +73,13 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
               <li key={r.id}>
                 <details className="group">
                   <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-2.5 text-sm transition hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
-                    <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted transition group-open:rotate-90" />
+                    
                     <time className="w-36 shrink-0 font-mono text-[11px] text-muted" dateTime={new Date(r.occurredAt).toISOString()}>{fmtDateTime(r.occurredAt, u.timezone, 'd MMM yyyy HH:mm:ss')}</time>
                     <span className="flex w-44 shrink-0 items-center gap-1.5 truncate">{r.actorId ? <Avatar id={r.actorId} name={r.actorName} size={20} /> : null}<span className="truncate text-ink-2">{r.actorName ?? 'System'}</span></span>
                     <code className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] ${r.security ? 'bg-danger-soft text-danger' : 'bg-surface-3 text-ink-2'}`}>{r.eventType}</code>
                     <span className="min-w-0 flex-1 truncate text-ink">{r.resourceTitle ?? ''}</span>
                     {r.groupCode && <Badge className="shrink-0" >{r.groupCode}</Badge>}
-                    {r.security && <Lock className="h-3.5 w-3.5 shrink-0 text-danger" aria-label="Security event" />}
+                    {r.security && null}
                   </summary>
                   <div className="grid gap-3 bg-surface-2/40 px-11 pb-4 pt-1 text-xs md:grid-cols-2">
                     <div><div className="mb-1 font-medium text-muted">Before</div><Value v={r.oldValue} /></div>

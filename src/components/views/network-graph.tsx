@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Maximize2, Minus, Plus } from 'lucide-react';
 
 export type NetNode = { id: string; label: string; type: 'group' | 'person'; color: string; sub?: string; href?: string; weight?: number };
 export type NetEdge = { a: string; b: string; kind: 'member' | 'collab' | 'request'; w: number; label?: string };
@@ -106,9 +105,9 @@ export function NetworkGraph({ nodes, edges, height = 620 }: { nodes: NetNode[];
         ))}
       </div>
       <div className="absolute right-3 top-3 z-10 flex gap-1">
-        <button aria-label="Zoom in" className="grid h-8 w-8 place-items-center rounded-lg border border-line bg-surface/90 text-ink-2 hover:text-ink" onClick={() => setView((v) => ({ ...v, k: Math.min(3, v.k * 1.25) }))}><Plus className="h-4 w-4" /></button>
-        <button aria-label="Zoom out" className="grid h-8 w-8 place-items-center rounded-lg border border-line bg-surface/90 text-ink-2 hover:text-ink" onClick={() => setView((v) => ({ ...v, k: Math.max(0.4, v.k / 1.25) }))}><Minus className="h-4 w-4" /></button>
-        <button aria-label="Reset view" className="grid h-8 w-8 place-items-center rounded-lg border border-line bg-surface/90 text-ink-2 hover:text-ink" onClick={() => setView({ k: 1, x: 0, y: 0 })}><Maximize2 className="h-4 w-4" /></button>
+        <button aria-label="Zoom in" className="px-2 text-xs grid h-8  place-items-center rounded-lg border border-line bg-surface/90 text-ink-2 hover:text-ink" onClick={() => setView((v) => ({ ...v, k: Math.min(3, v.k * 1.25) }))}>Zoom in</button>
+        <button aria-label="Zoom out" className="px-2 text-xs grid h-8  place-items-center rounded-lg border border-line bg-surface/90 text-ink-2 hover:text-ink" onClick={() => setView((v) => ({ ...v, k: Math.max(0.4, v.k / 1.25) }))}>Zoom out</button>
+        <button aria-label="Reset view" className="px-2 text-xs grid h-8  place-items-center rounded-lg border border-line bg-surface/90 text-ink-2 hover:text-ink" onClick={() => setView({ k: 1, x: 0, y: 0 })}>Reset view</button>
       </div>
       <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="h-auto w-full touch-none select-none rounded-2xl bg-[radial-gradient(circle_at_50%_45%,var(--color-surface),var(--color-surface-2))]" role="img"
         aria-label={`Network of ${nodes.filter((n) => n.type === 'person').length} people and ${nodes.filter((n) => n.type === 'group').length} groups`}

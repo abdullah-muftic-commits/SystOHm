@@ -2,7 +2,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { MoreHorizontal, Copy, FilePlus2, FolderInput, Settings2, History, LayoutTemplate, PanelTop, Archive, ArchiveRestore, Trash2, Plus, Check, GripVertical, Eye, EyeOff, Undo2 } from 'lucide-react';
+import { Archive, Check } from 'lucide-react';
 import { Menu, MenuItem, MenuLabel, MenuSeparator, Dialog, ActionForm, SubmitButton, useToast } from '@/components/ui-client';
 import { Field, Input, Select, btn } from '@/components/ui';
 import { createPage, duplicatePage, movePage, updatePageSettings, setInNavigation, restoreRevision, reorderNavigation } from '@/app/(app)/pages/actions';
@@ -59,7 +59,7 @@ export function NewPageDialog({ open, onOpenChange, groups, defaultGroup, parent
                 className={cn('relative flex items-start gap-2.5 rounded-xl border p-3 text-left transition hover:shadow-sm', tpl === t.key ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'border-line bg-surface')}>
                 <span className="text-xl leading-none">{t.icon}</span>
                 <span className="min-w-0"><span className="block text-sm font-medium text-ink">{t.label}</span><span className="block text-xs text-muted">{t.description}</span></span>
-                {tpl === t.key && <Check className="absolute right-2 top-2 h-4 w-4 text-primary" />}
+                {tpl === t.key && null}
               </button>
             ))}
           </div>
@@ -71,7 +71,7 @@ export function NewPageDialog({ open, onOpenChange, groups, defaultGroup, parent
             ? <label className="flex items-start gap-2.5"><input type="checkbox" name="nav" defaultChecked className="mt-0.5 accent-[var(--primary)]" /><span><span className="text-ink">Show as a tab of the workspace</span><span className="block text-xs text-muted">Next to Discussions, Documents, Tasks…</span></span></label>
             : <p className="text-xs text-muted">Only leaders and workspace editors can add tabs to the workspace; your page will be listed under the group&apos;s pages.</p>)}
         </div>
-        <div className="flex justify-end"><SubmitButton><Plus className="h-4 w-4" />Create and edit</SubmitButton></div>
+        <div className="flex justify-end"><SubmitButton>Create and edit</SubmitButton></div>
       </ActionForm>
     </Dialog>
   );
@@ -88,21 +88,21 @@ export function PageMenu({ page, level, canCustomise, canTemplates, inNav, topLe
   const close = (o: boolean) => { if (!o) setDlg(null); };
   return (
     <>
-      <Menu trigger={<button type="button" className={btn('ghost', 'icon')} aria-label="Page options"><MoreHorizontal className="h-4 w-4" /></button>}>
+      <Menu trigger={<button type="button" className={btn('ghost', 'icon')} aria-label="Page options">Page options</button>}>
         <MenuLabel>Page</MenuLabel>
-        {level >= 3 && newPage && <MenuItem icon={<FilePlus2 />} onSelect={() => setDlg('new')}>Add a sub-page</MenuItem>}
-        <MenuItem icon={<Copy />} onSelect={() => go(() => duplicatePage(page.id))}>Duplicate</MenuItem>
-        {level >= 4 && <MenuItem icon={<FolderInput />} onSelect={() => setDlg('move')}>Move…</MenuItem>}
-        {level >= 3 && <MenuItem icon={<History />} onSelect={() => setDlg('history')}>Version history</MenuItem>}
-        {level >= 4 && <MenuItem icon={<Settings2 />} onSelect={() => setDlg('settings')}>Who can edit…</MenuItem>}
-        {canTemplates && <MenuItem icon={<LayoutTemplate />} onSelect={() => setDlg('template')}>Save as template…</MenuItem>}
+        {level >= 3 && newPage && <MenuItem onSelect={() => setDlg('new')}>Add a sub-page</MenuItem>}
+        <MenuItem onSelect={() => go(() => duplicatePage(page.id))}>Duplicate</MenuItem>
+        {level >= 4 && <MenuItem onSelect={() => setDlg('move')}>Move…</MenuItem>}
+        {level >= 3 && <MenuItem onSelect={() => setDlg('history')}>Version history</MenuItem>}
+        {level >= 4 && <MenuItem onSelect={() => setDlg('settings')}>Who can edit…</MenuItem>}
+        {canTemplates && <MenuItem onSelect={() => setDlg('template')}>Save as template…</MenuItem>}
         {canCustomise && topLevelGroup && (
-          <MenuItem icon={<PanelTop />} onSelect={() => go(() => setInNavigation(page.id, !inNav))}>{inNav ? 'Remove from workspace tabs' : 'Show as a workspace tab'}</MenuItem>
+          <MenuItem onSelect={() => go(() => setInNavigation(page.id, !inNav))}>{inNav ? 'Remove from workspace tabs' : 'Show as a workspace tab'}</MenuItem>
         )}
         {level >= 4 && <>
           <MenuSeparator />
-          <MenuItem icon={archived ? <ArchiveRestore /> : <Archive />} onSelect={() => go(() => setArchived(page.id, !archived))}>{archived ? 'Restore from archive' : 'Archive'}</MenuItem>
-          <MenuItem danger icon={<Trash2 />} onSelect={() => { if (confirm(`Move “${page.title}” to the trash? Its sub-pages stay, but become hard to find until it is restored. You can restore it from the trash for 30 days.`)) go(() => moveToTrash(page.id), () => router.push('/pages')); }}>Move to trash</MenuItem>
+          <MenuItem onSelect={() => go(() => setArchived(page.id, !archived))}>{archived ? 'Restore from archive' : 'Archive'}</MenuItem>
+          <MenuItem danger onSelect={() => { if (confirm(`Move “${page.title}” to the trash? Its sub-pages stay, but become hard to find until it is restored. You can restore it from the trash for 30 days.`)) go(() => moveToTrash(page.id), () => router.push('/pages')); }}>Move to trash</MenuItem>
         </>}
       </Menu>
 
@@ -138,7 +138,7 @@ export function PageMenu({ page, level, canCustomise, canTemplates, inNav, topLe
             <li key={r.id} className="flex items-center gap-3 px-3 py-2.5 text-sm">
               <span className="min-w-0 flex-1"><span className="block truncate text-ink">{r.title ?? 'Untitled'}{i === 0 && <span className="ml-2 text-xs text-success">current</span>}</span>
                 <span className="text-xs text-muted">{new Date(r.savedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}{r.by ? ` · ${r.by}` : ''}</span></span>
-              {i > 0 && <button type="button" className={btn('secondary', 'xs')} onClick={() => go(() => restoreRevision(page.id, r.id), () => router.push(`/pages/${page.id}/edit`))}><Undo2 className="h-3 w-3" />Load into draft</button>}
+              {i > 0 && <button type="button" className={btn('secondary', 'xs')} onClick={() => go(() => restoreRevision(page.id, r.id), () => router.push(`/pages/${page.id}/edit`))}>Load into draft</button>}
             </li>
           ))}</ul>
         )}
@@ -171,11 +171,11 @@ export function NavPagesEditor({ groupId, pages }: { groupId: string; pages: { i
           onDragOver={(e) => { e.preventDefault(); if (drag === null || drag === i) return; const n = [...order]; const [m] = n.splice(drag, 1); n.splice(i, 0, m); setOrder(n); setDrag(i); }}
           className={cn('flex items-center gap-2 rounded-xl border border-line bg-surface px-2 py-2 transition', drag === i && 'scale-[1.01] border-primary shadow-lift')}>
           <button type="button" aria-label={`Move ${p.title}. Use arrow keys to reorder.`} className="cursor-grab text-muted active:cursor-grabbing"
-            onKeyDown={(e) => { if (e.key === 'ArrowUp') { e.preventDefault(); move(i, -1); } if (e.key === 'ArrowDown') { e.preventDefault(); move(i, 1); } }}><GripVertical className="h-4 w-4" /></button>
+            onKeyDown={(e) => { if (e.key === 'ArrowUp') { e.preventDefault(); move(i, -1); } if (e.key === 'ArrowDown') { e.preventDefault(); move(i, 1); } }}>Move</button>
           <span className="w-5 text-center">{p.icon ?? '📄'}</span>
           <Link href={`/pages/${p.id}`} className="min-w-0 flex-1 truncate text-sm text-ink hover:underline">{p.title}</Link>
           <button type="button" className={btn('ghost', 'xs')} aria-pressed={p.showInNav} onClick={() => go(() => setInNavigation(p.id, !p.showInNav))}>
-            {p.showInNav ? <><Eye className="h-3.5 w-3.5" />Tab</> : <><EyeOff className="h-3.5 w-3.5" />Hidden</>}</button>
+            {p.showInNav ? <>Tab</> : <>Hidden</>}</button>
         </li>
       ))}</ul>
       <div className="flex justify-end"><button type="button" disabled={!dirty || pending} className={btn('primary', 'sm')} onClick={() => go(() => reorderNavigation(groupId, order.map((p) => p.id)))}>Save order</button></div>

@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { Plus, Gavel } from 'lucide-react';
 import { ActionForm, Dialog, SubmitButton } from '@/components/ui-client';
 import { PeoplePicker } from '@/components/resource-client';
 import { Field, Input, Select, Textarea, btn } from '@/components/ui';
@@ -11,7 +10,7 @@ export function NewDecisionButton({ groups, defaultGroup, canMc, openInitially }
   const [open, setOpen] = useState(!!openInitially);
   return (
     <Dialog open={open} onOpenChange={setOpen} wide title="Record a decision" description="Decisions start as drafts. Consultation, voting and the formal outcome are recorded step by step, with a full history."
-      trigger={<button className={btn('primary', 'sm')}><Plus className="h-4 w-4" />New decision</button>}>
+      trigger={<button className={btn('primary', 'sm')}>New decision</button>}>
       <ActionForm action={createDecision} className="space-y-3">
         <Field label="Title" required><Input name="title" required autoFocus placeholder="e.g. Use a shared reference library for all WGs" /></Field>
         <Field label="The decision" required hint="State it so someone outside the meeting understands it."><Textarea name="decision_body" required className="min-h-24" /></Field>
@@ -22,7 +21,7 @@ export function NewDecisionButton({ groups, defaultGroup, canMc, openInitially }
           <Field label="Visible to"><Select name="visibility" defaultValue="action"><option value="action">Whole Action</option><option value="group">Group only</option></Select></Field>
         </div>
         <Field label="Implementation owner"><PeoplePicker name="implementation_owner_id" single /></Field>
-        <div className="flex justify-end"><SubmitButton><Gavel className="h-4 w-4" />Create draft</SubmitButton></div>
+        <div className="flex justify-end"><SubmitButton>Create draft</SubmitButton></div>
       </ActionForm>
     </Dialog>
   );

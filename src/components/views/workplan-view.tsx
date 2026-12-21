@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Flag, Milestone as MilestoneIcon, Info, ShieldCheck, FlaskConical } from 'lucide-react';
 import type { CurrentUser } from '@/lib/auth';
 import { can } from '@/lib/auth';
 import { asUser } from '@/lib/db';
@@ -42,7 +41,7 @@ export async function WorkplanView({ u, groupId, sp }: { u: CurrentUser; groupId
   return (
     <div className="space-y-5">
       <div className={cn('flex items-start gap-3 rounded-2xl border p-4 text-sm', official ? 'border-primary/30 bg-primary-soft/40' : 'border-ochre/40 bg-ochre/10')}>
-        {official ? <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" /> : <FlaskConical className="mt-0.5 h-5 w-5 shrink-0 text-ochre" />}
+        
         <div className="text-ink-2">
           {official ? <><b className="text-ink">{official} official deliverable{official > 1 ? 's' : ''}</b> recorded from the Memorandum of Understanding. Items marked “Internal” are working outputs, not formal COST deliverables.</>
             : <><b className="text-ink">No official deliverables have been recorded yet.</b> Items shown are internal outputs or clearly marked examples. Official deliverables must be entered from the Memorandum of Understanding by an authorised work-plan manager — the platform never invents them.</>}
@@ -86,7 +85,7 @@ export async function WorkplanView({ u, groupId, sp }: { u: CurrentUser; groupId
                     return (
                       <Link key={d.id} href={`/deliverables/${d.id}`} title={`${d.code} ${d.title} — due ${fmtDay(d.dueDate)} · ${p?.percent ?? 0}%`} className="group absolute top-1/2 z-[6] -translate-x-1/2 -translate-y-full pb-1" style={{ left: `${pos(d.dueDate!)}%` }}>
                         <span className={cn('flex items-center gap-1 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[10px] font-medium shadow-sm transition group-hover:shadow-md', d.isOfficial ? 'text-white' : 'border-dashed bg-surface text-ink-2')}
-                          style={d.isOfficial ? { background: g.color, borderColor: g.color } : { borderColor: g.color }}><Flag className="h-2.5 w-2.5" />{d.code}</span>
+                          style={d.isOfficial ? { background: g.color, borderColor: g.color } : { borderColor: g.color }}>{d.code}</span>
                       </Link>
                     );
                   })}
@@ -104,7 +103,7 @@ export async function WorkplanView({ u, groupId, sp }: { u: CurrentUser; groupId
       </Card>
 
       <Card>
-        <CardHeader title="Deliverables" icon={<Flag />} subtitle="Progress is calculated transparently — the basis is shown for each item." />
+        <CardHeader title="Deliverables" subtitle="Progress is calculated transparently — the basis is shown for each item." />
         {data.deliverables.length === 0 ? <div className="px-5 pb-5"><EmptyState title="No deliverables">Work-plan managers record official deliverables here.</EmptyState></div> : (
           <ul className="divide-y divide-line">
             {data.deliverables.map((d) => {
@@ -113,7 +112,7 @@ export async function WorkplanView({ u, groupId, sp }: { u: CurrentUser; groupId
                 <li key={d.id} className="grid gap-3 px-5 py-3.5 transition hover:bg-surface-2/40 md:grid-cols-[minmax(0,1fr)_14rem_9rem]">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5"><span className="font-mono text-xs font-medium text-muted">{d.code}</span><GroupTag code={d.groupCode} color={d.groupColor} />
-                      {d.isOfficial ? <Badge tone="primary"><ShieldCheck className="h-3 w-3" />Official</Badge> : <Badge tone="ochre">Internal</Badge>}{d.periodCode && <Badge>{d.periodCode}</Badge>}
+                      {d.isOfficial ? <Badge tone="primary">Official</Badge> : <Badge tone="ochre">Internal</Badge>}{d.periodCode && <Badge>{d.periodCode}</Badge>}
                       {d.status !== 'working' && <Badge tone={d.status === 'approved' ? 'success' : 'info'}>{d.status}</Badge>}</div>
                     <Link href={`/deliverables/${d.id}`} className="mt-1 block font-medium text-ink hover:text-primary">{d.title}</Link>
                     <p className="text-xs text-muted">Responsible: {d.responsibleName ?? '—'}</p>
@@ -128,7 +127,7 @@ export async function WorkplanView({ u, groupId, sp }: { u: CurrentUser; groupId
       </Card>
       {!groupId && (
         <Card>
-          <CardHeader title="Grant periods" icon={<Info />} subtitle="COST Actions run in grant periods; reports and budgets follow them." />
+          <CardHeader title="Grant periods" subtitle="COST Actions run in grant periods; reports and budgets follow them." />
           <div className="px-5 pb-5"><GrantPeriodsEditor periods={data.periods} canEdit={manager} /></div>
         </Card>
       )}

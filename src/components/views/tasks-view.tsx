@@ -1,7 +1,6 @@
 import { ViewPreference, ViewLink } from './view-preference';
 import Link from 'next/link';
 import { addDays, differenceInCalendarDays, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameMonth, isToday, parseISO, startOfMonth, startOfWeek, addMonths } from 'date-fns';
-import { ListChecks, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CurrentUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { listTasks, type TaskRow } from '@/lib/queries';
@@ -58,7 +57,7 @@ export async function TasksView({ u, groupId, base, sp, defaultScope = 'mine' }:
       </div>
 
       {filtered.length === 0 && view === 'list' ? (
-        <EmptyState icon={<ListChecks />} title={scope === 'mine' ? 'Nothing assigned to you' : 'No tasks here yet'}>Tasks can also be created from documents, discussions, meeting minutes and collaboration requests.</EmptyState>
+        <EmptyState title={scope === 'mine' ? 'Nothing assigned to you' : 'No tasks here yet'}>Tasks can also be created from documents, discussions, meeting minutes and collaboration requests.</EmptyState>
       ) : view === 'board' ? (
         <>{filtered.length === 0 && <p className="text-sm text-muted">{scope === 'mine' ? 'Nothing is assigned to you here — drag-and-drop works once tasks exist. Try “All I can see”.' : 'No tasks yet.'}</p>}<TaskBoard tasks={filtered} statuses={statuses.filter((s) => showDone || s.key !== 'completed')} /></>
       ) : view === 'list' ? (
@@ -110,9 +109,9 @@ function TaskCalendar({ tasks, month, qs, statusMeta }: { tasks: TaskRow[]; mont
   return (
     <Card className="overflow-hidden">
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <Link href={qs({ month: format(addMonths(base, -1), 'yyyy-MM') })} className="rounded-lg p-1 hover:bg-surface-2" aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></Link>
+        <Link href={qs({ month: format(addMonths(base, -1), 'yyyy-MM') })} className="rounded-lg p-1 hover:bg-surface-2" aria-label="Previous month">Previous month</Link>
         <h3 className="font-display text-lg">{format(base, 'MMMM yyyy')}</h3>
-        <Link href={qs({ month: format(addMonths(base, 1), 'yyyy-MM') })} className="rounded-lg p-1 hover:bg-surface-2" aria-label="Next month"><ChevronRight className="h-4 w-4" /></Link>
+        <Link href={qs({ month: format(addMonths(base, 1), 'yyyy-MM') })} className="rounded-lg p-1 hover:bg-surface-2" aria-label="Next month">Next month</Link>
       </div>
       <div className="grid grid-cols-7 border-b border-line bg-surface-2/50 text-center text-xs font-medium text-muted">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d} className="py-2">{d}</div>)}</div>
       <div className="grid grid-cols-7">

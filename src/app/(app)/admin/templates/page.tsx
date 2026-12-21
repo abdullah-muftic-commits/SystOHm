@@ -1,14 +1,14 @@
-import { FileText, Network, LayoutTemplate, Database } from 'lucide-react';
+import { Database } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { sys } from '@/lib/db';
 import { Card, CardHeader, Badge, EmptyState } from '@/components/ui';
 import { TemplateControls, NewTemplateButton, type TemplateRow } from './client';
 
 const KIND: Record<string, { label: string; icon: React.ReactNode; hint: string }> = {
-  document: { label: 'Document templates', icon: <FileText className="text-primary" />, hint: 'Offered under Repository → New document, and used for meeting agendas and minutes.' },
-  map: { label: 'Systems map templates', icon: <Network className="text-accent" />, hint: 'Starting points for the systems-thinking canvas.' },
-  page: { label: 'Page templates', icon: <LayoutTemplate className="text-ochre" />, hint: 'Layouts offered when a working group adds a page.' },
-  database: { label: 'Database templates', icon: <Database className="text-info" />, hint: 'Field and view set-ups for custom databases.' },
+  document: { label: 'Document templates', icon: null, hint: 'Offered under Repository → New document, and used for meeting agendas and minutes.' },
+  map: { label: 'Systems map templates', icon: null, hint: 'Starting points for the systems-thinking canvas.' },
+  page: { label: 'Page templates', icon: null, hint: 'Layouts offered when a working group adds a page.' },
+  database: { label: 'Database templates', icon: null, hint: 'Field and view set-ups for custom databases.' },
 };
 
 export default async function AdminTemplates() {

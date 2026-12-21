@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Folder, FolderOpen, FileText, File as FileIcon, FileImage, FileSpreadsheet, FileArchive, FileVideo, FileCode2, ChevronRight, ChevronDown, SlidersHorizontal, Trash, HardDrive, LayoutGrid, List, Search } from 'lucide-react';
+import { Folder, FolderOpen, FileText, File as FileIcon, FileImage, FileSpreadsheet, FileArchive, FileVideo, FileCode2, Trash, Search } from 'lucide-react';
 import type { CurrentUser } from '@/lib/auth';
 import { asUser, sys } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
@@ -111,7 +111,7 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
           return (
             <li key={f.id}>
               <Link href={qs({ folder: f.id, view: null, q: null, tag: null, category: null, wg: null })} className={cn('flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors duration-200', folderId === f.id ? 'bg-surface-2 font-medium text-ink shadow-[inset_3px_0_0_var(--primary)]' : 'text-ink-2 hover:bg-surface-2')}>
-                <I className="h-4 w-4 shrink-0" style={{ color: f.groupColor ?? undefined }} /><span className="truncate">{f.title}</span>
+                <span className="truncate">{f.title}</span>
               </Link>
               {open && tree(f.id, depth + 1)}
             </li>
@@ -148,9 +148,9 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
       <aside className="order-last min-w-0 [&>div]:rounded-xl [&>nav]:rounded-xl space-y-5 xl:order-none">
         <nav aria-label="Folders" className="border border-line bg-surface p-1.5">
           <div className="eyebrow px-2 pb-1.5 pt-1">Folders</div>
-          <Link href={qs({ folder: null, view: null, q: null, tag: null, category: null, wg: null })} className={cn('flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors duration-200', !browse && !trash ? 'bg-surface-2 font-medium text-ink shadow-[inset_3px_0_0_var(--primary)]' : 'text-ink-2 hover:bg-surface-2')}><HardDrive className="h-4 w-4" />All documents &amp; files</Link>
+          <Link href={qs({ folder: null, view: null, q: null, tag: null, category: null, wg: null })} className={cn('flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors duration-200', !browse && !trash ? 'bg-surface-2 font-medium text-ink shadow-[inset_3px_0_0_var(--primary)]' : 'text-ink-2 hover:bg-surface-2')}>All documents &amp; files</Link>
           {tree(null, 0)}
-          <Link href={qs({ view: 'trash', folder: null, wg: null })} className={cn('mt-1 flex items-center gap-2 rounded-sm border-t border-line px-2 pb-1.5 pt-2 text-sm transition-colors duration-200', trash ? 'font-medium text-danger' : 'text-muted hover:bg-surface-2')}><Trash className="h-4 w-4" />Trash</Link>
+          <Link href={qs({ view: 'trash', folder: null, wg: null })} className={cn('mt-1 flex items-center gap-2 rounded-sm border-t border-line px-2 pb-1.5 pt-2 text-sm transition-colors duration-200', trash ? 'font-medium text-danger' : 'text-muted hover:bg-surface-2')}>Trash</Link>
         </nav>
         {data.tags.length > 0 && (
           <div className="border border-line bg-surface p-3">
@@ -171,7 +171,7 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
           <div className="flex flex-wrap items-center gap-2">
             <nav className={cn("min-w-0 flex-wrap items-center gap-1 text-sm", summary && !browse && !trash && !tag ? "hidden" : "flex basis-full")} aria-label="Folder path">
               <Link href={qs({ folder: null })} className={cn('transition-colors', data.crumbs.length ? 'text-muted hover:text-ink' : 'font-medium text-ink')}>{trash ? 'Trash' : 'Repository'}</Link>
-              {data.crumbs.map((c) => <span key={c.id} className="flex items-center gap-1"><ChevronRight className="h-3.5 w-3.5 text-line-strong" /><Link href={qs({ folder: c.id })} className={c.id === folderId ? 'font-medium text-ink' : 'text-muted hover:text-ink'}>{c.title}</Link></span>)}
+              {data.crumbs.map((c) => <span key={c.id} className="flex items-center gap-1"><Link href={qs({ folder: c.id })} className={c.id === folderId ? 'font-medium text-ink' : 'text-muted hover:text-ink'}>{c.title}</Link></span>)}
               {tag && <Badge tone="accent">#{tag}</Badge>}
             </nav>
             <form action={base} className="flex min-w-0 flex-1 basis-full flex-wrap gap-2 sm:basis-60" role="search">
@@ -188,15 +188,15 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
               {category && <input type="hidden" name="category" value={category} />}
               <input key={q ?? ''} name="q" defaultValue={q ?? ''} placeholder="Search titles and full text…" aria-label="Search the repository"
                 className="h-10 min-w-0 flex-[1_1_7rem] rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-none transition-colors duration-200 placeholder:text-muted/80 hover:border-line-strong focus:border-primary focus:ring-1 focus:ring-primary" />
-              <button aria-label="Run search" className="rounded-lg border border-line bg-surface px-3 hover:bg-surface-2"><Search className="h-4 w-4" /></button>
+              <button aria-label="Run search" className="rounded-lg border border-line bg-surface px-3 hover:bg-surface-2">Run search</button>
             </form>
             <div className="flex overflow-hidden rounded-lg border border-line bg-surface" role="group" aria-label="Layout">
-              <Link href={qs({ layout: null })} aria-label="Index view" aria-current={!grid ? 'true' : undefined} className={cn('p-1.5 transition-colors duration-200', !grid ? 'bg-primary text-primary-fg' : 'text-muted hover:text-ink')}><List className="h-4 w-4" /></Link>
-              <Link href={qs({ layout: 'grid' })} aria-label="Grid view" aria-current={grid ? 'true' : undefined} className={cn('border-l border-line p-1.5 transition-colors duration-200', grid ? 'bg-primary text-primary-fg' : 'text-muted hover:text-ink')}><LayoutGrid className="h-4 w-4" /></Link>
+              <Link href={qs({ layout: null })} aria-label="Index view" aria-current={!grid ? 'true' : undefined} className={cn('p-1.5 transition-colors duration-200', !grid ? 'bg-primary text-primary-fg' : 'text-muted hover:text-ink')}>Index view</Link>
+              <Link href={qs({ layout: 'grid' })} aria-label="Grid view" aria-current={grid ? 'true' : undefined} className={cn('border-l border-line p-1.5 transition-colors duration-200', grid ? 'bg-primary text-primary-fg' : 'text-muted hover:text-ink')}>Grid view</Link>
             </div>
             {canAdd && <>
               <NewFolder groupId={targetGroup} parentId={folderId} />
-              <LinkButton href={`/docs/new?${new URLSearchParams({ ...(targetGroup ? { group: targetGroup } : {}), ...(folderId ? { folder: folderId } : {}) })}`} size="sm"><FileText className="h-4 w-4" />Document</LinkButton>
+              <LinkButton href={`/docs/new?${new URLSearchParams({ ...(targetGroup ? { group: targetGroup } : {}), ...(folderId ? { folder: folderId } : {}) })}`} size="sm">Document</LinkButton>
               <UploadButton />
             </>}
           </div>
@@ -206,7 +206,7 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
               <Link className={pill(browse)} href={qs({ view: 'folders', folder: null, q: null, wg: null, category: null, tag: null })}>Folders</Link>
               <details className="group/filter min-w-0 flex-[1_1_6rem] open:basis-full" open={!!(wg || category)}>
                 <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-line-strong [&::-webkit-details-marker]:hidden">
-                  <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />Filters<ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open/filter:rotate-180" aria-hidden />
+                  Filters
                 </summary>
                 <div className="mt-2 space-y-2">
               {wgList.length > 0 && (
@@ -238,7 +238,7 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
           </div>
         )}
         {data.rows.length === 0 ? (
-          <EmptyState icon={trash ? <Trash /> : filtering ? <Search /> : <FolderOpen />} title={trash ? 'The trash is empty' : filtering ? 'No records match these filters' : 'This folder is empty'}
+          <EmptyState title={trash ? 'The trash is empty' : filtering ? 'No records match these filters' : 'This folder is empty'}
             action={filtering ? <LinkButton href={qs({ q: null, tag: null, category: null, wg: null })} variant="outline" size="sm">Reset all filters</LinkButton> : undefined}>
             {filtering ? 'Try a broader search, another Working Group or category.' : !trash && canAdd ? 'Drag files here, or use Upload. Several files can be uploaded at once.' : null}
           </EmptyState>
@@ -250,7 +250,7 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
                 <span className="flex h-28 items-center justify-center overflow-hidden border border-line bg-bg">
                   {r.kind === 'file' && r.mime?.startsWith('image/') && r.scan !== 'infected'
                     ? <img src={`/api/files/${r.id}/download?inline=1`} alt="" className="h-full w-full object-cover" loading="lazy" />
-                    : <I className="h-9 w-9 text-muted transition-colors duration-200 group-hover:text-primary" style={r.kind === 'folder' ? { color: r.groupColor ?? undefined } : undefined} />}
+                    : null}
                 </span>
                 <span className="mt-3 line-clamp-2 text-sm font-medium text-ink">{r.title}</span>
                 <span className="mt-2 block text-xs text-muted">{r.visibility.replaceAll('_', ' ')} {r.versions ? '· v' + r.versions : ''}</span>

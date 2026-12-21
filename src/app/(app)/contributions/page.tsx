@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Award, FileText, PenLine, MessageSquareQuote, CheckCircle2, CalendarCheck, Flag, Network, GraduationCap, FlaskConical, Sparkles, ExternalLink, Info, Lock } from 'lucide-react';
+import { FileText, PenLine, MessageSquareQuote, CheckCircle2, CalendarCheck, Flag, Network, GraduationCap, FlaskConical, Sparkles } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { requireMember } from '@/lib/auth';
 import { asUser } from '@/lib/db';
@@ -65,7 +65,7 @@ export default async function ContributionsPage({ searchParams }: { searchParams
     <div className="mx-auto max-w-6xl">
       <PageHeader
         eyebrow="Scientific contribution record"
-        icon={<Award className="h-7 w-7 text-accent" />}
+
         title={me ? 'My contributions' : (<span className="flex items-center gap-3"><Avatar id={person.id} name={name} size={40} />{name}</span>)}
         subtitle={me
           ? 'A transparent, documented record of your work in the Action — for CVs, reports and authorship discussions. It is a record, never a ranking.'
@@ -74,7 +74,7 @@ export default async function ContributionsPage({ searchParams }: { searchParams
       />
 
       <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-ochre/25 bg-[color-mix(in_oklab,var(--ochre)_7%,var(--surface))] p-4 text-sm text-ink-2 animate-rise sm:flex-row sm:items-start">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-ochre" />
+        
         <p>
           This page lists <strong className="text-ink">evidence</strong>, not scores. Messages sent, files uploaded and edit counts are deliberately not shown:
           they do not measure scientific contribution or entitlement to authorship. {me
@@ -97,13 +97,13 @@ export default async function ContributionsPage({ searchParams }: { searchParams
       <div className="grid gap-6 lg:grid-cols-[15rem_1fr]">
         <aside className="space-y-5">
           <nav aria-label="Contribution types" className="space-y-0.5 lg:sticky lg:top-20">
-            <Link href={qs({ cat: null })} className={navCls(!cat)}><Award className="h-4 w-4" /><span className="flex-1">All types</span></Link>
+            <Link href={qs({ cat: null })} className={navCls(!cat)}><span className="flex-1">All types</span></Link>
             {CATEGORY_KEYS.map((k) => {
               const Icon = ICONS[k];
               const n = allByCat.get(k)!.length;
               return (
                 <Link key={k} href={qs({ cat: cat === k ? null : k })} className={cn(navCls(cat === k), n === 0 && cat !== k && 'text-muted')} title={CONTRIBUTION_CATEGORIES[k].help}>
-                  <Icon className="h-4 w-4" style={{ color: TONES[k] }} /><span className="flex-1 truncate">{CONTRIBUTION_CATEGORIES[k].label}</span>
+                  <span className="flex-1 truncate">{CONTRIBUTION_CATEGORIES[k].label}</span>
                   {n > 0 && <span className="text-xs tabular-nums text-muted">{n}</span>}
                 </Link>
               );
@@ -123,13 +123,13 @@ export default async function ContributionsPage({ searchParams }: { searchParams
           )}
           {person.orcid && (
             <a href={`https://orcid.org/${person.orcid}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-xs text-muted hover:text-ink">
-              <ExternalLink className="h-3.5 w-3.5" />ORCID {person.orcid}</a>
+              ORCID {person.orcid}</a>
           )}
         </aside>
 
         <div className="min-w-0">
           {shown.length === 0 ? (
-            <EmptyState icon={<Award className="h-8 w-8" />} title={cat ? `No ${CONTRIBUTION_CATEGORIES[cat].label.toLowerCase()} recorded${period ? ` in ${period.code}` : ''}` : 'Nothing recorded yet'}
+            <EmptyState title={cat ? `No ${CONTRIBUTION_CATEGORIES[cat].label.toLowerCase()} recorded${period ? ` in ${period.code}` : ''}` : 'Nothing recorded yet'}
               action={me ? <AddEntryButton groups={groups} /> : undefined}>
               {me ? 'Contributions appear here as you work on the platform. Add training, talks, reviews and other work it cannot see on its own.' : 'There are no contributions you can see for this person in this period.'}
             </EmptyState>
@@ -142,7 +142,6 @@ export default async function ContributionsPage({ searchParams }: { searchParams
                 return (
                   <Card key={k} className="overflow-hidden">
                     <CardHeader
-                      icon={<span className="grid h-8 w-8 place-items-center rounded-lg" style={{ background: `color-mix(in oklab, ${TONES[k]} 14%, transparent)` }}><Icon className="h-4 w-4" style={{ color: TONES[k] }} /></span>}
                       title={CONTRIBUTION_CATEGORIES[k].label} subtitle={CONTRIBUTION_CATEGORIES[k].help} />
                     <ul className="divide-y divide-line">
                       {byCat.get(k)!.map((it) => <Row key={it.key} it={it} me={me} groups={groups} titles={d.resourceTitles} />)}
@@ -183,7 +182,7 @@ function Row({ it, me, groups, titles, showCategory }: { it: ContributionItem; m
   return (
     <li className="group flex gap-3 px-5 py-3 transition hover:bg-surface-2/50">
       <div className="mt-0.5 shrink-0">
-        {it.kind && it.source === 'platform' ? <KindIcon kind={it.kind} className="h-4 w-4 text-muted" /> : <Icon className="h-4 w-4" style={{ color: TONES[it.category] }} />}
+        
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
@@ -191,13 +190,13 @@ function Row({ it, me, groups, titles, showCategory }: { it: ContributionItem; m
           {it.groupCode && <GroupTag code={it.groupCode} color={it.groupColor} />}
           {showCategory && <Badge>{CONTRIBUTION_CATEGORIES[it.category].label}</Badge>}
           {it.source === 'self' && <Badge tone="ochre" title="Recorded by the member">Self-recorded</Badge>}
-          {it.source === 'self' && me && !it.shared && <span className="flex items-center gap-1 text-[11px] text-muted"><Lock className="h-3 w-3" />Private</span>}
+          {it.source === 'self' && me && !it.shared && <span className="flex items-center gap-1 text-[11px] text-muted">Private</span>}
         </div>
         {it.detail && <p className="mt-0.5 line-clamp-2 text-xs text-muted">{it.detail}</p>}
         {it.creditRoles.length > 0 && (
           <div className="mt-1.5 flex flex-wrap gap-1">{it.creditRoles.map((r) => <span key={r} className="rounded-full bg-primary/8 px-2 py-0.5 text-[11px] text-primary">{r}</span>)}</div>
         )}
-        {it.link && <a href={it.link} target="_blank" rel="noreferrer noopener" className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"><ExternalLink className="h-3 w-3" />{safeHost(it.link)}</a>}
+        {it.link && <a href={it.link} target="_blank" rel="noreferrer noopener" className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline">{safeHost(it.link)}</a>}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
         <time className="text-xs tabular-nums text-muted" dateTime={it.date.toISOString()}>{fmt(it.date)}</time>

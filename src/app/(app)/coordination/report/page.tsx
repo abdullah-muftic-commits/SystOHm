@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { FileBarChart, Download, ChevronLeft, ChevronRight, AlertTriangle, CheckCircle2, CalendarDays, Gavel, FileCheck2, GitPullRequestArrow, MessageSquare, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CalendarDays, Gavel, FileCheck2, GitPullRequestArrow, MessageSquare } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { loadReport, reportRange } from '@/lib/coordination';
@@ -17,7 +17,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const u = await requireMember();
   if (!can(u, 'coordination.reports')) {
-    return <div className="mx-auto max-w-2xl pt-10"><EmptyState icon={<ShieldCheck className="h-8 w-8" />} title="Reports are for authorised coordinators">Ask a platform administrator if you need them for your role.</EmptyState></div>;
+    return <div className="mx-auto max-w-2xl pt-10"><EmptyState title="Reports are for authorised coordinators">Ask a platform administrator if you need them for your role.</EmptyState></div>;
   }
   const type = ['weekly', 'monthly', 'period'].includes(sp.type ?? '') ? sp.type! : 'weekly';
   const anchor = /^\d{4}-\d{2}-\d{2}$/.test(sp.at ?? '') ? new Date(`${sp.at}T12:00:00Z`) : new Date();
@@ -42,9 +42,9 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
   return (
     <div className="mx-auto max-w-5xl">
       <nav className="no-print mb-3 text-xs text-muted"><Link href="/coordination" className="hover:text-ink">Coordination centre</Link></nav>
-      <PageHeader eyebrow="Coordination report" icon={<FileBarChart className="h-7 w-7 text-accent" />} title={range.label}
+      <PageHeader eyebrow="Coordination report" title={range.label}
         subtitle={<>COST Action CA25122 (SystOHm) · {f(range.from)} – {f(new Date(range.to.getTime() - DAY))} · prepared {fmtDateTime(new Date(), u.timezone)} by {u.name}</>}
-        actions={<div className="no-print flex gap-2"><PrintButton /><a href={`/api/coordination/report?${dl}`} className={btn('primary')}><Download className="h-4 w-4" />Markdown</a></div>} />
+        actions={<div className="no-print flex gap-2"><PrintButton /><a href={`/api/coordination/report?${dl}`} className={btn('primary')}>Markdown</a></div>} />
 
       <div className="no-print mb-6 flex flex-wrap items-center gap-2">
         <div className="flex rounded-lg border border-line bg-surface p-0.5 text-sm">
@@ -56,9 +56,9 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
           <div className="flex gap-1.5">{d.periods.map((p) => <Link key={p.code} href={`/coordination/report?type=period&period=${p.code}`} className={cn('rounded-sm border px-3 py-1 text-xs', range.period === p.code ? 'border-accent/50 bg-accent/10 text-accent' : 'border-line text-muted hover:text-ink')}>{p.code}</Link>)}</div>
         ) : (
           <div className="flex items-center gap-1">
-            <Link href={shift(-1)} className={btn('ghost', 'icon-sm')} aria-label="Previous"><ChevronLeft className="h-4 w-4" /></Link>
+            <Link href={shift(-1)} className={btn('ghost', 'icon-sm')} aria-label="Previous">Previous</Link>
             <Link href={`/coordination/report?type=${type}`} className={btn('ghost', 'sm')}>Current</Link>
-            <Link href={shift(1)} className={btn('ghost', 'icon-sm')} aria-label="Next"><ChevronRight className="h-4 w-4" /></Link>
+            <Link href={shift(1)} className={btn('ghost', 'icon-sm')} aria-label="Next">Next</Link>
           </div>
         )}
         <span className="ml-auto text-xs text-muted">Contains only what you are allowed to see. Communication figures are message volumes.</span>
@@ -69,7 +69,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
           ['Meetings', totals.meetings, CalendarDays, 'text-primary'], ['Decisions approved', totals.decisions, Gavel, 'text-success'], ['Versions approved', totals.approvals, FileCheck2, 'text-primary'],
           ['Requests opened / closed', `${totals.req} / ${totals.reqClosed}`, GitPullRequestArrow, 'text-accent'], ['Messages', totals.msgs, MessageSquare, 'text-ochre']] as const).map(([l, v, I, c], i) => (
           <Card key={l} className="print-break p-3">
-            <I className={cn('mb-1.5 h-4 w-4', c)} /><div className="font-display text-2xl tabular-nums text-ink">{v}</div><div className="text-[11px] leading-tight text-muted">{l}</div>
+            <div className="font-display text-2xl tabular-nums text-ink">{v}</div><div className="text-[11px] leading-tight text-muted">{l}</div>
           </Card>
         ))}
       </section>

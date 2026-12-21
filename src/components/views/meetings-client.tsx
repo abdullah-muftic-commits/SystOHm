@@ -2,7 +2,6 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Plus, X, ChevronUp, ChevronDown, Trash, Check, HelpCircle, Clock, Pencil, CalendarCheck2, Copy, RefreshCw } from 'lucide-react';
 import { ActionForm, Dialog, SubmitButton, ActionButton, useToast } from '@/components/ui-client';
 import { PeoplePicker } from '@/components/resource-client';
 import { Field, Input, Select, Textarea, Checkbox, Avatar, Badge, btn } from '@/components/ui';
@@ -25,7 +24,7 @@ export function NewMeetingButton({ groups, defaultGroup, tz, openInitially, defa
   const [group, setGroup] = useState(defaultGroup ?? groups[0]?.id ?? '');
   return (
     <Dialog open={open} onOpenChange={setOpen} wide title="New meeting" description="Times are entered in the meeting’s time zone and shown to each person in their own."
-      trigger={<button className={btn('primary', 'sm')}><Plus className="h-4 w-4" />New meeting</button>}>
+      trigger={<button className={btn('primary', 'sm')}>New meeting</button>}>
       <ActionForm action={createMeeting} className="space-y-3">
         <Field label="Title" required><Input name="title" required autoFocus placeholder="e.g. WG1 monthly meeting" /></Field>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -47,7 +46,7 @@ export function NewMeetingButton({ groups, defaultGroup, tz, openInitially, defa
                 <Input type="datetime-local" name="option_start" value={o.s} onChange={(e) => setOptions(options.map((x, j) => j === i ? { s: e.target.value, e: localInput(new Date(+new Date(e.target.value) + 3600e3)) } : x))} className="h-8" aria-label={`Option ${i + 1} start`} />
                 <span className="text-muted">→</span>
                 <Input type="datetime-local" name="option_end" value={o.e} onChange={(e) => setOptions(options.map((x, j) => j === i ? { ...x, e: e.target.value } : x))} className="h-8" aria-label={`Option ${i + 1} end`} />
-                {options.length > 2 && <button type="button" onClick={() => setOptions(options.filter((_, j) => j !== i))} className="text-muted hover:text-danger" aria-label="Remove option"><X className="h-4 w-4" /></button>}
+                {options.length > 2 && <button type="button" onClick={() => setOptions(options.filter((_, j) => j !== i))} className="text-muted hover:text-danger" aria-label="Remove option">Remove</button>}
               </div>
             ))}
             <button type="button" onClick={() => { const l = options[options.length - 1]; const d = new Date(+new Date(l.s) + 864e5); setOptions([...options, { s: localInput(d), e: localInput(new Date(+d + 3600e3)) }]); }} className="text-xs font-medium text-primary">+ Add a time</button>
@@ -125,16 +124,16 @@ export function AvailabilityPoll({ meetingId, options, me, canChoose, tz }: { me
                 const v = mine[o.id];
                 return <td key={o.id} className="text-center"><button onClick={() => setMine({ ...mine, [o.id]: cycle(v) })} aria-label={`Your availability: ${v || 'not set'}`}
                   className={cn('mx-auto grid h-9 w-full place-items-center rounded-lg border text-xs font-medium transition', v === 'yes' ? 'border-success bg-success/15 text-success' : v === 'maybe' ? 'border-ochre bg-ochre/15 text-ochre' : v === 'no' ? 'border-danger/40 bg-danger/10 text-danger' : 'border-dashed border-line-strong text-muted')}>
-                  {v === 'yes' ? <Check className="h-4 w-4" /> : v === 'maybe' ? <HelpCircle className="h-4 w-4" /> : v === 'no' ? <X className="h-4 w-4" /> : '—'}</button></td>;
+                  {v === 'yes' ? 'Yes' : v === 'maybe' ? 'Maybe' : v === 'no' ? 'No' : '—'}</button></td>;
               })}
             </tr>
             {[...people.entries()].filter(([id]) => id !== me).map(([id, name]) => (
               <tr key={id}>
                 <td className="truncate pr-2 text-xs text-ink-2"><span className="flex items-center gap-1.5"><Avatar id={id} name={name} size={18} />{name}</span></td>
-                {options.map((o) => { const a = o.votes.find((v) => v.userId === id)?.availability; return <td key={o.id} className="text-center"><span className={cn('mx-auto grid h-7 place-items-center rounded-md text-xs', a === 'yes' ? 'bg-success/15 text-success' : a === 'maybe' ? 'bg-ochre/15 text-ochre' : a === 'no' ? 'bg-danger/10 text-danger' : 'text-muted')}>{a === 'yes' ? <Check className="h-3.5 w-3.5" /> : a === 'maybe' ? '?' : a === 'no' ? <X className="h-3.5 w-3.5" /> : '·'}</span></td>; })}
+                {options.map((o) => { const a = o.votes.find((v) => v.userId === id)?.availability; return <td key={o.id} className="text-center"><span className={cn('mx-auto grid h-7 place-items-center rounded-md text-xs', a === 'yes' ? 'bg-success/15 text-success' : a === 'maybe' ? 'bg-ochre/15 text-ochre' : a === 'no' ? 'bg-danger/10 text-danger' : 'text-muted')}>{a === 'yes' ? 'Yes' : a === 'maybe' ? 'Maybe' : a === 'no' ? 'No' : '·'}</span></td>; })}
               </tr>
             ))}
-            {canChoose && <tr><td />{options.map((o) => <td key={o.id} className="pt-1 text-center"><button onClick={() => { if (confirm('Confirm this time and notify participants?')) start(async () => { const r = await chooseTime(meetingId, o.id); if (!r.ok) toast('error', r.error); router.refresh(); }); }} className={btn(score(o) === best && best > 0 ? 'primary' : 'secondary', 'xs', 'w-full')}><CalendarCheck2 className="h-3.5 w-3.5" />Choose</button></td>)}</tr>}
+            {canChoose && <tr><td />{options.map((o) => <td key={o.id} className="pt-1 text-center"><button onClick={() => { if (confirm('Confirm this time and notify participants?')) start(async () => { const r = await chooseTime(meetingId, o.id); if (!r.ok) toast('error', r.error); router.refresh(); }); }} className={btn(score(o) === best && best > 0 ? 'primary' : 'secondary', 'xs', 'w-full')}>Choose</button></td>)}</tr>}
           </tbody>
         </table>
       </div>
@@ -173,17 +172,17 @@ export function AgendaEditor({ meetingId, items, canEdit, startsAt, tz }: { meet
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-2"><span className="font-medium text-ink">{it.title}</span>
                       {it.ownerName && <span className="text-xs text-muted">· {it.ownerName}</span>}
-                      {it.durationMinutes ? <span className="flex items-center gap-0.5 text-xs text-muted"><Clock className="h-3 w-3" />{it.durationMinutes} min{at != null && ` · ${new Date(at).toLocaleTimeString(undefined, { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false })}`}</span> : null}</div>
+                      {it.durationMinutes ? <span className="flex items-center gap-0.5 text-xs text-muted">{it.durationMinutes} min{at != null && ` · ${new Date(at).toLocaleTimeString(undefined, { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false })}`}</span> : null}</div>
                     {it.notes && <p className="mt-0.5 line-clamp-3 whitespace-pre-wrap text-sm text-ink-2">{it.notes.replace(/\*\*/g, '')}</p>}
                     {it.outcome && <p className="mt-1 text-sm"><Badge tone="success">Outcome</Badge> <span className="text-ink-2">{it.outcome}</span></p>}
                     {it.sourceId && <Link href={it.sourceKind === 'channel' ? `/messages/${it.sourceId}` : `/r/${it.sourceId}`} className="mt-1 inline-block text-xs text-primary hover:underline">From: {it.sourceTitle}</Link>}
                   </div>
                   {canEdit && (
                     <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
-                      <button onClick={() => start(async () => { await moveAgendaItem(it.id, -1); router.refresh(); })} disabled={i === 0} className="rounded p-1 text-muted hover:bg-surface-2 disabled:opacity-30" aria-label="Move up"><ChevronUp className="h-4 w-4" /></button>
-                      <button onClick={() => start(async () => { await moveAgendaItem(it.id, 1); router.refresh(); })} disabled={i === items.length - 1} className="rounded p-1 text-muted hover:bg-surface-2 disabled:opacity-30" aria-label="Move down"><ChevronDown className="h-4 w-4" /></button>
-                      <button onClick={() => setEditing(it.id)} className="rounded p-1 text-muted hover:bg-surface-2" aria-label="Edit item"><Pencil className="h-3.5 w-3.5" /></button>
-                      <button onClick={() => { if (confirm('Remove this agenda item?')) start(async () => { await deleteAgendaItem(it.id); router.refresh(); }); }} className="rounded p-1 text-muted hover:bg-surface-2 hover:text-danger" aria-label="Remove item"><Trash className="h-3.5 w-3.5" /></button>
+                      <button onClick={() => start(async () => { await moveAgendaItem(it.id, -1); router.refresh(); })} disabled={i === 0} className="rounded p-1 text-muted hover:bg-surface-2 disabled:opacity-30" aria-label="Move up">Move</button>
+                      <button onClick={() => start(async () => { await moveAgendaItem(it.id, 1); router.refresh(); })} disabled={i === items.length - 1} className="rounded p-1 text-muted hover:bg-surface-2 disabled:opacity-30" aria-label="Move down">Move</button>
+                      <button onClick={() => setEditing(it.id)} className="rounded p-1 text-muted hover:bg-surface-2" aria-label="Edit item">Edit</button>
+                      <button onClick={() => { if (confirm('Remove this agenda item?')) start(async () => { await deleteAgendaItem(it.id); router.refresh(); }); }} className="rounded p-1 text-muted hover:bg-surface-2 hover:text-danger" aria-label="Remove item">Remove</button>
                     </div>
                   )}
                 </div>
@@ -200,7 +199,7 @@ export function AgendaEditor({ meetingId, items, canEdit, startsAt, tz }: { meet
           <div className="grid gap-2 sm:grid-cols-[1fr_8rem]"><PeoplePicker name="owner_id" single placeholder="Who leads it?" /><Input name="duration_minutes" type="number" min={0} max={600} placeholder="Minutes" /></div>
           <div className="flex justify-end gap-2"><button type="button" className={btn('ghost', 'sm')} onClick={() => setAdding(false)}>Cancel</button><SubmitButton size="sm">Add item</SubmitButton></div>
         </ActionForm>
-      ) : <button onClick={() => setAdding(true)} className={cn(btn('ghost', 'sm'), 'mt-2')}><Plus className="h-4 w-4" />Add agenda item</button>)}
+      ) : <button onClick={() => setAdding(true)} className={cn(btn('ghost', 'sm'), 'mt-2')}>Add agenda item</button>)}
     </div>
   );
 }
@@ -217,7 +216,7 @@ export function AttendanceToggle({ meetingId, userId, attended }: { meetingId: s
 export function EditMeetingTime({ id, startsAt, endsAt, tz, location, videoUrl }: { id: string; startsAt: string | null; endsAt: string | null; tz: string; location: string | null; videoUrl: string | null }) {
   const toLocal = (s: string | null) => { if (!s) return ''; const d = new Date(s); const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`; };
   return (
-    <Dialog title="Change time or place" description={`Times are in ${tz}. Participants are notified if the time changes.`} trigger={<button className={btn('ghost', 'sm')}><Pencil className="h-3.5 w-3.5" />Edit</button>}>
+    <Dialog title="Change time or place" description={`Times are in ${tz}. Participants are notified if the time changes.`} trigger={<button className={btn('ghost', 'sm')}>Edit</button>}>
       <ActionForm action={updateMeeting.bind(null, id)} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2"><Field label="Starts"><Input type="datetime-local" name="starts_at" defaultValue={toLocal(startsAt)} /></Field><Field label="Ends"><Input type="datetime-local" name="ends_at" defaultValue={toLocal(endsAt)} /></Field></div>
         <Field label="Location"><Input name="location" defaultValue={location ?? ''} /></Field>
@@ -236,9 +235,9 @@ export function CalendarFeed({ enabled }: { enabled: boolean }) {
   return (
     <div className="space-y-2 text-sm">
       <p className="text-muted">Subscribe from Outlook, Google Calendar or Apple Calendar. The link is private: anyone who has it can see your meeting titles and times.</p>
-      {url && <div className="flex gap-2"><Input readOnly value={location.origin + url} className="h-8 font-mono text-xs" onFocus={(e) => e.target.select()} /><button className={btn('secondary', 'sm')} onClick={() => { navigator.clipboard.writeText(location.origin + url); toast('success', 'Copied'); }}><Copy className="h-3.5 w-3.5" /></button></div>}
+      {url && <div className="flex gap-2"><Input readOnly value={location.origin + url} className="h-8 font-mono text-xs" onFocus={(e) => e.target.select()} /><button className={btn('secondary', 'sm')} onClick={() => { navigator.clipboard.writeText(location.origin + url); toast('success', 'Copied'); }}>Copy</button></div>}
       <div className="flex flex-wrap gap-2">
-        <button className={btn('secondary', 'sm')} onClick={() => start(async () => { const r = await resetCalendarFeed(); if (r.ok) setUrl((r.data as { url: string }).url); })}><RefreshCw className="h-3.5 w-3.5" />{enabled ? 'Create a new link (revokes the old one)' : 'Create my calendar link'}</button>
+        <button className={btn('secondary', 'sm')} onClick={() => start(async () => { const r = await resetCalendarFeed(); if (r.ok) setUrl((r.data as { url: string }).url); })}>{enabled ? 'Create a new link (revokes the old one)' : 'Create my calendar link'}</button>
         {enabled && <ActionButton action={disableCalendarFeed} variant="danger-ghost" confirm="Disable your calendar link?">Disable</ActionButton>}
       </div>
     </div>

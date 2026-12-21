@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Pencil, ChevronRight, Eye, FileClock, Archive } from 'lucide-react';
 import { requireUser, can } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { touchView } from '@/lib/resources';
@@ -57,8 +56,8 @@ export default async function PageView({ params, searchParams }: { params: Promi
     <div>
       {showDraft && (
         <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-ochre/40 bg-ochre-soft/80 px-4 py-2.5 text-sm animate-fade-in no-print">
-          <Eye className="h-4 w-4 text-ochre" /><span className="text-ink"><b>Preview of unpublished changes.</b> Members still see the published version.</span>
-          <span className="ml-auto flex gap-2"><LinkButton href={`/pages/${id}`} variant="ghost" size="sm">See published version</LinkButton><LinkButton href={`/pages/${id}/edit`} size="sm"><Pencil className="h-3.5 w-3.5" />Back to editing</LinkButton></span>
+          <span className="text-ink"><b>Preview of unpublished changes.</b> Members still see the published version.</span>
+          <span className="ml-auto flex gap-2"><LinkButton href={`/pages/${id}`} variant="ghost" size="sm">See published version</LinkButton><LinkButton href={`/pages/${id}/edit`} size="sm">Back to editing</LinkButton></span>
         </div>
       )}
       <div className={cn('relative overflow-hidden rounded-3xl', cover ? 'h-36 sm:h-44' : 'h-4')} style={cover ? { background: cover.css } : undefined}>
@@ -70,12 +69,12 @@ export default async function PageView({ params, searchParams }: { params: Promi
             {d.icon && <div className="mb-2 grid h-[4.5rem] w-[4.5rem] place-items-center rounded-2xl border border-line bg-surface text-4xl shadow-lift animate-pop" aria-hidden>{d.icon}</div>}
             <nav aria-label="Breadcrumb" className="mb-1 flex flex-wrap items-center gap-1 text-xs text-muted">
               {r.groupCode ? <Link href={`/wg/${r.groupSlug}`} className="hover:text-ink"><GroupTag code={r.groupCode} color={r.groupColor} /></Link> : <Link href="/pages" className="hover:text-ink">Pages</Link>}
-              {crumbs.map((c) => <span key={c.id} className="flex items-center gap-1"><ChevronRight className="h-3 w-3" /><Link href={`/pages/${c.id}`} className="hover:text-ink">{c.icon ? `${c.icon} ` : ''}{c.title}</Link></span>)}
+              {crumbs.map((c) => <span key={c.id} className="flex items-center gap-1"><Link href={`/pages/${c.id}`} className="hover:text-ink">{c.icon ? `${c.icon} ` : ''}{c.title}</Link></span>)}
             </nav>
             <div className="flex flex-wrap items-start gap-3">
               <h1 className="min-w-0 flex-1 font-display text-4xl tracking-tight text-ink">{d.title}</h1>
               <div className="flex items-center gap-1 pt-1 no-print">
-                {editor && !showDraft && <LinkButton href={`/pages/${id}/edit`} size="sm"><Pencil className="h-3.5 w-3.5" />Edit page</LinkButton>}
+                {editor && !showDraft && <LinkButton href={`/pages/${id}/edit`} size="sm">Edit page</LinkButton>}
                 <PageMenu page={{ id, title: r.title, memberEdit: (r.visibility === 'action' ? r.actionLevel : r.memberLevel) === 'edit', visibility: r.visibility }} level={r.level}
                   canCustomise={custom} canTemplates={can(u, 'templates.manage')} inNav={p.showInNav} topLevelGroup={!!r.ownerGroupId && !r.parentId} archived={!!r.archivedAt}
                   revisions={data.revisions.map((x) => ({ ...x, savedAt: x.savedAt.toISOString() }))} moveTargets={moveTargets}
@@ -84,8 +83,8 @@ export default async function PageView({ params, searchParams }: { params: Promi
             </div>
             <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
               {p.publishedAt && <span>Published {ago(p.publishedAt)}{p.publishedByName ? ` by ${p.publishedByName}` : ''}</span>}
-              {r.archivedAt && <Badge tone="ochre"><Archive className="h-3 w-3" />Archived</Badge>}
-              {editor && !!p.draftLayout && !showDraft && <Link href={`/pages/${id}?draft=1`} className="inline-flex items-center gap-1 rounded-full bg-ochre-soft px-2 py-0.5 text-ochre hover:underline"><FileClock className="h-3 w-3" />Unpublished changes{p.draftByName ? ` by ${p.draftByName}` : ''}{p.draftSavedAt ? `, ${ago(p.draftSavedAt)}` : ''}</Link>}
+              {r.archivedAt && <Badge tone="ochre">Archived</Badge>}
+              {editor && !!p.draftLayout && !showDraft && <Link href={`/pages/${id}?draft=1`} className="inline-flex items-center gap-1 rounded-full bg-ochre-soft px-2 py-0.5 text-ochre hover:underline">Unpublished changes{p.draftByName ? ` by ${p.draftByName}` : ''}{p.draftSavedAt ? `, ${ago(p.draftSavedAt)}` : ''}</Link>}
             </p>
           </div>
           <div className="mt-8"><PageBlocks blocks={d.blocks} u={u} pageId={id} groupId={r.ownerGroupId} /></div>

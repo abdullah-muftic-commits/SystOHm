@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Megaphone, Clock, Archive, CircleAlert, Check } from 'lucide-react';
+import { Archive } from 'lucide-react';
 import type { CurrentUser } from '@/lib/auth';
 import { can, canGroup } from '@/lib/auth';
 import { asUser } from '@/lib/db';
@@ -26,7 +26,7 @@ export async function AnnouncementsView({ u, groupId, base, sp }: { u: CurrentUs
         {canPublish && <div className="ml-auto"><ComposeAnnouncement canAction={can(u, 'announcements.publish_action')} groups={(can(u, 'announcements.publish_action') ? u.groups : leadGroups).map((g) => ({ id: g.groupId, code: g.code, name: g.name }))} defaultGroup={groupId ?? null} openInitially={sp.new === '1'} /></div>}
       </div>
       {list.length === 0 ? (
-        <EmptyState icon={<Megaphone />} title={archived ? 'No archived announcements' : scheduled ? 'Nothing scheduled' : 'No announcements'}>Announcements from the Action leadership and Working Group leaders appear here.</EmptyState>
+        <EmptyState title={archived ? 'No archived announcements' : scheduled ? 'Nothing scheduled' : 'No announcements'}>Announcements from the Action leadership and Working Group leaders appear here.</EmptyState>
       ) : (
         <div className="space-y-3">{list.map((a, i) => <AnnouncementCard key={a.id} a={a} tz={u.timezone} delay={i} />)}</div>
       )}
@@ -41,10 +41,10 @@ export function AnnouncementCard({ a, tz, delay = 0, full }: { a: AnnouncementRo
       {a.importance !== 'normal' && <span className={cn('absolute inset-y-0 left-0 w-1', a.importance === 'urgent' ? 'bg-danger' : 'bg-ochre')} />}
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
         <GroupTag code={a.groupCode ?? 'Action'} color={a.groupColor ?? 'var(--primary)'} />
-        {a.importance === 'urgent' && <Badge tone="danger"><CircleAlert className="h-3 w-3" />Urgent</Badge>}
+        {a.importance === 'urgent' && <Badge tone="danger">Urgent</Badge>}
         {a.importance === 'important' && <Badge tone="ochre">Important</Badge>}
-        {!a.publishedAt && <Badge tone="info"><Clock className="h-3 w-3" />Scheduled for {fmtDateTime(a.publishAt, tz)}</Badge>}
-        {a.archivedAt && <Badge><Archive className="h-3 w-3" />Archived</Badge>}
+        {!a.publishedAt && <Badge tone="info">Scheduled for {fmtDateTime(a.publishAt, tz)}</Badge>}
+        {a.archivedAt && <Badge>Archived</Badge>}
         <span className="flex items-center gap-1.5"><Avatar name={a.authorName} size={16} />{a.authorName}</span>
         {a.publishedAt && <span title={fmtDateTime(a.publishedAt, tz)}>· {ago(a.publishedAt)}</span>}
       </div>
@@ -52,7 +52,7 @@ export function AnnouncementCard({ a, tz, delay = 0, full }: { a: AnnouncementRo
       <div className={cn('mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink-2', !full && 'line-clamp-4')}><RichText text={a.body} /></div>
       {a.requiresAck && (
         <div className="mt-3 flex items-center gap-3">
-          {a.acked ? <span className="flex items-center gap-1 text-xs font-medium text-success"><Check className="h-3.5 w-3.5" />You acknowledged this</span> : a.publishedAt && <AckButton id={a.id} />}
+          {a.acked ? <span className="flex items-center gap-1 text-xs font-medium text-success">You acknowledged this</span> : a.publishedAt && <AckButton id={a.id} />}
           <span className="text-xs text-muted">{a.ackCount} acknowledgement{a.ackCount === 1 ? '' : 's'}</span>
         </div>
       )}

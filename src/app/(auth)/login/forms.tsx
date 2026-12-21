@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { Mail, KeyRound, ArrowRight, Sparkles } from 'lucide-react';
 import { ActionForm, SubmitButton } from '@/components/ui-client';
 import { Field, Input, btn } from '@/components/ui';
 import { signIn, requestMagicLink, demoSwitch } from '../actions';
@@ -13,7 +12,7 @@ export function LoginForms({ next }: { next: string }) {
         {(['password', 'link'] as const).map((m) => (
           <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
             className={`flex items-center justify-center gap-2 rounded-lg py-2 transition ${mode === m ? 'bg-surface font-medium text-ink shadow-sm' : 'text-muted hover:text-ink'}`}>
-            {m === 'password' ? <KeyRound className="h-4 w-4" /> : <Mail className="h-4 w-4" />}
+            
             {m === 'password' ? 'Password' : 'Email link'}
           </button>
         ))}
@@ -23,7 +22,7 @@ export function LoginForms({ next }: { next: string }) {
           <input type="hidden" name="next" value={next} />
           <Field label="Email address" htmlFor="email"><Input id="email" name="email" type="email" autoComplete="email" required placeholder="name@institution.eu" /></Field>
           <Field label="Password" htmlFor="password"><Input id="password" name="password" type="password" autoComplete="current-password" required /></Field>
-          <SubmitButton className="w-full" size="lg">Sign in <ArrowRight className="h-4 w-4" /></SubmitButton>
+          <SubmitButton className="w-full" size="lg">Sign in </SubmitButton>
         </ActionForm>
       ) : (
         <ActionForm action={requestMagicLink} className="space-y-4" refresh={false}>
@@ -40,7 +39,7 @@ export function LoginForms({ next }: { next: string }) {
 export function DemoAccounts({ accounts }: { accounts: { id: string; name: string; role: string }[] }) {
   return (
     <div className="mt-8 rounded-2xl border border-dashed border-ochre/50 bg-ochre-soft/40 p-4">
-      <p className="flex items-center gap-2 text-sm font-medium text-ochre"><Sparkles className="h-4 w-4" /> Demonstration environment</p>
+      <p className="flex items-center gap-2 text-sm font-medium text-ochre"> Demonstration environment</p>
       <p className="mt-1 text-xs text-ink-2">All people and content are fictional. Choose an account to explore a role (password for all: <code>systohm-demo-2026</code>).</p>
       <div className="mt-3 max-h-64 space-y-1 overflow-y-auto pr-1">
         {accounts.map((a) => (

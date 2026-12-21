@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { Pencil } from 'lucide-react';
 import { ActionForm, SubmitButton } from '@/components/ui-client';
 import { PeoplePicker } from '@/components/resource-client';
 import { Card, Field, Input, Textarea, btn } from '@/components/ui';
@@ -8,7 +7,7 @@ import { updateDecision } from '../actions';
 
 export function EditDecision({ id, values }: { id: string; values: { body: string; rationale: string | null; procedureNote: string | null; decidedOn: string | null; owner: { id: string; name: string } | null } }) {
   const [open, setOpen] = useState(false);
-  if (!open) return <button onClick={() => setOpen(true)} className={btn('ghost', 'sm')}><Pencil className="h-3.5 w-3.5" />Edit wording and details</button>;
+  if (!open) return <button onClick={() => setOpen(true)} className={btn('ghost', 'sm')}>Edit wording and details</button>;
   return (
     <Card className="p-5 animate-rise">
       <ActionForm action={updateDecision.bind(null, id)} onSuccess={() => setOpen(false)} className="space-y-3">

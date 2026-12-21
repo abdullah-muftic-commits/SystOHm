@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Waypoints, ArrowRight, MessagesSquare, FolderKanban, CalendarDays, GitBranch, Inbox, Send, CircleCheck, Hourglass } from 'lucide-react';
+import { Inbox, Send, CircleCheck, Hourglass } from 'lucide-react';
 import { requireMember } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { listRequests, listMeetings, type RequestRow } from '@/lib/queries';
@@ -63,7 +63,7 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="mx-auto max-w-[96rem]">
-      <PageHeader icon={<Waypoints />} eyebrow="Working across groups" title="Cross-WG Hub"
+      <PageHeader eyebrow="Working across groups" title="Cross-WG Hub"
         subtitle="Ask another Working Group for input, expertise or a review — and see what others need from yours. Every request has an owner, a deadline and a discussion."
         actions={canRequest ? <NewRequestButton myGroups={myGroups} allGroups={groups} openInitially={sp.new === '1'} defaultTarget={sp.to} /> : undefined} />
 
@@ -92,7 +92,7 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
             { key: 'closed', href: '/hub?tab=closed', label: 'Closed', count: closed.length },
           ]} />
           {shown.length === 0 ? (
-            <EmptyState icon={<Waypoints />} title={tab === 'incoming' ? 'Nothing is waiting for your groups' : tab === 'outgoing' ? 'Your groups have no open requests' : 'No requests here'}>
+            <EmptyState title={tab === 'incoming' ? 'Nothing is waiting for your groups' : tab === 'outgoing' ? 'Your groups have no open requests' : 'No requests here'}>
               {canRequest ? 'Need input from another Working Group? Send a structured request — it is clearer than a long email thread and nothing gets lost.' : 'Requests between groups will appear here.'}
             </EmptyState>
           ) : (
@@ -105,11 +105,11 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
             <Link href={`/messages/${data.lounge.id}`} className="block animate-rise">
               <Card hover className="relative overflow-hidden p-5">
                 <div className="relative flex items-start gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent"><MessagesSquare className="h-5 w-5" /></span>
+                  
                   <div className="min-w-0">
                     <div className="font-medium text-ink">{data.lounge.title}</div>
                     <p className="mt-0.5 line-clamp-2 text-xs text-muted">{data.lounge.topic ?? 'Open conversation across all Working Groups.'}</p>
-                    <p className="mt-2 text-xs font-medium text-accent">{data.lounge.messages} message{data.lounge.messages === 1 ? '' : 's'} this week <ArrowRight className="inline h-3 w-3" /></p>
+                    <p className="mt-2 text-xs font-medium text-accent">{data.lounge.messages} message{data.lounge.messages === 1 ? '' : 's'} this week </p>
                   </div>
                 </div>
               </Card>
@@ -118,7 +118,7 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
 
           {flowGroups.length > 1 && (
             <Card>
-              <CardHeader title="Who asks whom" icon={<GitBranch />} subtitle="Requests you can see, by asking group (rows) and asked group (columns)." />
+              <CardHeader title="Who asks whom" subtitle="Requests you can see, by asking group (rows) and asked group (columns)." />
               <div className="overflow-x-auto px-4 pb-4">
                 <table className="w-full border-separate border-spacing-1 text-xs">
                   <thead><tr><th className="sr-only">From</th>{flowGroups.map((g) => <th key={g.id} scope="col" className="font-medium" style={{ color: `color-mix(in oklab, ${g.color} 45%, var(--text))` }}>{g.code}</th>)}</tr></thead>
@@ -142,14 +142,14 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
           )}
 
           <Card>
-            <CardHeader title="Dependencies between groups" icon={<GitBranch />} />
+            <CardHeader title="Dependencies between groups" />
             <ul className="space-y-2 px-4 pb-4">
               {data.deps.length === 0 && <li className="text-sm text-muted">No open cross-group dependencies.</li>}
               {data.deps.map((d) => (
                 <li key={d.id} className="rounded-xl border border-line p-3 text-xs">
-                  <Link href={resourceHref(d.fromKind, d.fromId)} className="flex items-center gap-1.5 font-medium text-ink hover:underline"><KindIcon kind={d.fromKind} className="h-3.5 w-3.5" /><span className="truncate">{d.fromTitle}</span><GroupTag code={d.fromCode} color={d.fromColor} className="ml-auto" /></Link>
+                  <Link href={resourceHref(d.fromKind, d.fromId)} className="flex items-center gap-1.5 font-medium text-ink hover:underline"><span className="truncate">{d.fromTitle}</span><GroupTag code={d.fromCode} color={d.fromColor} className="ml-auto" /></Link>
                   <div className="my-1 pl-1 text-muted">depends on ↓</div>
-                  <Link href={resourceHref(d.toKind, d.toId)} className="flex items-center gap-1.5 font-medium text-ink hover:underline"><KindIcon kind={d.toKind} className="h-3.5 w-3.5" /><span className="truncate">{d.toTitle}</span><GroupTag code={d.toCode} color={d.toColor} className="ml-auto" /></Link>
+                  <Link href={resourceHref(d.toKind, d.toId)} className="flex items-center gap-1.5 font-medium text-ink hover:underline"><span className="truncate">{d.toTitle}</span><GroupTag code={d.toCode} color={d.toColor} className="ml-auto" /></Link>
                   {d.note && <p className="mt-1.5 text-muted">{d.note}</p>}
                 </li>
               ))}
@@ -157,7 +157,7 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
           </Card>
 
           <Card>
-            <CardHeader title="Intergroup projects" icon={<FolderKanban />} action={<Link href="/projects" className="text-xs text-primary hover:underline">All projects</Link>} />
+            <CardHeader title="Intergroup projects" action={<Link href="/projects" className="text-xs text-primary hover:underline">All projects</Link>} />
             <ul className="px-2 pb-3">
               {data.projects.length === 0 && <li className="px-2 pb-2 text-sm text-muted">No intergroup projects yet.</li>}
               {data.projects.map((p) => (
@@ -169,7 +169,7 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
           </Card>
 
           <Card>
-            <CardHeader title="Cross-WG meetings" icon={<CalendarDays />} action={<Link href="/calendar" className="text-xs text-primary hover:underline">Calendar</Link>} />
+            <CardHeader title="Cross-WG meetings" action={<Link href="/calendar" className="text-xs text-primary hover:underline">Calendar</Link>} />
             <div className="px-2 pb-3">
               {data.meetings.length === 0 ? <p className="px-2 pb-2 text-sm text-muted">No upcoming cross-WG meetings.</p> : data.meetings.map((m) => <MeetingItem key={m.id} m={m} tz={u.timezone} />)}
             </div>
@@ -190,7 +190,7 @@ function RequestCard({ r, mine, i }: { r: RequestRow; mine: Set<string>; i: numb
           <span className="absolute inset-y-0 left-0 w-1" style={{ background: r.requestingColor }} aria-hidden />
           <div className="flex flex-wrap items-center gap-2 pl-1">
             <GroupTag code={r.requestingCode} color={r.requestingColor} />
-            <ArrowRight className="h-3.5 w-3.5 text-muted transition group-hover:translate-x-0.5" aria-label="asks" />
+            
             {r.targets.map((t) => (
               <span key={t.id} className="inline-flex items-center gap-1" title={`${t.code}: ${t.status}`}>
                 <GroupTag code={t.code} color={t.color} />
@@ -205,7 +205,7 @@ function RequestCard({ r, mine, i }: { r: RequestRow; mine: Set<string>; i: numb
             {r.priority !== 'normal' && <Badge tone={PRIORITY_TONE[r.priority]}>{r.priority}</Badge>}
             {r.dueDate && <DueLabel date={r.dueDate} done={CLOSED.includes(r.requestStatus)} />}
             <span>by {r.createdByName ?? '—'} · {fmtDay(r.createdAt)}</span>
-            {r.messageCount > 0 && <span className="inline-flex items-center gap-1"><MessagesSquare className="h-3 w-3" />{r.messageCount}</span>}
+            {r.messageCount > 0 && <span className="inline-flex items-center gap-1">{r.messageCount}</span>}
             {waitingOnMe && <span className="font-medium text-accent">Waiting for your group</span>}
           </div>
         </Card>

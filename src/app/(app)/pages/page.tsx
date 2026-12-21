@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { LayoutTemplate, Plus } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { canCustomise } from '@/lib/pages';
@@ -38,11 +37,11 @@ export default async function PagesIndex({ searchParams }: { searchParams: Promi
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader icon={<LayoutTemplate />} eyebrow="Pages" title="Pages"
+      <PageHeader eyebrow="Pages" title="Pages"
         subtitle="Workspace pages built from blocks: text, tables, images and live views of meetings, tasks, documents and databases. Each visitor sees only what they are allowed to see."
         actions={<NewPageDialog groups={groups} defaultGroup={sp.group ?? null} templates={templates} canAction={can(u, 'platform.configure') || can(u, 'knowledge.manage')} customiseGroups={customiseGroups} initiallyOpen={sp.new === '1'}
-          trigger={<button type="button" className={btn('primary')}><Plus className="h-4 w-4" />New page</button>} />} />
-      {pages.length === 0 ? <EmptyState icon={<LayoutTemplate />} title="No pages yet">Create a page for your group — for example an onboarding guide or a project hub.</EmptyState> : (
+          trigger={<button type="button" className={btn('primary')}>New page</button>} />} />
+      {pages.length === 0 ? <EmptyState title="No pages yet">Create a page for your group — for example an onboarding guide or a project hub.</EmptyState> : (
         <div className="space-y-8">
           {[...sections.entries()].map(([k, s]) => (
             <section key={k}>

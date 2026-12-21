@@ -3,10 +3,7 @@ import { fmtDateTime, fmtTime } from '@/lib/time';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  SmilePlus, MessageSquareReply, Pin, Ellipsis, Pencil, Trash, CircleQuestionMark, CircleCheck, ListChecks, Gavel, FileText, CalendarPlus,
-  Link as LinkIcon, Paperclip, ChartColumn, SendHorizontal, X, Loader2, ArrowDown, Bell, BellOff, Hash, Users, Lock, Globe, Search, ArrowRightLeft,
-} from 'lucide-react';
+import { Pin, Hash, Users, Lock, Globe, Search } from 'lucide-react';
 import { Avatar, Badge, btn, Input, Notice } from '@/components/ui';
 import { Menu, MenuItem, MenuLabel, MenuSeparator, Pop, Dialog, Tip, useToast } from '@/components/ui-client';
 import { useRealtime } from '@/components/shell/realtime';
@@ -56,7 +53,7 @@ export function ChannelHeader({ ch, pinnedCount, openQuestions, filter }: { ch: 
     <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface/80 px-4 py-3 backdrop-blur sm:px-5">
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
         {isDm && ch.people.length ? <div className="flex -space-x-2">{ch.people.slice(0, 3).map((p) => <Avatar key={p.id} id={p.id} name={p.name} size={30} ring />)}</div>
-          : <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-white shadow-sm" style={{ background: ch.groupColor ?? 'var(--primary)' }}><Icon className="h-4 w-4" /></span>}
+          : null}
         <div className="min-w-0">
           <h1 className="flex items-center gap-2 truncate font-display text-lg text-ink">
             {isDm ? ch.people.map((p) => p.name).join(', ') || 'Just you' : <>{ch.type !== 'request' && <span className="text-muted">#</span>}{ch.title}</>}
@@ -69,20 +66,20 @@ export function ChannelHeader({ ch, pinnedCount, openQuestions, filter }: { ch: 
       </div>
       <nav className="flex items-center gap-1 text-xs" aria-label="Channel views">
         <Link href={base} className={cn('rounded-lg px-2.5 py-1.5', !filter ? 'bg-surface-2 font-medium text-ink' : 'text-muted hover:text-ink')}>Messages</Link>
-        <Link href={`${base}?filter=pinned`} className={cn('flex items-center gap-1 rounded-lg px-2.5 py-1.5', filter === 'pinned' ? 'bg-surface-2 font-medium text-ink' : 'text-muted hover:text-ink')}><Pin className="h-3.5 w-3.5" />Pinned{pinnedCount > 0 && <span className="text-muted">{pinnedCount}</span>}</Link>
+        <Link href={`${base}?filter=pinned`} className={cn('flex items-center gap-1 rounded-lg px-2.5 py-1.5', filter === 'pinned' ? 'bg-surface-2 font-medium text-ink' : 'text-muted hover:text-ink')}>Pinned{pinnedCount > 0 && <span className="text-muted">{pinnedCount}</span>}</Link>
         <Link href={`${base}?filter=questions`} className={cn('flex items-center gap-1 rounded-lg px-2.5 py-1.5', filter === 'questions' ? 'bg-surface-2 font-medium text-ink' : 'text-muted hover:text-ink')}>
-          <CircleQuestionMark className="h-3.5 w-3.5" /><span className="whitespace-nowrap">Questions</span>{openQuestions > 0 && <span className="grid h-4 min-w-4 place-items-center rounded-full bg-ochre px-1 text-[10px] font-medium text-white">{openQuestions}</span>}
+          <span className="whitespace-nowrap">Questions</span>{openQuestions > 0 && <span className="grid h-4 min-w-4 place-items-center rounded-full bg-ochre px-1 text-[10px] font-medium text-white">{openQuestions}</span>}
         </Link>
         <form action={base} className="relative ml-1 hidden xl:block">
-          <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
+          
           <input name="q" placeholder="Search here" className="h-8 w-36 rounded-lg border border-line bg-surface pl-7 pr-2 text-xs outline-none transition-[width,border-color] focus:w-52 focus:border-primary" />
         </form>
         <Tip content={ch.muted ? 'Unmute notifications' : 'Mute notifications'}>
           <button className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label={ch.muted ? 'Unmute' : 'Mute'} onClick={() => start(async () => { await setMuted(ch.id, !ch.muted); router.refresh(); })}>
-            {ch.muted ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
+            {ch.muted ? 'Unmute' : 'Mute'}
           </button>
         </Tip>
-        {ch.requestId && <Link href={`/hub/requests/${ch.requestId}`} className={btn('secondary', 'sm')}><ArrowRightLeft className="h-3.5 w-3.5" />Request</Link>}
+        {ch.requestId && <Link href={`/hub/requests/${ch.requestId}`} className={btn('secondary', 'sm')}>Request</Link>}
       </nav>
     </header>
   );
@@ -149,7 +146,6 @@ export function ChatView({ ch, messages, me, draft, task, filter, highlightQuery
         className="min-h-0 flex-1 overflow-y-auto px-2 pb-4 sm:px-4" role="log" aria-live="polite" aria-label="Messages">
         {messages.length === 0 && pending.length === 0 && (
           <div className="mx-auto mt-16 max-w-sm text-center animate-rise">
-            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-sm border border-line bg-surface-2 text-primary"><Hash className="h-6 w-6" /></div>
             <h2 className="font-display text-lg text-ink">{filter === 'pinned' ? 'Nothing pinned yet' : filter === 'questions' ? 'No open questions' : highlightQuery ? 'No messages match' : 'Start the conversation'}</h2>
             <p className="mt-1 text-sm text-muted">{filter ? 'Pin important messages so they are easy to find later.' : 'Messages here are visible to everyone who can see this channel.'}</p>
           </div>
@@ -157,14 +153,14 @@ export function ChatView({ ch, messages, me, draft, task, filter, highlightQuery
         {items}
         {pending.map((p) => (
           <div key={p.key} className="flex gap-3 rounded-xl px-3 py-1.5 opacity-60">
-            <div className="w-9 shrink-0" /><p className="whitespace-pre-wrap break-words text-sm text-ink-2">{plainMentions(p.body)} <Loader2 className="inline h-3 w-3 animate-spin" /></p>
+            <div className="w-9 shrink-0" /><p className="whitespace-pre-wrap break-words text-sm text-ink-2">{plainMentions(p.body)} </p>
           </div>
         ))}
       </div>
       {newCount > 0 && !atBottom && (
         <button onClick={() => { const el = scroller.current!; el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); }}
           className="absolute bottom-24 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-fg shadow-lift animate-pop">
-          <ArrowDown className="h-3.5 w-3.5" />{newCount} new message{newCount > 1 ? 's' : ''}
+          {newCount} new message{newCount > 1 ? 's' : ''}
         </button>
       )}
       {canPost && !filter ? (
@@ -204,12 +200,12 @@ function MessageItem({ m, me, ch, compact, task, inThread, highlight }: { m: Msg
           <div className="flex flex-wrap items-baseline gap-x-2">
             <Link href={`/people/${m.authorId}`} className="text-sm font-medium text-ink hover:underline">{m.authorName}</Link>
             <time className="text-[11px] text-muted" dateTime={m.createdAt} title={fmtDateTime(m.createdAt, me.timezone)}>{fmtTime(m.createdAt, me.timezone)}</time>
-            {m.pinned && <span className="flex items-center gap-0.5 text-[11px] font-medium text-ochre"><Pin className="h-3 w-3" />Pinned</span>}
+            {m.pinned && <span className="flex items-center gap-0.5 text-[11px] font-medium text-ochre">Pinned</span>}
           </div>
         )}
         {m.isQuestion && isRoot && (
           <div className="mb-0.5 mt-0.5 flex items-center gap-1.5">
-            {m.answeredAt ? <Badge tone="success"><CircleCheck className="h-3 w-3" />Answered</Badge> : <Badge tone="ochre"><CircleQuestionMark className="h-3 w-3" />Question — awaiting an answer</Badge>}
+            {m.answeredAt ? <Badge tone="success">Answered</Badge> : <Badge tone="ochre">Question — awaiting an answer</Badge>}
           </div>
         )}
         {editing ? (
@@ -236,7 +232,7 @@ function MessageItem({ m, me, ch, compact, task, inThread, highlight }: { m: Msg
               </Link>
             ) : (
               <Link key={a.id} href={resourceHref(a.kind, a.id)} className="flex max-w-xs items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2 text-sm transition hover:border-primary/40 hover:shadow-sm">
-                <KindIcon kind={a.kind} className="h-5 w-5 text-primary" />
+                
                 <span className="min-w-0"><span className="block truncate font-medium text-ink">{a.title}</span>{a.size != null && <span className="text-[11px] text-muted">{formatBytes(a.size)}</span>}</span>
               </Link>
             ))}
@@ -244,7 +240,7 @@ function MessageItem({ m, me, ch, compact, task, inThread, highlight }: { m: Msg
         )}
         {m.convertedTo && (
           <Link href={resourceHref(m.convertedTo.kind, m.convertedTo.id)} className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg border border-dashed border-primary/40 bg-primary-soft/50 px-2 py-1 text-xs text-primary hover:bg-primary-soft">
-            <KindIcon kind={m.convertedTo.kind} className="h-3.5 w-3.5" />Turned into {m.convertedTo.kind}: <b className="font-medium">{m.convertedTo.title}</b>
+            Turned into {m.convertedTo.kind}: <b className="font-medium">{m.convertedTo.title}</b>
           </Link>
         )}
         {m.reactions.length > 0 && (
@@ -270,24 +266,24 @@ function MessageItem({ m, me, ch, compact, task, inThread, highlight }: { m: Msg
       {/* hover actions */}
       <div className="absolute -top-3 right-3 z-10 hidden items-center gap-0.5 rounded-xl border border-line bg-surface p-0.5 shadow-md group-focus-within:flex group-hover:flex">
         {ch.level >= 1 && QUICK.slice(0, 3).map((e) => <button key={e} onClick={() => act(() => toggleReaction(m.id, e))} className="rounded-lg px-1.5 py-1 text-sm hover:bg-surface-2" aria-label={`React ${e}`}>{e}</button>)}
-        <Pop trigger={<button className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Add reaction"><SmilePlus className="h-4 w-4" /></button>}>
+        <Pop trigger={<button className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Add reaction">Add</button>}>
           <div className="grid grid-cols-4 gap-1 p-1">{QUICK.map((e) => <button key={e} onClick={() => act(() => toggleReaction(m.id, e))} className="rounded-lg p-1.5 text-lg hover:bg-surface-2">{e}</button>)}</div>
         </Pop>
-        {isRoot && !inThread && <Tip content="Reply in thread"><Link href={threadHref} scroll={false} className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Reply in thread"><MessageSquareReply className="h-4 w-4" /></Link></Tip>}
-        <Menu trigger={<button className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="More actions"><Ellipsis className="h-4 w-4" /></button>}>
-          {mine && <MenuItem icon={<Pencil />} onSelect={() => setEditing(true)}>Edit</MenuItem>}
-          {(ch.level >= 3 || mine) && <MenuItem icon={<Pin />} onSelect={() => act(() => togglePin(m.id))}>{m.pinned ? 'Unpin' : 'Pin to channel'}</MenuItem>}
-          {isRoot && mine && <MenuItem icon={<CircleQuestionMark />} onSelect={() => act(() => markAsQuestion(m.id, !m.isQuestion))}>{m.isQuestion ? 'Not a question' : 'Mark as question'}</MenuItem>}
-          {isRoot && m.isQuestion && (mine || ch.level >= 3) && <MenuItem icon={<CircleCheck />} onSelect={() => act(() => setAnswered(m.id, !m.answeredAt))}>{m.answeredAt ? 'Mark unanswered' : 'Mark answered'}</MenuItem>}
-          <MenuItem icon={<LinkIcon />} onSelect={() => { navigator.clipboard.writeText(`${location.origin}/messages/${ch.id}${m.threadRootId ? `?thread=${m.threadRootId}` : ''}#m-${m.id}`); toast('success', 'Link copied'); }}>Copy link</MenuItem>
+        {isRoot && !inThread && <Tip content="Reply in thread"><Link href={threadHref} scroll={false} className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Reply in thread">Reply</Link></Tip>}
+        <Menu trigger={<button className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="More actions">More actions</button>}>
+          {mine && <MenuItem onSelect={() => setEditing(true)}>Edit</MenuItem>}
+          {(ch.level >= 3 || mine) && <MenuItem onSelect={() => act(() => togglePin(m.id))}>{m.pinned ? 'Unpin' : 'Pin to channel'}</MenuItem>}
+          {isRoot && mine && <MenuItem onSelect={() => act(() => markAsQuestion(m.id, !m.isQuestion))}>{m.isQuestion ? 'Not a question' : 'Mark as question'}</MenuItem>}
+          {isRoot && m.isQuestion && (mine || ch.level >= 3) && <MenuItem onSelect={() => act(() => setAnswered(m.id, !m.answeredAt))}>{m.answeredAt ? 'Mark unanswered' : 'Mark answered'}</MenuItem>}
+          <MenuItem onSelect={() => { navigator.clipboard.writeText(`${location.origin}/messages/${ch.id}${m.threadRootId ? `?thread=${m.threadRootId}` : ''}#m-${m.id}`); toast('success', 'Link copied'); }}>Copy link</MenuItem>
           {isRoot && ch.level >= 2 && <>
             <MenuSeparator /><MenuLabel>Turn this conversation into…</MenuLabel>
-            <MenuItem icon={<ListChecks />} onSelect={() => setTaskOpen(true)}>A task</MenuItem>
-            <MenuItem icon={<Gavel />} onSelect={() => act(() => convertToDecision(m.id))}>A draft decision</MenuItem>
-            <MenuItem icon={<CalendarPlus />} onSelect={() => setAgendaOpen(true)}>A meeting agenda item</MenuItem>
-            <MenuItem icon={<FileText />} onSelect={() => act(() => convertToDocument(m.id))}>A knowledge page</MenuItem>
+            <MenuItem onSelect={() => setTaskOpen(true)}>A task</MenuItem>
+            <MenuItem onSelect={() => act(() => convertToDecision(m.id))}>A draft decision</MenuItem>
+            <MenuItem onSelect={() => setAgendaOpen(true)}>A meeting agenda item</MenuItem>
+            <MenuItem onSelect={() => act(() => convertToDocument(m.id))}>A knowledge page</MenuItem>
           </>}
-          {(mine || ch.level >= 4) && <><MenuSeparator /><MenuItem danger icon={<Trash />} onSelect={() => { if (confirm('Delete this message? Replies stay visible.')) act(() => deleteMessage(m.id)); }}>Delete</MenuItem></>}
+          {(mine || ch.level >= 4) && <><MenuSeparator /><MenuItem danger onSelect={() => { if (confirm('Delete this message? Replies stay visible.')) act(() => deleteMessage(m.id)); }}>Delete</MenuItem></>}
         </Menu>
       </div>
       {taskOpen && <NewTaskButton hideTrigger open={taskOpen} onOpenChange={setTaskOpen} groups={task.groups} defaultGroup={ch.groupId} statuses={task.statuses} priorities={task.priorities} projects={[]}
@@ -312,12 +308,12 @@ function AgendaDialog({ messageId, onClose }: { messageId: string; onClose: () =
   useEffect(() => { meetingsForAgenda().then(setMeetings); }, []);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title="Add to a meeting agenda" description="The message and its replies become an agenda item, linked back to this conversation.">
-      {!meetings ? <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted" /> : meetings.length === 0 ? <Notice>There are no upcoming meetings you can edit. <Link href="/calendar?new=1" className="underline">Schedule one</Link>.</Notice> : (
+      {!meetings ? null : meetings.length === 0 ? <Notice>There are no upcoming meetings you can edit. <Link href="/calendar?new=1" className="underline">Schedule one</Link>.</Notice> : (
         <ul className="space-y-1">
           {meetings.map((mt) => (
             <li key={mt.id}><button className="flex w-full items-center gap-3 rounded-xl border border-line px-3 py-2 text-left text-sm hover:border-primary/40 hover:bg-primary-soft/40"
               onClick={() => start(async () => { const r = await convertToAgendaItem(messageId, mt.id); if (r.ok) { toast('success', 'Added to the agenda'); onClose(); router.refresh(); } else toast('error', r.error); })}>
-              <CalendarPlus className="h-4 w-4 text-primary" /><span className="flex-1 truncate font-medium">{mt.title}</span>{mt.code && <Badge>{mt.code}</Badge>}
+              <span className="flex-1 truncate font-medium">{mt.title}</span>{mt.code && <Badge>{mt.code}</Badge>}
               <span className="text-xs text-muted">{mt.startsAt ? new Date(mt.startsAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : 'Date TBC'}</span>
             </button></li>
           ))}
@@ -340,7 +336,7 @@ function PollCard({ poll, canVote, tz }: { tz: string; poll: NonNullable<Msg['po
   const submit = (next: number[]) => start(async () => { const r = await votePoll(poll.id, next); if (!r.ok) toast('error', r.error); router.refresh(); });
   return (
     <div className="mt-1.5 max-w-md rounded-2xl border border-line bg-surface p-4 shadow-sm">
-      <div className="flex items-start gap-2"><ChartColumn className="mt-0.5 h-4 w-4 text-accent" /><p className="flex-1 font-medium text-ink">{poll.question}</p></div>
+      <div className="flex items-start gap-2"><p className="flex-1 font-medium text-ink">{poll.question}</p></div>
       <ul className="mt-3 space-y-1.5">
         {poll.options.map((o, i) => {
           const pct = Math.round((poll.votes[i] / total) * 100);
@@ -351,7 +347,7 @@ function PollCard({ poll, canVote, tz }: { tz: string; poll: NonNullable<Msg['po
                 className={cn('relative w-full overflow-hidden rounded-xl border px-3 py-2 text-left text-sm transition', chosen ? 'border-primary bg-primary-soft/40' : 'border-line hover:border-line-strong', (closed || !canVote) && 'cursor-default')}>
                 {(voted || closed) && <span className={cn('absolute inset-y-0 left-0 origin-left animate-[grow-x_0.6s_ease-out]', poll.votes[i] === max && max > 0 ? 'bg-accent/15' : 'bg-surface-3/70')} style={{ width: `${pct}%` }} />}
                 <span className="relative flex items-center gap-2">
-                  <span className={cn('grid h-4 w-4 shrink-0 place-items-center border', poll.multiple ? 'rounded' : 'rounded-full', chosen ? 'border-primary bg-primary text-primary-fg' : 'border-line-strong')}>{chosen && <CircleCheck className="h-3 w-3" />}</span>
+                  <span className={cn('grid h-4 w-4 shrink-0 place-items-center border', poll.multiple ? 'rounded' : 'rounded-full', chosen ? 'border-primary bg-primary text-primary-fg' : 'border-line-strong')}>{chosen && null}</span>
                   <span className="flex-1">{o}</span>
                   {(voted || closed) && <span className="text-xs font-medium text-muted">{pct}% · {poll.votes[i]}</span>}
                 </span>
@@ -436,12 +432,12 @@ export function Composer({ channelId, threadRootId, initial, placeholder, onSend
       onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); upload(e.dataTransfer.files); } }}>
       {poll && (
         <div className="mb-2 rounded-2xl border border-accent/30 bg-accent/5 p-3 animate-rise">
-          <div className="mb-2 flex items-center gap-2 text-sm font-medium text-ink"><ChartColumn className="h-4 w-4 text-accent" />Poll<button className="ml-auto text-muted hover:text-ink" onClick={() => setPoll(null)} aria-label="Remove poll"><X className="h-4 w-4" /></button></div>
+          <div className="mb-2 flex items-center gap-2 text-sm font-medium text-ink">Poll<button className="ml-auto text-muted hover:text-ink" onClick={() => setPoll(null)} aria-label="Remove poll">Remove</button></div>
           <Input value={poll.q} onChange={(e) => setPoll({ ...poll, q: e.target.value })} placeholder="Ask a question" className="mb-2" aria-label="Poll question" />
           {poll.options.map((o, i) => (
             <div key={i} className="mb-1.5 flex gap-2">
               <Input value={o} onChange={(e) => setPoll({ ...poll, options: poll.options.map((x, j) => (j === i ? e.target.value : x)) })} placeholder={`Option ${i + 1}`} className="h-8" aria-label={`Option ${i + 1}`} />
-              {poll.options.length > 2 && <button className="text-muted hover:text-danger" onClick={() => setPoll({ ...poll, options: poll.options.filter((_, j) => j !== i) })} aria-label="Remove option"><X className="h-4 w-4" /></button>}
+              {poll.options.length > 2 && <button className="text-muted hover:text-danger" onClick={() => setPoll({ ...poll, options: poll.options.filter((_, j) => j !== i) })} aria-label="Remove option">Remove</button>}
             </div>
           ))}
           <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
@@ -457,9 +453,9 @@ export function Composer({ channelId, threadRootId, initial, placeholder, onSend
           <div className="mb-2 flex flex-wrap gap-2">
             {files.map((f) => (
               <span key={f.key} className={cn('flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs', f.error ? 'border-danger/40 text-danger' : 'border-line bg-surface-2 text-ink-2')}>
-                {!f.id && !f.error ? <Loader2 className="h-3 w-3 animate-spin" /> : <Paperclip className="h-3 w-3" />}
+                
                 <span className="max-w-40 truncate">{f.name}</span>{f.error && <span>— {f.error}</span>}
-                <button onClick={() => setFiles((x) => x.filter((y) => y.key !== f.key))} aria-label={`Remove ${f.name}`}><X className="h-3 w-3" /></button>
+                <button onClick={() => setFiles((x) => x.filter((y) => y.key !== f.key))} aria-label={`Remove ${f.name}`}>Remove</button>
               </span>
             ))}
           </div>
@@ -467,14 +463,14 @@ export function Composer({ channelId, threadRootId, initial, placeholder, onSend
         <MentionTextarea ref={ta} value={body} onValueChange={(v) => { dirty.current = true; setBody(v); }} onSubmit={send} placeholder={placeholder} aria-label={placeholder}
           onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); upload(e.clipboardData.files); } }} />
         <div className="flex items-center gap-0.5 py-1.5">
-          <Tip content="Attach files"><button type="button" onClick={() => fileInput.current?.click()} className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Attach files"><Paperclip className="h-4 w-4" /></button></Tip>
+          <Tip content="Attach files"><button type="button" onClick={() => fileInput.current?.click()} className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Attach files">Attach files</button></Tip>
           <input ref={fileInput} type="file" multiple hidden onChange={(e) => { if (e.target.files) upload(e.target.files); e.target.value = ''; }} />
-          {allowPoll && <Tip content="Create a poll"><button type="button" onClick={() => setPoll(poll ? null : { q: '', options: ['', ''], multiple: false, anonymous: false, closes: '' })} className={cn('rounded-lg p-1.5 hover:bg-surface-2', poll ? 'text-accent' : 'text-muted hover:text-ink')} aria-label="Create a poll"><ChartColumn className="h-4 w-4" /></button></Tip>}
-          {allowQuestion && <Tip content="Mark as a question — it stays highlighted until someone answers"><button type="button" onClick={() => setQuestion((q) => !q)} aria-pressed={question} className={cn('flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs hover:bg-surface-2', question ? 'bg-ochre/15 font-medium text-ochre' : 'text-muted hover:text-ink')}><CircleQuestionMark className="h-4 w-4" />{question && 'Question'}</button></Tip>}
+          {allowPoll && <Tip content="Create a poll"><button type="button" onClick={() => setPoll(poll ? null : { q: '', options: ['', ''], multiple: false, anonymous: false, closes: '' })} className={cn('rounded-lg p-1.5 hover:bg-surface-2', poll ? 'text-accent' : 'text-muted hover:text-ink')} aria-label="Create a poll">Create a poll</button></Tip>}
+          {allowQuestion && <Tip content="Mark as a question — it stays highlighted until someone answers"><button type="button" onClick={() => setQuestion((q) => !q)} aria-pressed={question} className={cn('flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs hover:bg-surface-2', question ? 'bg-ochre/15 font-medium text-ochre' : 'text-muted hover:text-ink')}>{question && 'Question'}</button></Tip>}
           <span className="ml-auto mr-2 hidden text-[11px] text-muted sm:block">{savedDraft === 'saving' ? 'Saving draft…' : savedDraft === 'saved' && body ? 'Draft saved' : <><b>Enter</b> to send · <b>Shift+Enter</b> new line · <b>@</b> to mention</>}</span>
           <button type="button" onClick={send} disabled={sending} aria-label="Send"
-            className={cn('grid h-8 w-8 place-items-center rounded-xl transition', body.trim() || files.some((f) => f.id) || poll ? 'bg-primary text-primary-fg shadow-sm hover:bg-primary-hover' : 'bg-surface-2 text-muted')}>
-            {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <SendHorizontal className="h-4 w-4" />}
+            className={cn('grid h-8 place-items-center rounded-xl px-3 text-sm transition', body.trim() || files.some((f) => f.id) || poll ? 'bg-primary text-primary-fg shadow-sm hover:bg-primary-hover' : 'bg-surface-2 text-muted')}>
+            Send
           </button>
         </div>
       </div>
@@ -495,10 +491,10 @@ export function ThreadPane({ ch, root, replies, me, draft, task }: { ch: Channel
   return (
     <aside className="flex min-h-0 w-full flex-col border-l border-line bg-surface/60 animate-[slide-in-right_0.22s_ease-out] lg:w-[26rem]" aria-label="Thread">
       <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-        <MessageSquareReply className="h-4 w-4 text-primary" />
+        
         <h2 className="font-display text-ink">Thread</h2>
         <span className="truncate text-xs text-muted">in {ch.type === 'dm' || ch.type === 'group_dm' ? 'direct message' : `#${ch.title}`}</span>
-        <Link href={`/messages/${ch.id}`} scroll={false} className="ml-auto rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Close thread"><X className="h-4 w-4" /></Link>
+        <Link href={`/messages/${ch.id}`} scroll={false} className="ml-auto rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Close thread">Close</Link>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-3 pt-1">
         <MessageItem m={root} me={me} ch={ch} compact={false} task={task} inThread />

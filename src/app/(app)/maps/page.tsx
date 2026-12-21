@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Network } from 'lucide-react';
 import { requireMember } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { PageHeader, Card, GroupTag, Badge, EmptyState, Select } from '@/components/ui';
@@ -33,7 +32,7 @@ export default async function MapsPage({ searchParams }: { searchParams: Promise
   ];
   return (
     <div className="mx-auto max-w-[96rem]">
-      <PageHeader icon={<Network />} eyebrow="Systems thinking" title="Systems maps"
+      <PageHeader eyebrow="Systems thinking" title="Systems maps"
         subtitle="Causal loop diagrams, stakeholder maps and concept maps, drawn together in real time. Link each element to the evidence behind it."
         actions={<NewMapButton groups={groups} templates={templates} types={Object.entries(MAP_TYPES).map(([key, t]) => ({ key, label: t.label }))} openInitially={sp.new === '1'} defaultGroup={group} />} />
       <form className="mb-5 flex flex-wrap gap-2">
@@ -42,7 +41,7 @@ export default async function MapsPage({ searchParams }: { searchParams: Promise
         <button className="h-9 rounded-lg border border-line px-3 text-sm text-ink-2 hover:bg-surface-2">Filter</button>
       </form>
       {maps.length === 0 ? (
-        <EmptyState icon={<Network />} title="No maps yet">Start with a template — for example the One Health triad or a reinforcing loop — and invite your group to build on it.</EmptyState>
+        <EmptyState title="No maps yet">Start with a template — for example the One Health triad or a reinforcing loop — and invite your group to build on it.</EmptyState>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {maps.map((m, i) => (

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { Bot, FileUp, House, Sparkles, MessagesSquare, Waypoints, CalendarDays, ListChecks, FolderOpen, Gavel, Flag, Network, Users, Radar, Settings, Bell, Search, Plus, Menu as MenuIcon, X, Moon, Sun, LogOut, UserRound, Shield, FileText, Upload, Megaphone, ChevronDown, Monitor, Award, Landmark, Sprout, Share2, Archive, Inbox, LayoutTemplate, Database, BookOpenText, ExternalLink } from 'lucide-react';
+import { Bot, FileUp, House, Sparkles, MessagesSquare, Waypoints, CalendarDays, ListChecks, FolderOpen, Gavel, Flag, Network, Users, Radar, Settings, Bell, Search, Shield, Upload, Award, Landmark, Sprout, Share2, Inbox, LayoutTemplate, Database } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Avatar, Kbd } from '@/components/ui';
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from '@/components/ui-client';
@@ -145,7 +145,7 @@ export function Shell({ children, user, branding, navigation, modules, archival,
             {otherGroups.length > 0 && (
               <details className="mt-3 group/d">
                 <summary className="eyebrow flex cursor-pointer list-none items-center gap-1 px-2 hover:text-ink">
-                  <ChevronDown className="h-3 w-3 transition group-open/d:rotate-180" /> Other Working Groups
+                   Other Working Groups
                 </summary>
                 <ul className="mt-1 space-y-0.5">{otherGroups.map((g) => <GroupItem key={g.id} g={g} active={pathname.startsWith(`/wg/${g.slug}`)} />)}</ul>
               </details>
@@ -153,7 +153,7 @@ export function Shell({ children, user, branding, navigation, modules, archival,
             {more.length > 0 && (
               <details className="group/more mt-5 border-t border-line pt-3" open={more.some(n => isActive(n.href)) || counts.requests > 0}>
                 <summary className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-2 text-sm font-medium hover:bg-surface-2">
-                  More tools <ChevronDown className="h-4 w-4 group-open/more:rotate-180" />
+                  More tools 
                 </summary>
                 <ul>{more.map(navItem)}</ul>
               </details>
@@ -188,7 +188,7 @@ export function Shell({ children, user, branding, navigation, modules, archival,
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <div className="absolute inset-0 bg-[var(--overlay)] backdrop-blur-[2px] animate-fade-in" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-[84vw] max-w-[300px] border-r border-line bg-bg animate-slide-in-right">
-            <button onClick={() => setOpen(false)} className="absolute right-3 top-3.5 p-1.5 text-muted hover:bg-surface-2" aria-label="Close navigation"><X className="h-5 w-5" /></button>
+            <button onClick={() => setOpen(false)} className="absolute right-3 top-3.5 p-1.5 text-muted hover:bg-surface-2" aria-label="Close navigation">Close</button>
             {sidebar}
           </aside>
         </div>
@@ -196,7 +196,7 @@ export function Shell({ children, user, branding, navigation, modules, archival,
 
       <div className="lg:pl-[264px]">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-bg px-3 sm:px-5 no-print">
-          <button onClick={() => setOpen(true)} className="p-2 text-ink-2 hover:bg-surface-2 lg:hidden" aria-label="Open navigation"><MenuIcon className="h-5 w-5" /></button>
+          <button onClick={() => setOpen(true)} className="p-2 text-ink-2 hover:bg-surface-2 lg:hidden" aria-label="Open navigation">Open</button>
           {/* Institutional context: Action code, official title and funding line. */}
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <a href={ACTION.url} target="_blank" rel="noopener noreferrer" title={`COST Action ${ACTION.code} — official page`}
@@ -210,34 +210,34 @@ export function Shell({ children, user, branding, navigation, modules, archival,
           </div>
           <button aria-keyshortcuts="Control+K" onClick={() => setPalette(true)}
             className="group flex h-9 w-9 rounded-lg shrink-0 items-center justify-center gap-2 border border-line bg-surface text-sm text-muted transition-colors duration-200 hover:border-line-strong hover:text-ink sm:w-56 sm:justify-start sm:px-2.5">
-            <Search className="h-4 w-4" aria-hidden />
+            
             <span className="sr-only min-w-0 flex-1 truncate whitespace-nowrap text-left sm:not-sr-only">Search<span className="hidden 2xl:inline"> or jump to</span>…</span>
             <span aria-hidden className="hidden gap-1 sm:flex"><Kbd>Ctrl</Kbd><Kbd>K</Kbd></span>
           </button>
           <div className="flex shrink-0 items-center gap-1.5">
             <a href={ACTION.url} target="_blank" rel="noopener noreferrer" title="The Memorandum of Understanding is published on the official COST Action page"
               className="hidden h-9 items-center gap-1.5 rounded-lg border border-primary px-2.5 text-[13px] font-medium text-primary transition-colors duration-200 hover:bg-primary hover:text-primary-fg md:inline-flex">
-              <BookOpenText className="h-3.5 w-3.5" /><span className="2xl:hidden">MoU</span><span className="hidden 2xl:inline">Memorandum of Understanding</span><ExternalLink className="h-3 w-3 opacity-60" />
+              <span className="2xl:hidden">MoU</span><span className="hidden 2xl:inline">Memorandum of Understanding</span>
             </a>
             {!user.isGuest && !archival && (
-              <Menu trigger={<button className="flex h-9 items-center gap-1.5 rounded-lg border border-primary bg-primary px-3 text-[13px] font-medium text-primary-fg transition-colors duration-200 hover:bg-primary-hover"><Plus className="h-4 w-4" aria-hidden /><span className="sr-only sm:not-sr-only">New</span></button>}>
+              <Menu trigger={<button className="flex h-9 items-center gap-1.5 rounded-lg border border-primary bg-primary px-3 text-[13px] font-medium text-primary-fg transition-colors duration-200 hover:bg-primary-hover"><span className="sr-only sm:not-sr-only">New</span></button>}>
                 <MenuLabel>Create</MenuLabel>
-                <MenuItem icon={<FileText />} onSelect={() => router.push('/docs/new')}>Document</MenuItem>
-                <MenuItem icon={<Upload />} onSelect={() => router.push('/repository?upload=1')}>Upload files</MenuItem>
-                <MenuItem icon={<ListChecks />} onSelect={() => router.push('/tasks?new=1')}>Task</MenuItem>
-                <MenuItem icon={<CalendarDays />} onSelect={() => router.push('/calendar/new')}>Meeting</MenuItem>
-                <MenuItem icon={<Waypoints />} onSelect={() => router.push('/hub/requests/new')}>Collaboration request</MenuItem>
-                <MenuItem icon={<Gavel />} onSelect={() => router.push('/decisions/new')}>Decision record</MenuItem>
-                <MenuItem icon={<Network />} onSelect={() => router.push('/maps/new')}>Systems map</MenuItem>
-                <MenuItem icon={<LayoutTemplate />} onSelect={() => router.push('/pages?new=1')}>Page</MenuItem>
-                <MenuItem icon={<Database />} onSelect={() => router.push('/databases?new=1')}>Database</MenuItem>
-                <MenuItem icon={<Megaphone />} onSelect={() => router.push('/announcements/new')}>Announcement</MenuItem>
-                <MenuItem icon={<MessagesSquare />} onSelect={() => router.push('/messages?new=dm')}>Direct message</MenuItem>
+                <MenuItem onSelect={() => router.push('/docs/new')}>Document</MenuItem>
+                <MenuItem onSelect={() => router.push('/repository?upload=1')}>Upload files</MenuItem>
+                <MenuItem onSelect={() => router.push('/tasks?new=1')}>Task</MenuItem>
+                <MenuItem onSelect={() => router.push('/calendar/new')}>Meeting</MenuItem>
+                <MenuItem onSelect={() => router.push('/hub/requests/new')}>Collaboration request</MenuItem>
+                <MenuItem onSelect={() => router.push('/decisions/new')}>Decision record</MenuItem>
+                <MenuItem onSelect={() => router.push('/maps/new')}>Systems map</MenuItem>
+                <MenuItem onSelect={() => router.push('/pages?new=1')}>Page</MenuItem>
+                <MenuItem onSelect={() => router.push('/databases?new=1')}>Database</MenuItem>
+                <MenuItem onSelect={() => router.push('/announcements/new')}>Announcement</MenuItem>
+                <MenuItem onSelect={() => router.push('/messages?new=dm')}>Direct message</MenuItem>
               </Menu>
             )}
-            <Link href="/inbox" className="relative p-2 text-ink-2 transition-colors hover:bg-surface-2">
-              <Bell className="h-[18px] w-[18px]" aria-hidden /><span className="sr-only">Notifications</span>
-              {counts.notifications > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center bg-accent px-1 font-mono text-[10px] font-medium text-white animate-pop">{counts.notifications > 99 ? '99+' : counts.notifications}<span className="sr-only"> unread</span></span>}
+            <Link href="/inbox" className="relative flex items-center gap-1.5 px-2 py-2 text-[13px] text-ink-2 transition-colors hover:bg-surface-2">
+              <span className="hidden sm:inline">Notifications</span><span className="sm:hidden">Alerts</span>
+              {counts.notifications > 0 && <span className="flex h-4 min-w-4 items-center justify-center bg-accent px-1 font-mono text-[10px] font-medium text-white animate-pop">{counts.notifications > 99 ? '99+' : counts.notifications}<span className="sr-only"> unread</span></span>}
             </Link>
             {demoMode && user.isDemo && <DemoSwitcher currentId={user.id} />}
             <Menu trigger={<button className="rounded-full p-0.5 transition hover:ring-2 hover:ring-line" aria-label={`Account menu, ${user.name}`}><Avatar id={user.id} name={user.name} size={30} decorative /></button>}>
@@ -246,26 +246,26 @@ export function Shell({ children, user, branding, navigation, modules, archival,
                 <div className="truncate text-xs text-muted">{user.email}</div>
               </div>
               <MenuSeparator />
-              <MenuItem icon={<UserRound />} onSelect={() => router.push(`/people/${user.id}`)}>My profile</MenuItem>
-              <MenuItem icon={<Settings />} onSelect={() => router.push('/settings')}>Settings & notifications</MenuItem>
+              <MenuItem onSelect={() => router.push(`/people/${user.id}`)}>My profile</MenuItem>
+              <MenuItem onSelect={() => router.push('/settings')}>Settings & notifications</MenuItem>
               <MenuSeparator />
               <MenuLabel>Appearance</MenuLabel>
               {(['light', 'dark', 'system'] as const).map((t) => (
-                <MenuItem key={t} icon={t === 'light' ? <Sun /> : t === 'dark' ? <Moon /> : <Monitor />} onSelect={() => {
+                <MenuItem key={t} onSelect={() => {
                   const d = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
                   document.documentElement.classList.toggle('dark', d);
                   start(() => setTheme(t));
                 }}>{t[0].toUpperCase() + t.slice(1)}</MenuItem>
               ))}
               <MenuSeparator />
-              <MenuItem icon={<LogOut />} onSelect={() => start(() => signOut())}>Sign out</MenuItem>
+              <MenuItem onSelect={() => start(() => signOut())}>Sign out</MenuItem>
             </Menu>
           </div>
         </header>
 
         {archival && (
           <div className="flex items-center gap-2 border-b border-ochre/30 bg-ochre-soft px-5 py-2 font-mono text-xs text-ochre">
-            <Archive className="h-4 w-4" /> The platform is in read-only archival mode. Content can be viewed and exported but not changed.
+             The platform is in read-only archival mode. Content can be viewed and exported but not changed.
           </div>
         )}
         <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:pt-8">{children}</main>
@@ -276,7 +276,7 @@ export function Shell({ children, user, branding, navigation, modules, archival,
         <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)] lg:hidden no-print" aria-label="Quick">
           {[{ href: '/', icon: House, label: 'Home' }, { href: '/messages', icon: MessagesSquare, label: 'Messages' }, { href: '/tasks', icon: ListChecks, label: 'Tasks' }, { href: '/calendar', icon: CalendarDays, label: 'Calendar' }, { href: '/inbox', icon: Bell, label: 'Inbox' }].map((i) => (
             <Link key={i.href} href={i.href} className={cn('flex flex-col items-center gap-0.5 border-t-2 py-2 text-[10px]', isActive(i.href) ? 'border-primary text-primary' : 'border-transparent text-muted')}>
-              <i.icon className="h-5 w-5" />{i.label}
+              {i.label}
             </Link>
           ))}
         </nav>
@@ -293,7 +293,7 @@ function NavItem({ href, label, icon: Icon, active, count }: { href: string; lab
         className={cn('group relative flex items-center gap-3 rounded-sm px-2.5 py-[6px] text-[0.875rem] transition-colors duration-200',
           active ? 'bg-surface-2 font-medium text-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink')}>
         <span aria-hidden className={cn('absolute inset-y-1 left-0 w-[3px] bg-primary transition-transform duration-200', active ? 'scale-y-100' : 'scale-y-0')} />
-        <Icon className={cn('h-4 w-4 shrink-0 transition-colors', active ? 'text-primary' : 'text-muted group-hover:text-ink-2')} />
+        
         <span className="flex-1 truncate">{label}</span>
         {count ? <span className="bg-accent px-1.5 font-mono text-[10px] font-medium leading-4 text-white">{count}</span> : null}
       </Link>
@@ -308,8 +308,8 @@ function GroupItem({ g, active }: { g: G; active: boolean }) {
       <Link href={`/wg/${g.slug}`} aria-current={active ? 'page' : undefined}
         className={cn('group flex items-center gap-2.5 rounded-sm px-2.5 py-[6px] text-sm transition-colors duration-200', active ? 'bg-surface-2 font-medium text-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink')}>
         <span className="flex h-5 w-9 shrink-0 items-center justify-center border font-mono text-[10px] font-medium tracking-[0.04em]"
-          style={{ background: `color-mix(in oklab, ${g.color} 8%, var(--surface))`, borderColor: `color-mix(in oklab, ${g.color} 35%, var(--border))`, color: `color-mix(in oklab, ${g.color} 75%, var(--text))` }}>
-          {Icon ? <Icon className="h-3.5 w-3.5" /> : g.code}
+          style={{ background: `color-mix(in oklab, ${g.color} 8%, var(--surface))`, borderColor: `color-mix(in oklab, ${g.color} 35%, var(--border))`, color: `color-mix(in oklab, ${g.color} 50%, var(--text))` }}>
+          {g.code}
         </span>
         <span className="min-w-0 flex-1 truncate" title={g.name}>{g.kind === 'wg' ? g.name.split(/[&,]/)[0].trim() : g.name}</span>
         {g.role && g.role !== 'member' && <span className="font-mono text-[10px] text-muted">{g.role === 'leader' ? 'Lead' : g.role === 'co_leader' ? 'Co-lead' : 'Obs.'}</span>}

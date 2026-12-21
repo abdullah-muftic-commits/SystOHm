@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Gavel, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import type { CurrentUser } from '@/lib/auth';
 import { can } from '@/lib/auth';
 import { asUser } from '@/lib/db';
@@ -22,12 +22,12 @@ export async function DecisionsView({ u, groupId, base, sp }: { u: CurrentUser; 
         </div>
         <form action={base} className="relative">
           {sp.status && <input type="hidden" name="status" value={sp.status} />}
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
+          
           <input name="q" defaultValue={sp.q} placeholder="Search decisions" aria-label="Search decisions" className="h-9 w-56 rounded-xl border border-line bg-surface pl-8 pr-3 text-sm outline-none focus:border-primary" />
         </form>
         {groups.length > 0 && <div className="ml-auto"><NewDecisionButton groups={groups} defaultGroup={groupId ?? null} canMc={can(u, 'decisions.approve_mc')} openInitially={sp.new === '1'} /></div>}
       </div>
-      {rows.length === 0 ? <EmptyState icon={<Gavel />} title="No decisions recorded">The register keeps a permanent, searchable record of what was decided, by whom, and why.</EmptyState> : (
+      {rows.length === 0 ? <EmptyState title="No decisions recorded">The register keeps a permanent, searchable record of what was decided, by whom, and why.</EmptyState> : (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

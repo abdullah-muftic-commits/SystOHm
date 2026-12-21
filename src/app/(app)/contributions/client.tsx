@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash, Eye, EyeOff, Search, X, Link2 } from 'lucide-react';
 import { ActionForm, ActionButton, Dialog, SubmitButton } from '@/components/ui-client';
 import { Field, Input, Select, Textarea, btn } from '@/components/ui';
 import { CREDIT_ROLES } from '@/lib/labels';
@@ -28,11 +27,11 @@ function ResourceField({ initial }: { initial: { id: string; title: string } | n
       <input type="hidden" name="resource_id" value={picked?.id ?? ''} />
       {picked ? (
         <div className="flex items-center gap-2 rounded-lg border border-line bg-surface-2/60 px-3 py-2 text-sm">
-          <Link2 className="h-3.5 w-3.5 text-muted" /><span className="flex-1 truncate">{picked.title}</span>
-          <button type="button" onClick={() => setPicked(null)} aria-label="Remove linked item" className="text-muted hover:text-danger"><X className="h-3.5 w-3.5" /></button>
+          <span className="flex-1 truncate">{picked.title}</span>
+          <button type="button" onClick={() => setPicked(null)} aria-label="Remove linked item" className="text-muted hover:text-danger">Remove</button>
         </div>
       ) : (
-        <div className="flex items-center gap-2 rounded-lg border border-line bg-surface px-3"><Search className="h-3.5 w-3.5 text-muted" />
+        <div className="flex items-center gap-2 rounded-lg border border-line bg-surface px-3">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a document, meeting, deliverable…" aria-label="Find an item on the platform" className="h-9 flex-1 bg-transparent text-sm outline-none" /></div>
       )}
       {!picked && res.length > 0 && (
@@ -98,7 +97,7 @@ export function AddEntryButton({ groups }: { groups: { groupId: string; code: st
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen} wide title="Record a contribution" description="For work the platform cannot see on its own: training, reviews, talks, mentoring, methods."
-      trigger={<button className={btn('primary')}><Plus className="h-4 w-4" />Record contribution</button>}>
+      trigger={<button className={btn('primary')}>Record contribution</button>}>
       <EntryForm groups={groups} onDone={() => setOpen(false)} />
     </Dialog>
   );
@@ -109,13 +108,13 @@ export function EntryControls({ v, groups }: { v: EntryValues; groups: { groupId
   return (
     <div className="flex items-center gap-0.5 opacity-60 transition group-hover:opacity-100 focus-within:opacity-100">
       <ActionButton action={() => setEntryShared(v.id, !v.shared)} variant="ghost" size="xs" title={v.shared ? 'Visible to colleagues — click to make private' : 'Private — click to show on your profile'}>
-        {v.shared ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+        {v.shared ? 'Shared' : 'Private'}
       </ActionButton>
       <Dialog open={open} onOpenChange={setOpen} wide title="Edit contribution"
-        trigger={<button className={btn('ghost', 'xs')} aria-label="Edit entry"><Pencil className="h-3.5 w-3.5" /></button>}>
+        trigger={<button className={btn('ghost', 'xs')} aria-label="Edit entry">Edit</button>}>
         <EntryForm v={v} groups={groups} onDone={() => setOpen(false)} />
       </Dialog>
-      <ActionButton action={() => deleteEntry(v.id)} variant="ghost" size="xs" confirm="Remove this entry from your record?" title="Remove entry"><Trash className="h-3.5 w-3.5" /></ActionButton>
+      <ActionButton action={() => deleteEntry(v.id)} variant="ghost" size="xs" confirm="Remove this entry from your record?" title="Remove entry">Remove</ActionButton>
     </div>
   );
 }

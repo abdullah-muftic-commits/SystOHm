@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Building2, MapPin, Globe, Clock, Pencil, MessagesSquare, Award, FileText, Lock, Languages, GraduationCap } from 'lucide-react';
+import { Languages } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { listActivity } from '@/lib/queries';
@@ -54,16 +54,16 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
             <div className="min-w-0 flex-1 basis-full pt-1 sm:basis-auto sm:pt-14">
               <h1 className="font-display text-2xl text-ink sm:text-3xl">{name}</h1>
               <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-                {p.institution && <span className="flex items-center gap-1"><Building2 className="h-4 w-4" />{p.institution}</span>}
-                {p.country && <span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{p.country}</span>}
-                {p.discipline && <span className="flex items-center gap-1"><GraduationCap className="h-4 w-4" />{p.discipline}</span>}
-                <span className="flex items-center gap-1" title={p.timezone}><Clock className="h-4 w-4" />{localTime} local time</span>
+                {p.institution && <span className="flex items-center gap-1">{p.institution}</span>}
+                {p.country && <span className="flex items-center gap-1">{p.country}</span>}
+                {p.discipline && <span className="flex items-center gap-1">{p.discipline}</span>}
+                <span className="flex items-center gap-1" title={p.timezone}>{localTime} local time</span>
               </div>
             </div>
             <div className="flex gap-2 pb-1 sm:pt-14">
-              {me ? <LinkButton href="/settings" size="sm"><Pencil className="h-4 w-4" />Edit profile</LinkButton>
+              {me ? <LinkButton href="/settings" size="sm">Edit profile</LinkButton>
                 : !u.isGuest && p.status === 'active' && (
-                  <ActionForm action={openDirect}><input type="hidden" name="people" value={p.id} /><SubmitButton size="sm"><MessagesSquare className="h-4 w-4" />Message</SubmitButton></ActionForm>
+                  <ActionForm action={openDirect}><input type="hidden" name="people" value={p.id} /><SubmitButton size="sm">Message</SubmitButton></ActionForm>
                 )}
             </div>
           </div>
@@ -87,18 +87,18 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
             </Card>
           )}
           <Card>
-            <CardHeader title="Contributions" icon={<Award />} subtitle="CRediT roles recorded on items you can see. Not a ranking." action={<Link href={me ? '/contributions' : `/contributions?person=${p.id}`} className="text-xs text-primary hover:underline">All contributions</Link>} />
+            <CardHeader title="Contributions" subtitle="CRediT roles recorded on items you can see. Not a ranking." action={<Link href={me ? '/contributions' : `/contributions?person=${p.id}`} className="text-xs text-primary hover:underline">All contributions</Link>} />
             <ul className="px-3 pb-3">
               {d.credits.length === 0 && d.docs.length === 0 && <li className="px-2 pb-2 text-sm text-muted">No visible contributions recorded yet.</li>}
               {d.credits.map((c) => (
                 <li key={c.resourceId}><Link href={resourceHref(c.kind, c.resourceId)} className="flex items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-2">
-                  <KindIcon kind={c.kind} className="mt-0.5 h-4 w-4 text-muted" />
+                  
                   <span className="min-w-0 flex-1"><span className="block truncate text-sm text-ink">{c.title}</span><span className="text-xs text-muted">{c.roles.map(creditLabel).join(' · ')}</span></span>
                 </Link></li>
               ))}
               {d.docs.filter((x) => !d.credits.some((c) => c.resourceId === x.id)).map((x) => (
                 <li key={x.id}><Link href={resourceHref(x.kind, x.id)} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-2">
-                  <FileText className="h-4 w-4 text-muted" /><span className="flex-1 truncate text-sm text-ink">{x.title}</span><span className="text-xs text-muted">edited</span>
+                  <span className="flex-1 truncate text-sm text-ink">{x.title}</span><span className="text-xs text-muted">edited</span>
                 </Link></li>
               ))}
             </ul>
@@ -122,11 +122,11 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
           <Card className="space-y-2.5 p-4 text-sm">
             {p.email && <div className="truncate"><span className="block text-[11px] text-muted">Email</span><a href={`mailto:${p.email}`} className="text-primary hover:underline">{p.email}</a></div>}
             {p.orcid && <div><span className="block text-[11px] text-muted">ORCID</span><a href={`https://orcid.org/${p.orcid}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-primary hover:underline">{p.orcid}</a></div>}
-            {p.website && /^https?:\/\//.test(p.website) && <div className="truncate"><span className="block text-[11px] text-muted">Website</span><a href={p.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-primary hover:underline"><Globe className="h-3.5 w-3.5" />{p.website.replace(/^https?:\/\//, '')}</a></div>}
+            {p.website && /^https?:\/\//.test(p.website) && <div className="truncate"><span className="block text-[11px] text-muted">Website</span><a href={p.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-primary hover:underline">{p.website.replace(/^https?:\/\//, '')}</a></div>}
             {Array.isArray(p.links) && p.links.filter((l) => /^https?:\/\//.test(l.url)).map((l) => <div key={l.url} className="truncate"><a href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="text-primary hover:underline">{l.label || l.url}</a></div>)}
-            {p.languages.length > 0 && <div><span className="block text-[11px] text-muted">Languages</span><span className="inline-flex items-center gap-1 text-ink-2"><Languages className="h-3.5 w-3.5" />{p.languages.join(', ')}</span></div>}
+            {p.languages.length > 0 && <div><span className="block text-[11px] text-muted">Languages</span><span className="inline-flex items-center gap-1 text-ink-2">{p.languages.join(', ')}</span></div>}
             {p.responsibilities && <div><span className="block text-[11px] text-muted">Responsibilities in the Action</span><span className="text-ink-2">{p.responsibilities}</span></div>}
-            {!p.email && !p.orcid && !p.website && <p className="flex items-center gap-1.5 text-xs text-muted"><Lock className="h-3.5 w-3.5" />Contact details are not shared with you.</p>}
+            {!p.email && !p.orcid && !p.website && <p className="flex items-center gap-1.5 text-xs text-muted">Contact details are not shared with you.</p>}
           </Card>
         </aside>
       </div>

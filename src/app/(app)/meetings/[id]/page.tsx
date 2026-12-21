@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CalendarDays, Clock, MapPin, Video, Users, ListOrdered, FileText, Gavel, ListChecks, Download, Ban, CircleCheck, Vote } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { getResource, touchView } from '@/lib/resources';
@@ -81,19 +80,19 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
             </div>
             <h1 className={cn('mt-2 font-display text-2xl leading-tight text-ink sm:text-3xl', m.meetingStatus === 'cancelled' && 'line-through decoration-2 opacity-70')}>{r.title}</h1>
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-ink-2">
-              {m.startsAt ? <span className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-muted" />{m.allDay ? fmtDay(m.startsAt) : `${fmtDateTime(m.startsAt, tz, 'EEEE d MMMM, HH:mm')}${m.endsAt ? '–' + fmtDateTime(m.endsAt, tz, 'HH:mm') : ''}`} <span className="text-xs text-muted">({tz.replace('_', ' ')}{tz !== m.timezone && ` · organised in ${m.timezone.replace('_', ' ')}`})</span></span>
-                : <span className="flex items-center gap-1.5 text-ochre"><Clock className="h-4 w-4" />Time not decided yet</span>}
-              {m.location && <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-muted" />{m.location}</span>}
-              {m.videoUrl && <a href={m.videoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 font-medium text-primary hover:underline"><Video className="h-4 w-4" />Join online</a>}
-              <span className="flex items-center gap-1.5"><Users className="h-4 w-4 text-muted" />{going} going · {d.people.length} invited</span>
+              {m.startsAt ? <span className="flex items-center gap-1.5">{m.allDay ? fmtDay(m.startsAt) : `${fmtDateTime(m.startsAt, tz, 'EEEE d MMMM, HH:mm')}${m.endsAt ? '–' + fmtDateTime(m.endsAt, tz, 'HH:mm') : ''}`} <span className="text-xs text-muted">({tz.replace('_', ' ')}{tz !== m.timezone && ` · organised in ${m.timezone.replace('_', ' ')}`})</span></span>
+                : <span className="flex items-center gap-1.5 text-ochre">Time not decided yet</span>}
+              {m.location && <span className="flex items-center gap-1.5">{m.location}</span>}
+              {m.videoUrl && <a href={m.videoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 font-medium text-primary hover:underline">Join online</a>}
+              <span className="flex items-center gap-1.5">{going} going · {d.people.length} invited</span>
             </div>
             {r.description && <p className="mt-3 max-w-2xl whitespace-pre-wrap text-sm text-ink-2">{r.description}</p>}
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {m.meetingStatus !== 'cancelled' && !past && (me || r.level >= 1) && <RsvpButtons id={id} current={me?.rsvp ?? null} />}
-              {m.startsAt && <a href={`/api/meetings/${id}/ics`} className={btn('ghost', 'sm')}><Download className="h-3.5 w-3.5" />Add to calendar</a>}
+              {m.startsAt && <a href={`/api/meetings/${id}/ics`} className={btn('ghost', 'sm')}>Add to calendar</a>}
               {canEdit && <EditMeetingTime id={id} startsAt={m.startsAt?.toISOString() ?? null} endsAt={m.endsAt?.toISOString() ?? null} tz={m.timezone} location={m.location} videoUrl={m.videoUrl} />}
-              {canEdit && past && m.meetingStatus === 'scheduled' && <ActionButton action={setMeetingStatus.bind(null, id, 'held')} size="sm"><CircleCheck className="h-3.5 w-3.5" />Mark as held</ActionButton>}
-              {canEdit && m.meetingStatus !== 'cancelled' && !past && <ActionButton action={setMeetingStatus.bind(null, id, 'cancelled')} variant="danger-ghost" size="sm" confirm="Cancel this meeting and notify participants?"><Ban className="h-3.5 w-3.5" />Cancel</ActionButton>}
+              {canEdit && past && m.meetingStatus === 'scheduled' && <ActionButton action={setMeetingStatus.bind(null, id, 'held')} size="sm">Mark as held</ActionButton>}
+              {canEdit && m.meetingStatus !== 'cancelled' && !past && <ActionButton action={setMeetingStatus.bind(null, id, 'cancelled')} variant="danger-ghost" size="sm" confirm="Cancel this meeting and notify participants?">Cancel</ActionButton>}
               {canEdit && m.meetingStatus === 'cancelled' && <ActionButton action={setMeetingStatus.bind(null, id, 'scheduled')} size="sm">Reinstate</ActionButton>}
             </div>
           </div>
@@ -105,17 +104,17 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           {d.options.length > 0 && m.meetingStatus === 'planning' && (
-            <Card><CardHeader title="When can you meet?" icon={<Vote />} subtitle="Green columns suit most people." />
+            <Card><CardHeader title="When can you meet?" subtitle="Green columns suit most people." />
               <div className="px-5 pb-5"><AvailabilityPoll meetingId={id} options={d.options.map((o) => ({ ...o, startsAt: o.startsAt.toISOString(), endsAt: o.endsAt.toISOString() }))} me={u.id} canChoose={canEdit} tz={tz} /></div>
             </Card>
           )}
           <Card>
-            <CardHeader title="Agenda" icon={<ListOrdered />} action={canEdit || m.agendaVisible ? (m.agendaDocId && m.agendaVisible ? <LinkButton href={`/docs/${m.agendaDocId}`} size="sm"><FileText className="h-3.5 w-3.5" />Agenda document</LinkButton> : canEdit ? <ActionButton action={createMeetingDoc.bind(null, id, 'agenda')} size="sm"><FileText className="h-3.5 w-3.5" />Create agenda document</ActionButton> : undefined) : undefined} />
+            <CardHeader title="Agenda" action={canEdit || m.agendaVisible ? (m.agendaDocId && m.agendaVisible ? <LinkButton href={`/docs/${m.agendaDocId}`} size="sm">Agenda document</LinkButton> : canEdit ? <ActionButton action={createMeetingDoc.bind(null, id, 'agenda')} size="sm">Create agenda document</ActionButton> : undefined) : undefined} />
             <div className="px-5 pb-5"><AgendaEditor meetingId={id} items={d.agenda} canEdit={canEdit} startsAt={m.startsAt?.toISOString() ?? null} tz={tz} /></div>
           </Card>
           <Card className="overflow-hidden">
             <div className="flex flex-wrap items-center gap-3 p-5">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent-soft text-accent"><FileText className="h-5 w-5" /></span>
+              
               <div className="min-w-0 flex-1"><p className="font-medium text-ink">Minutes</p><p className="text-sm text-muted">{m.minutesDocId ? (m.minutesVisible ? 'Collaborative minutes — edit together in real time.' : 'Minutes exist but are restricted.') : 'Start draft minutes pre-filled with attendance and the agenda.'}</p></div>
               {m.minutesDocId && m.minutesVisible ? <LinkButton href={`/docs/${m.minutesDocId}`} variant="primary" size="sm">Open minutes</LinkButton>
                 : !m.minutesDocId && canEdit ? <ActionButton action={createMeetingDoc.bind(null, id, 'minutes')} variant="primary" size="sm">Start minutes</ActionButton> : null}
@@ -123,11 +122,11 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
           </Card>
           <div className="grid gap-5 md:grid-cols-2">
             <Card>
-              <CardHeader title="Decisions" icon={<Gavel />} action={canEdit ? <Link href={`/decisions?new=1`} className="text-xs text-primary hover:underline">Record →</Link> : undefined} />
+              <CardHeader title="Decisions" action={canEdit ? <Link href={`/decisions?new=1`} className="text-xs text-primary hover:underline">Record →</Link> : undefined} />
               <ul className="px-3 pb-3">{d.decisions.length === 0 ? <li className="px-2 pb-2 text-sm text-muted">No decisions linked.</li> : d.decisions.map((x) => <li key={x.id}><Link href={`/decisions/${x.id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2"><span className="flex-1 truncate">{x.title}</span><Badge tone={DECISION_STATUS[x.decisionStatus]?.tone}>{DECISION_STATUS[x.decisionStatus]?.label}</Badge></Link></li>)}</ul>
             </Card>
             <Card>
-              <CardHeader title="Follow-up actions" icon={<ListChecks />} action={r.level >= 2 && !u.isGuest ? <NewTaskButton label="Add" groups={u.groups.filter((g) => g.role !== 'observer').map((g) => ({ id: g.groupId, code: g.code, name: g.name }))} defaultGroup={r.ownerGroupId} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items} projects={[]} origin={{ id }} /> : undefined} />
+              <CardHeader title="Follow-up actions" action={r.level >= 2 && !u.isGuest ? <NewTaskButton label="Add" groups={u.groups.filter((g) => g.role !== 'observer').map((g) => ({ id: g.groupId, code: g.code, name: g.name }))} defaultGroup={r.ownerGroupId} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items} projects={[]} origin={{ id }} /> : undefined} />
               <ul className="px-3 pb-3">{d.tasks.length === 0 ? <li className="px-2 pb-2 text-sm text-muted">No follow-up tasks yet.</li> : d.tasks.map((t) => <li key={t.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-2"><TaskStatusDot id={t.id} status={t.taskStatus} color={settings.task_statuses.items.find((s) => s.key === t.taskStatus)?.color ?? '#999'} canEdit={t.level >= 3} /><Link href={`/tasks/${t.id}`} className="flex-1 truncate text-sm hover:underline">{t.title}</Link><span className="text-xs text-muted">{t.responsibleName}</span></li>)}</ul>
             </Card>
           </div>
@@ -135,7 +134,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
         </div>
         <aside className="space-y-5">
           <Card>
-            <CardHeader title="Participants" icon={<Users />} action={canEdit ? (
+            <CardHeader title="Participants" action={canEdit ? (
               <Dialog title="Invite people" trigger={<button className="text-xs text-primary hover:underline">Invite</button>}>
                 <ActionForm action={addParticipantsAction.bind(null, id)} className="space-y-3"><PeoplePicker name="participants" guests /><label className="flex items-center gap-2 text-sm"><input type="checkbox" name="optional" />Optional attendance</label><div className="flex justify-end"><SubmitButton>Invite</SubmitButton></div></ActionForm>
               </Dialog>) : undefined} />
@@ -151,7 +150,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
             </ul>
           </Card>
           <Card><CardHeader title="Materials & links" /><div className="px-4 pb-4"><LinksPanel id={id} canEdit={canEdit} links={ctx.links} /></div></Card>
-          <Card><CardHeader title="Activity" icon={<CalendarDays />} /><div className="px-2 pb-3"><ActivityFeed items={ctx.activity} tz={tz} /></div></Card>
+          <Card><CardHeader title="Activity" /><div className="px-2 pb-3"><ActivityFeed items={ctx.activity} tz={tz} /></div></Card>
         </aside>
       </div>
     </div>

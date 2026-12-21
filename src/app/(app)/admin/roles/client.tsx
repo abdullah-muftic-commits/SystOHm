@@ -1,7 +1,7 @@
 'use client';
 import { Fragment, useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Trash, Lock, Info, Save, Undo2 } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { ActionForm, ActionButton, Dialog, SubmitButton, Tip, useToast } from '@/components/ui-client';
 import { Field, Input, Select, Textarea, Avatar, btn } from '@/components/ui';
 import { saveRolePermissions, createRole, deleteRole, setCoordinatorAccess } from '../actions';
@@ -47,7 +47,7 @@ export function PermissionMatrix({ roles, perms, editable }: { roles: Role[]; pe
                 {perms.filter((p) => (p.group ?? '') === g).map((p) => (
                   <tr key={p.key} className="group border-b border-line/60 last:border-0 hover:bg-accent-soft/20">
                     <td className="sticky left-0 z-10 bg-surface px-4 py-2 group-hover:bg-[color-mix(in_oklab,var(--accent-soft)_20%,var(--surface))]">
-                      <div className="flex items-center gap-1.5 text-ink">{p.label}{p.help && <Tip content={p.help}><Info className="h-3.5 w-3.5 text-muted" /></Tip>}</div>
+                      <div className="flex items-center gap-1.5 text-ink">{p.label}{p.help && <Tip content={p.help}><button type="button" className="text-xs text-muted underline decoration-dotted underline-offset-2">Info</button></Tip>}</div>
                       <code className="text-[10px] text-muted">{p.key}</code>
                     </td>
                     {roles.map((r) => {
@@ -74,8 +74,8 @@ export function PermissionMatrix({ roles, perms, editable }: { roles: Role[]; pe
       {editable && (
         <div className={cn('sticky bottom-4 z-20 mt-4 flex items-center gap-3 rounded-2xl border border-ochre/40 bg-surface/95 px-4 py-3 shadow-lift backdrop-blur transition-[opacity,transform] duration-300', dirty.length ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0')}>
           <span className="text-sm text-ink">Unsaved changes in <strong>{dirty.map((r) => r.name).join(', ')}</strong>. Changes take effect for everyone holding these roles.</span>
-          <button className={btn('ghost', 'sm', 'ml-auto')} onClick={() => setState(initial)}><Undo2 className="h-3.5 w-3.5" />Discard</button>
-          <button className={btn('primary', 'sm')} onClick={save} disabled={pending}><Save className="h-3.5 w-3.5" />{pending ? 'Saving…' : 'Save changes'}</button>
+          <button className={btn('ghost', 'sm', 'ml-auto')} onClick={() => setState(initial)}>Discard</button>
+          <button className={btn('primary', 'sm')} onClick={save} disabled={pending}>{pending ? 'Saving…' : 'Save changes'}</button>
         </div>
       )}
     </div>
@@ -86,7 +86,7 @@ export function NewRoleButton() {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen} title="New role" description="Create the role, then tick its permissions in the matrix."
-      trigger={<button className={btn('secondary')}><Plus className="h-4 w-4" />New role</button>}>
+      trigger={<button className={btn('secondary')}>New role</button>}>
       <ActionForm action={createRole} onSuccess={() => setOpen(false)} className="space-y-3">
         <Field label="Name" required><Input name="name" required maxLength={80} placeholder="e.g. Training School organiser" /></Field>
         <Field label="Description"><Textarea name="description" className="min-h-16" /></Field>
@@ -102,8 +102,8 @@ export function RoleCards({ roles, editable }: { roles: Role[]; editable: boolea
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {roles.map((r) => (
         <div key={r.id} className="rounded-xl border border-line bg-surface p-4">
-          <div className="flex items-center gap-2"><span className="font-medium text-ink">{r.name}</span>{r.isSystem && <Tip content="Built-in role: it can be edited but not deleted."><Lock className="h-3.5 w-3.5 text-muted" /></Tip>}
-            {editable && !r.isSystem && <span className="ml-auto"><ActionButton action={deleteRole.bind(null, r.id)} variant="ghost" size="xs" confirm={`Delete the role “${r.name}”?`} title="Delete role"><Trash className="h-3.5 w-3.5" /></ActionButton></span>}</div>
+          <div className="flex items-center gap-2"><span className="font-medium text-ink">{r.name}</span>{r.isSystem && <Tip content="Built-in role: it can be edited but not deleted."><span className="cursor-help text-xs text-muted underline decoration-dotted underline-offset-2">Built-in</span></Tip>}
+            {editable && !r.isSystem && <span className="ml-auto"><ActionButton action={deleteRole.bind(null, r.id)} variant="ghost" size="xs" confirm={`Delete the role “${r.name}”?`} title="Delete role">Delete</ActionButton></span>}</div>
           {r.description && <p className="mt-1 text-xs text-muted">{r.description}</p>}
           <p className="mt-2 text-[11px] text-muted">{r.permissions.length} permission{r.permissions.length === 1 ? '' : 's'} · held by {r.holders}</p>
         </div>

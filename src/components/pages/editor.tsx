@@ -2,10 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft, Undo2, Redo2, Eye, Send, Trash2, Copy, GripVertical, Plus, Settings2, Heading as HeadingIcon, Type, MessageSquareQuote, Minus, Table2, Image as ImageIcon,
-  Link2, Megaphone, CalendarDays, ListChecks, Files, Database, FileStack, Search, X, Bold, Italic, List, ListOrdered, Upload, Check, CircleAlert, Loader2, Keyboard, RotateCcw, PanelRightClose, PanelRightOpen,
-} from 'lucide-react';
+import { ArrowLeft, Heading as HeadingIcon, Type, MessageSquareQuote, Minus, Table2, Image as ImageIcon, Link2, Megaphone, CalendarDays, ListChecks, Files, Database, FileStack, Search, Bold, Italic, List, ListOrdered, Upload, Keyboard } from 'lucide-react';
 import { useToast } from '@/components/ui-client';
 import { btn, Input, Select, Field } from '@/components/ui';
 import { saveDraft, publishPage, discardDraft } from '@/app/(app)/pages/actions';
@@ -212,17 +209,17 @@ export function PageEditor({ pageId, version: v0, initial, hasDraft, draftNote, 
       {/* Toolbar */}
       <div className="sticky top-14 z-30 -mx-2 mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface/90 px-3 py-2 shadow-soft backdrop-blur lg:top-16">
         <Link href={`/pages/${pageId}`} className={btn('ghost', 'sm')} onClick={async (e) => { if (savedNo.current !== changeNo.current) { e.preventDefault(); await flush(); router.push(`/pages/${pageId}`); } }}>
-          <ArrowLeft className="h-4 w-4" />Done</Link>
+          Done</Link>
         <span className="mx-1 h-5 w-px bg-line" />
-        <button type="button" className={btn('ghost', 'icon-sm')} onClick={undo} disabled={!canUndo} aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)"><Undo2 className="h-4 w-4" /></button>
-        <button type="button" className={btn('ghost', 'icon-sm')} onClick={redo} disabled={!canRedo} aria-label="Redo (Ctrl+Shift+Z)" title="Redo (Ctrl+Shift+Z)"><Redo2 className="h-4 w-4" /></button>
+        <button type="button" className={btn('ghost', 'icon-sm')} onClick={undo} disabled={!canUndo} aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)">Undo (Ctrl+Z)</button>
+        <button type="button" className={btn('ghost', 'icon-sm')} onClick={redo} disabled={!canRedo} aria-label="Redo (Ctrl+Shift+Z)" title="Redo (Ctrl+Shift+Z)">Redo (Ctrl+Shift+Z)</button>
         <SaveState status={status} />
         <span className="flex-1" />
-        <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => setHelpOpen((o) => !o)} aria-label="Keyboard shortcuts" aria-expanded={helpOpen}><Keyboard className="h-4 w-4" /></button>
-        {(hasDraft || status !== 'saved' || hist.current.past.length > 0) && <button type="button" className={btn('ghost', 'sm')} onClick={discard} disabled={!!busy}><RotateCcw className="h-3.5 w-3.5" />Discard draft</button>}
-        <button type="button" className={btn('secondary', 'sm')} onClick={preview} disabled={!!busy || status === 'conflict'}><Eye className="h-3.5 w-3.5" />Preview</button>
-        <button type="button" className={btn('primary', 'sm')} onClick={publish} disabled={!!busy || status === 'conflict'}>{busy === 'publish' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}Publish</button>
-        <button type="button" className={cn(btn('ghost', 'icon-sm'), 'hidden lg:inline-flex')} onClick={() => setPanelOpen((o) => !o)} aria-label={panelOpen ? 'Hide settings panel' : 'Show settings panel'}>{panelOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}</button>
+        <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => setHelpOpen((o) => !o)} aria-label="Keyboard shortcuts" aria-expanded={helpOpen}>Keyboard shortcuts</button>
+        {(hasDraft || status !== 'saved' || hist.current.past.length > 0) && <button type="button" className={btn('ghost', 'sm')} onClick={discard} disabled={!!busy}>Discard draft</button>}
+        <button type="button" className={btn('secondary', 'sm')} onClick={preview} disabled={!!busy || status === 'conflict'}>Preview</button>
+        <button type="button" className={btn('primary', 'sm')} onClick={publish} disabled={!!busy || status === 'conflict'}>Publish</button>
+        <button type="button" className={cn(btn('ghost', 'icon-sm'), 'hidden lg:inline-flex')} onClick={() => setPanelOpen((o) => !o)} aria-label={panelOpen ? 'Hide settings panel' : 'Show settings panel'}>{panelOpen ? 'Hide panel' : 'Panel'}</button>
       </div>
       {helpOpen && (
         <div className="mb-4 grid gap-x-8 gap-y-1 rounded-2xl border border-line bg-surface-2/60 p-4 text-xs text-ink-2 animate-fade-in sm:grid-cols-2 lg:grid-cols-3">
@@ -233,7 +230,7 @@ export function PageEditor({ pageId, version: v0, initial, hasDraft, draftNote, 
       {draftNote && <p className="mb-3 rounded-xl bg-ochre-soft/70 px-3 py-2 text-sm text-ink">{draftNote} Your edits continue from theirs.</p>}
       {err && (
         <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/8 px-3 py-2.5 text-sm text-danger">
-          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /><span className="flex-1">{err}</span>
+          <span className="flex-1">{err}</span>
           {status === 'conflict' ? <button type="button" className={btn('secondary', 'xs')} onClick={() => { changeNo.current = savedNo.current; location.reload(); }}>Reload</button>
             : <button type="button" className={btn('secondary', 'xs')} onClick={() => void save()}>Try again</button>}
         </div>
@@ -271,15 +268,15 @@ export function PageEditor({ pageId, version: v0, initial, hasDraft, draftNote, 
                   {/* Block toolbar */}
                   <div className={cn('absolute -top-3 right-2 z-10 flex items-center gap-0.5 rounded-lg border border-line bg-surface px-1 py-0.5 shadow-soft transition', isSel ? 'opacity-100' : 'pointer-events-none opacity-0 group-hover/b:pointer-events-auto group-hover/b:opacity-100')}>
                     <button type="button" draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', b.id); setDrag({ id: b.id, over: null, after: false }); }} onDragEnd={() => setDrag(null)}
-                      className="cursor-grab px-0.5 text-muted hover:text-ink active:cursor-grabbing" aria-label="Drag to move (or Alt+arrow keys)" title="Drag to move"><GripVertical className="h-3.5 w-3.5" /></button>
-                    <span className="flex items-center gap-1 px-1 text-[11px] text-muted"><Icon className="h-3 w-3" />{BLOCK_TYPES[b.type].label}</span>
+                      className="cursor-grab px-0.5 text-muted hover:text-ink active:cursor-grabbing" aria-label="Drag to move (or Alt+arrow keys)" title="Drag to move">Drag to move</button>
+                    <span className="flex items-center gap-1 px-1 text-[11px] text-muted">{BLOCK_TYPES[b.type].label}</span>
                     <select aria-label="Width" value={b.w} onChange={(e) => upd(b.id, (bb) => ({ ...bb, w: Number(e.target.value) }))} onClick={(e) => e.stopPropagation()}
                       className="h-6 rounded border-0 bg-transparent px-0.5 text-[11px] text-ink-2 outline-none hover:bg-surface-2">
                       {[...new Set([...WIDTHS, b.w])].sort((a, z) => a - z).map((w) => <option key={w} value={w}>{w === 12 ? 'Full' : `${w}/12`}</option>)}
                     </select>
-                    <button type="button" className="rounded p-1 text-muted hover:bg-surface-2 hover:text-ink" onClick={(e) => { e.stopPropagation(); setSel(b.id); setTab('block'); setPanelOpen(true); }} aria-label="Block settings" title="Settings"><Settings2 className="h-3.5 w-3.5" /></button>
-                    <button type="button" className="rounded p-1 text-muted hover:bg-surface-2 hover:text-ink" onClick={(e) => { e.stopPropagation(); duplicate(b.id); }} aria-label="Duplicate block" title="Duplicate (Ctrl+D)"><Copy className="h-3.5 w-3.5" /></button>
-                    <button type="button" className="rounded p-1 text-muted hover:bg-danger/10 hover:text-danger" onClick={(e) => { e.stopPropagation(); remove(b.id); }} aria-label="Remove block" title="Remove (Delete)"><Trash2 className="h-3.5 w-3.5" /></button>
+                    <button type="button" className="rounded p-1 text-muted hover:bg-surface-2 hover:text-ink" onClick={(e) => { e.stopPropagation(); setSel(b.id); setTab('block'); setPanelOpen(true); }} aria-label="Block settings" title="Settings">Settings</button>
+                    <button type="button" className="rounded p-1 text-muted hover:bg-surface-2 hover:text-ink" onClick={(e) => { e.stopPropagation(); duplicate(b.id); }} aria-label="Duplicate block" title="Duplicate (Ctrl+D)">Duplicate</button>
+                    <button type="button" className="rounded p-1 text-muted hover:bg-danger/10 hover:text-danger" onClick={(e) => { e.stopPropagation(); remove(b.id); }} aria-label="Remove block" title="Remove (Delete)">Remove</button>
                   </div>
                   <div data-body style={b.h ? { minHeight: b.h } : undefined} className="h-full">
                     <BlockEditor b={b} selected={isSel} setP={(patch, key) => setP(b.id, patch, key)} ctx={context} groups={groups} databases={databases} />
@@ -292,13 +289,13 @@ export function PageEditor({ pageId, version: v0, initial, hasDraft, draftNote, 
                     className={cn('absolute -bottom-2.5 left-1/2 z-10 h-1.5 w-10 -translate-x-1/2 cursor-ns-resize rounded-full bg-primary/70 transition', isSel ? 'opacity-100' : 'opacity-0 group-hover/b:opacity-60')} />
                   {/* Insert after */}
                   <button type="button" onClick={(e) => { e.stopPropagation(); setPalette(i + 1); }} aria-label="Insert a block after this one"
-                    className="absolute -bottom-3.5 left-3 z-10 grid h-6 w-6 place-items-center rounded-full border border-line bg-surface text-muted opacity-0 shadow-soft transition hover:border-primary hover:text-primary group-hover/b:opacity-100"><Plus className="h-3.5 w-3.5" /></button>
+                    className="px-2 text-xs absolute -bottom-3.5 left-3 z-10 grid h-6  place-items-center rounded-full border border-line bg-surface text-muted opacity-0 shadow-soft transition hover:border-primary hover:text-primary group-hover/b:opacity-100">Insert</button>
                 </div>
               );
             })}
             <button type="button" onClick={() => setPalette(draft.blocks.length)}
               className="col-span-12 flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line py-6 text-sm text-muted transition hover:border-primary/50 hover:bg-primary/5 hover:text-primary">
-              <Plus className="h-4 w-4" />Add a block <kbd className="rounded border border-line px-1 font-mono text-[10px]">/</kbd></button>
+              Add a block <kbd className="rounded border border-line px-1 font-mono text-[10px]">/</kbd></button>
           </div>
         </div>
 
@@ -327,11 +324,11 @@ export function PageEditor({ pageId, version: v0, initial, hasDraft, draftNote, 
 
 function SaveState({ status }: { status: Status }) {
   const map: Record<Status, [React.ReactNode, string, string]> = {
-    saved: [<Check key="i" className="h-3.5 w-3.5" />, 'Draft saved', 'text-success'],
+    saved: [null, 'Draft saved', 'text-success'],
     dirty: [<span key="i" className="h-2 w-2 rounded-full bg-ochre" />, 'Unsaved changes', 'text-ochre'],
-    saving: [<Loader2 key="i" className="h-3.5 w-3.5 animate-spin" />, 'Saving…', 'text-muted'],
-    error: [<CircleAlert key="i" className="h-3.5 w-3.5" />, 'Not saved', 'text-danger'],
-    conflict: [<CircleAlert key="i" className="h-3.5 w-3.5" />, 'Edited elsewhere', 'text-danger'],
+    saving: [null, 'Saving…', 'text-muted'],
+    error: [null, 'Not saved', 'text-danger'],
+    conflict: [null, 'Edited elsewhere', 'text-danger'],
   };
   const [i, l, c] = map[status];
   return <span role="status" aria-live="polite" className={cn('ml-1 inline-flex items-center gap-1.5 text-xs transition-colors', c)}>{i}{l}</span>;
@@ -346,7 +343,7 @@ function Palette({ onPick, onClose }: { onPick: (t: BlockType) => void; onClose:
   return (
     <div className="fixed inset-0 z-50 grid place-items-start justify-center bg-[var(--overlay)] pt-[14vh] backdrop-blur-[2px] animate-fade-in" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div role="dialog" aria-label="Insert a block" className="w-[min(34rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-surface shadow-lift animate-pop">
-        <div className="flex items-center gap-2 border-b border-line px-4"><Search className="h-4 w-4 text-muted" />
+        <div className="flex items-center gap-2 border-b border-line px-4">
           <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setI(0); }} placeholder="Search blocks…" aria-label="Search blocks" className="h-12 flex-1 bg-transparent text-sm outline-none"
             onKeyDown={(e) => {
               if (e.key === 'ArrowDown') { e.preventDefault(); setI((x) => Math.min(items.length - 1, x + 1)); }
@@ -354,7 +351,7 @@ function Palette({ onPick, onClose }: { onPick: (t: BlockType) => void; onClose:
               if (e.key === 'Enter' && items[i]) { e.preventDefault(); onPick(items[i]); }
               if (e.key === 'Escape') onClose();
             }} />
-          <button type="button" onClick={onClose} aria-label="Close" className="text-muted hover:text-ink"><X className="h-4 w-4" /></button>
+          <button type="button" onClick={onClose} aria-label="Close" className="text-muted hover:text-ink">Close</button>
         </div>
         <div className="max-h-[55vh] overflow-y-auto p-2">
           {items.length === 0 && <p className="p-4 text-center text-sm text-muted">No block matches “{q}”.</p>}
@@ -369,7 +366,7 @@ function Palette({ onPick, onClose }: { onPick: (t: BlockType) => void; onClose:
                   return (
                     <button key={t} type="button" onClick={() => onPick(t)} onMouseEnter={() => setI(items.indexOf(t))}
                       className={cn('flex items-center gap-3 rounded-xl px-2.5 py-2 text-left transition', active ? 'bg-primary/8 ring-1 ring-primary/25' : 'hover:bg-surface-2')}>
-                      <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-lg border', g === 'Basic' ? 'border-line bg-surface-2 text-ink-2' : 'border-accent/30 bg-accent-soft text-accent')}><Icon className="h-4 w-4" /></span>
+                      <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-lg border', g === 'Basic' ? 'border-line bg-surface-2 text-ink-2' : 'border-accent/30 bg-accent-soft text-accent')}></span>
                       <span className="min-w-0"><span className="block text-sm font-medium text-ink">{BLOCK_TYPES[t].label}</span><span className="block truncate text-xs text-muted">{BLOCK_TYPES[t].hint}</span></span>
                     </button>
                   );
@@ -458,7 +455,7 @@ function BlockEditor({ b, selected, setP, ctx, groups, databases }: { b: Block; 
             : `${g ? g.code : 'All groups I can see'}${'limit' in p ? ` · up to ${p.limit}` : ''}${'days' in p ? ` · next ${p.days} days` : ''}`;
       return (
         <div className="flex h-full min-h-28 items-center gap-4 rounded-2xl border border-line bg-[repeating-linear-gradient(135deg,transparent_0_10px,rgba(200,100,59,.035)_10px_20px)] bg-surface px-5 py-4 shadow-soft">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"><Icon className="h-5 w-5" /></span>
+          
           <span className="min-w-0"><span className="block text-sm font-medium text-ink">{BLOCK_TYPES[b.type].label}</span>
             <span className="block text-xs text-muted">{summary}</span>
             <span className="mt-1 block text-[11px] text-muted/80">Live content — each visitor sees only what they are allowed to see. Use Preview to check it.</span></span>
@@ -479,14 +476,14 @@ function TableEditor({ rows, header, onChange, id }: { rows: string[][]; header:
             {Array.from({ length: cols }, (_, j) => (
               <td key={j} className="border-r border-line p-0 last:border-r-0"><input value={r[j] ?? ''} onChange={(e) => set(i, j, e.target.value)} aria-label={`Row ${i + 1}, column ${j + 1}`} className="w-full min-w-24 bg-transparent px-3 py-2 outline-none focus:bg-primary/5" /></td>
             ))}
-            <td className="w-7 p-0"><button type="button" onClick={() => onChange(rows.filter((_, a) => a !== i))} disabled={rows.length <= 1} aria-label={`Remove row ${i + 1}`} className="px-1 text-muted opacity-0 hover:text-danger group-hover/r:opacity-100 disabled:hidden"><X className="h-3.5 w-3.5" /></button></td>
+            <td className="w-7 p-0"><button type="button" onClick={() => onChange(rows.filter((_, a) => a !== i))} disabled={rows.length <= 1} aria-label={`Remove row ${i + 1}`} className="px-1 text-muted opacity-0 hover:text-danger group-hover/r:opacity-100 disabled:hidden">Remove</button></td>
           </tr>
         ))}</tbody>
       </table>
       <div className="flex gap-1 border-t border-line p-1.5">
-        <button type="button" className={btn('ghost', 'xs')} onClick={() => onChange([...rows, Array(cols).fill('')])} disabled={rows.length >= 60}><Plus className="h-3 w-3" />Row</button>
-        <button type="button" className={btn('ghost', 'xs')} onClick={() => onChange(rows.map((r) => [...Array.from({ length: cols }, (_, b) => r[b] ?? ''), '']))} disabled={cols >= 12}><Plus className="h-3 w-3" />Column</button>
-        <button type="button" className={btn('ghost', 'xs')} onClick={() => onChange(rows.map((r) => r.slice(0, cols - 1)))} disabled={cols <= 1}><Minus className="h-3 w-3" />Column</button>
+        <button type="button" className={btn('ghost', 'xs')} onClick={() => onChange([...rows, Array(cols).fill('')])} disabled={rows.length >= 60}>Row</button>
+        <button type="button" className={btn('ghost', 'xs')} onClick={() => onChange(rows.map((r) => [...Array.from({ length: cols }, (_, b) => r[b] ?? ''), '']))} disabled={cols >= 12}>Column</button>
+        <button type="button" className={btn('ghost', 'xs')} onClick={() => onChange(rows.map((r) => r.slice(0, cols - 1)))} disabled={cols <= 1}>Column</button>
       </div>
     </div>
   );
@@ -495,18 +492,18 @@ function TableEditor({ rows, header, onChange, id }: { rows: string[][]; header:
 function LinksEditor({ items, onChange, id }: { items: { label: string; url: string }[]; onChange: (items: { label: string; url: string }[], key?: string | null) => void; id: string }) {
   return (
     <div className="space-y-2 rounded-2xl border border-line bg-surface p-3 shadow-soft">
-      <div className="flex items-center gap-2 text-sm font-medium text-ink"><Link2 className="h-4 w-4 text-muted" />Links</div>
+      <div className="flex items-center gap-2 text-sm font-medium text-ink">Links</div>
       {items.map((it, i) => {
         const bad = it.url && !/^(https?:\/\/|mailto:|\/(?!\/))/i.test(it.url);
         return (
           <div key={i} className="flex gap-1.5">
             <Input value={it.label} onChange={(e) => onChange(items.map((x, a) => (a === i ? { ...x, label: e.target.value } : x)), `l:${id}:${i}`)} placeholder="Label" aria-label="Link label" className="h-8 flex-1 text-sm" />
             <Input value={it.url} onChange={(e) => onChange(items.map((x, a) => (a === i ? { ...x, url: e.target.value } : x)), `u:${id}:${i}`)} placeholder="https://…" aria-label="Link address" aria-invalid={!!bad} className={cn('h-8 flex-[1.4] text-sm', bad && 'border-danger')} />
-            <button type="button" onClick={() => onChange(items.filter((_, a) => a !== i))} aria-label="Remove link" className="px-1 text-muted hover:text-danger"><X className="h-3.5 w-3.5" /></button>
+            <button type="button" onClick={() => onChange(items.filter((_, a) => a !== i))} aria-label="Remove link" className="px-1 text-muted hover:text-danger">Remove</button>
           </div>
         );
       })}
-      <button type="button" className={btn('ghost', 'xs')} onClick={() => onChange([...items, { label: '', url: 'https://' }])} disabled={items.length >= 40}><Plus className="h-3 w-3" />Add link</button>
+      <button type="button" className={btn('ghost', 'xs')} onClick={() => onChange([...items, { label: '', url: 'https://' }])} disabled={items.length >= 40}>Add link</button>
       {items.some((it) => it.url && !/^(https?:\/\/|mailto:|\/(?!\/))/i.test(it.url)) && <p className="text-xs text-danger">Links must start with https://, mailto: or / — the page cannot be saved until they do.</p>}
     </div>
   );
@@ -552,8 +549,8 @@ function ImageEditor({ p, setP, ctx, id }: { p: BlockProps['image']; setP: SetP;
   return (
     <div className="space-y-3 rounded-2xl border-2 border-dashed border-line bg-surface-2/40 p-5 text-center"
       onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void upload(f); }}>
-      <ImageIcon className="mx-auto h-7 w-7 text-muted" />
-      <label className={cn(btn('secondary', 'sm'), 'cursor-pointer')}>{busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}Upload an image
+      
+      <label className={cn(btn('secondary', 'sm'), 'cursor-pointer')}>Upload an image
         <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} /></label>
       <p className="text-xs text-muted">or drop it here. It is stored in the repository with the same audience as this page.</p>
       <div className="relative mx-auto max-w-sm text-left">
@@ -628,7 +625,7 @@ function BlockSettings({ b, upd, setP, groups, databases, projects, folders, ctx
         <div><Label>Colour</Label><div className="grid grid-cols-4 gap-1">{['info', 'success', 'warning', 'accent'].map((t) => (
           <button key={t} type="button" onClick={() => setP({ tone: t })} aria-pressed={p.tone === t} className={cn('h-9 rounded-lg border text-xs capitalize', TONE_BG[t], p.tone === t && 'ring-2 ring-primary/50')}>{t}</button>))}</div></div>
         <div><Label>Icon</Label><div className="grid grid-cols-8 gap-1">{['', '💡', '⚠️', '✅', '📌', '👋', '🌱', '🔔'].map((i) => (
-          <button key={i || 'none'} type="button" onClick={() => setP({ icon: i })} aria-pressed={p.icon === i} aria-label={i || 'No icon'} className={cn('grid h-8 place-items-center rounded-lg border text-base', p.icon === i ? 'border-primary bg-primary/8' : 'border-transparent hover:bg-surface-2')}>{i || <X className="h-3 w-3 text-muted" />}</button>))}</div></div>
+          <button key={i || 'none'} type="button" onClick={() => setP({ icon: i })} aria-pressed={p.icon === i} aria-label={i || 'No icon'} className={cn('grid h-8 place-items-center rounded-lg border text-base', p.icon === i ? 'border-primary bg-primary/8' : 'border-transparent hover:bg-surface-2')}>{i || null}</button>))}</div></div>
       </>}
       {b.type === 'table' && <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" checked={p.header as boolean} onChange={(e) => setP({ header: e.target.checked })} className="accent-[var(--primary)]" />First row is a header</label>}
       {b.type === 'image' && <>

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Save, UserPlus, Trash, Check } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { ActionForm, ActionButton, Dialog, SubmitButton } from '@/components/ui-client';
 import { PeoplePicker } from '@/components/resource-client';
 import { Field, Input, Select, Textarea, Avatar, btn } from '@/components/ui';
@@ -36,7 +36,7 @@ export function WorkspaceForm({ groupId, v, admin }: { groupId: string; admin: b
           {SWATCHES.map((c) => (
             <button key={c} type="button" onClick={() => setColor(c)} aria-label={`Colour ${c}`} aria-pressed={color.toLowerCase() === c.toLowerCase()}
               className={cn('grid h-8 w-8 place-items-center rounded-full transition', color.toLowerCase() === c.toLowerCase() && 'ring-2 ring-offset-2 ring-offset-surface')} style={{ background: c, ['--tw-ring-color' as string]: c }}>
-              {color.toLowerCase() === c.toLowerCase() && <Check className="h-4 w-4 text-white" />}
+              {color.toLowerCase() === c.toLowerCase() && null}
             </button>
           ))}
           <label className="ml-2 flex items-center gap-2 text-xs text-muted">Custom <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-10 cursor-pointer rounded border border-line bg-transparent" /></label>
@@ -61,7 +61,7 @@ export function WorkspaceForm({ groupId, v, admin }: { groupId: string; admin: b
       <Field label="Default visibility for new items" className="max-w-sm">
         <Select name="default_visibility" defaultValue={v.defaultVisibility}><option value="group">Group members</option><option value="action">Whole Action</option><option value="private">Private to the author</option></Select>
       </Field>
-      <div className="flex justify-end border-t border-line pt-4"><SubmitButton><Save className="h-4 w-4" />Save workspace</SubmitButton></div>
+      <div className="flex justify-end border-t border-line pt-4"><SubmitButton>Save workspace</SubmitButton></div>
     </ActionForm>
   );
 }
@@ -70,7 +70,7 @@ export function AddMembers({ groupId, canLead }: { groupId: string; canLead: boo
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen} title="Add members" description="People must already have an account. To bring in someone new, ask an administrator to send an invitation."
-      trigger={<button className={btn('primary', 'sm')}><UserPlus className="h-4 w-4" />Add members</button>}>
+      trigger={<button className={btn('primary', 'sm')}>Add members</button>}>
       <ActionForm action={addMembers.bind(null, groupId)} onSuccess={() => setOpen(false)} className="space-y-3">
         <Field label="People"><PeoplePicker name="people" /></Field>
         <Field label="Role"><Select name="role" defaultValue="member"><option value="member">Member</option><option value="observer">Observer (read-only participation)</option>{canLead && <><option value="co_leader">Co-leader</option><option value="leader">Leader</option></>}</Select></Field>
@@ -96,7 +96,7 @@ export function MemberRow({ groupId, m, canLead, self }: { groupId: string; canL
         <Input name="responsibilities" defaultValue={m.responsibilities ?? ''} placeholder="Responsibilities" aria-label={`Responsibilities of ${m.name}`} className="h-9 w-56" />
         <SubmitButton size="sm" variant="secondary">Save</SubmitButton>
       </ActionForm>
-      {!locked && !self && <ActionButton action={removeMember.bind(null, groupId, m.userId)} variant="danger-ghost" size="sm" confirm={`Remove ${m.name} from the group? They keep access to items shared with them individually.`} title="Remove from group"><Trash className="h-4 w-4" /></ActionButton>}
+      {!locked && !self && <ActionButton action={removeMember.bind(null, groupId, m.userId)} variant="danger-ghost" size="sm" confirm={`Remove ${m.name} from the group? They keep access to items shared with them individually.`} title="Remove from group">Remove</ActionButton>}
     </li>
   );
 }

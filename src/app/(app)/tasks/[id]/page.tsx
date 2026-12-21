@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronRight, ListChecks, Link2, GitBranch, MessageSquare, Repeat } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { getResource, touchView } from '@/lib/resources';
@@ -52,7 +51,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
     <div className="mx-auto max-w-6xl">
       <nav className="mb-3 flex items-center gap-1 text-xs text-muted">
         <Link href={r.groupSlug ? `/wg/${r.groupSlug}/tasks` : '/tasks'} className="hover:text-ink">{r.groupCode ? `${r.groupCode} tasks` : 'Tasks'}</Link>
-        {t.parentTaskId && <><ChevronRight className="h-3 w-3" /><Link href={`/tasks/${t.parentTaskId}`} className="hover:text-ink">{t.parentTitle}</Link></>}
+        {t.parentTaskId && <><Link href={`/tasks/${t.parentTaskId}`} className="hover:text-ink">{t.parentTitle}</Link></>}
       </nav>
       <header className="mb-6 animate-rise">
         <div className="flex items-start gap-3">
@@ -62,7 +61,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
           <GroupTag code={r.groupCode} color={r.groupColor} />
           <VisibilityBadge visibility={r.visibility} groups={ctx.sharedCodes} />
-          {t.recurrence && <Badge tone="info"><Repeat className="h-3 w-3" />Repeats {t.recurrence}</Badge>}
+          {t.recurrence && <Badge tone="info">Repeats {t.recurrence}</Badge>}
           {t.completedAt && <span>Completed {ago(t.completedAt)} by {t.completedByName}</span>}
           <span>Created by {r.createdByName} {ago(r.createdAt)}</span>
         </div>
@@ -75,29 +74,29 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
             values={{ status: t.taskStatus, priority: t.priority, start: t.startDate, due: t.dueDate, recurrence: t.recurrence, responsible: t.responsibleId ? { id: t.responsibleId, name: t.responsibleName ?? '' } : null,
               assignees: d.assignees, deliverableId: t.deliverableId, milestoneId: t.milestoneId }} targets={d.targets} />
           <Card>
-            <CardHeader title="Checklist" icon={<ListChecks />} />
+            <CardHeader title="Checklist" />
             <div className="px-5 pb-5"><Checklist id={id} items={t.checklist} canEdit={canEdit} /></div>
           </Card>
           <Card>
-            <CardHeader title="Sub-tasks" icon={<GitBranch />} action={canEdit ? <NewTaskButton label="Add sub-task" groups={u.groups.map((g) => ({ id: g.groupId, code: g.code, name: g.name }))} defaultGroup={r.ownerGroupId} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items} projects={[]} parentId={id} /> : undefined} />
+            <CardHeader title="Sub-tasks" action={canEdit ? <NewTaskButton label="Add sub-task" groups={u.groups.map((g) => ({ id: g.groupId, code: g.code, name: g.name }))} defaultGroup={r.ownerGroupId} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items} projects={[]} parentId={id} /> : undefined} />
             <ul className="px-3 pb-3">
               {d.subtasks.length === 0 && <li className="px-2 pb-2 text-sm text-muted">No sub-tasks.</li>}
               {d.subtasks.map((s) => <li key={s.id} className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-surface-2"><TaskStatusDot id={s.id} status={s.taskStatus} color={settings.task_statuses.items.find((x) => x.key === s.taskStatus)?.color ?? '#999'} canEdit={s.level >= 3} /><Link href={`/tasks/${s.id}`} className="text-sm text-ink hover:underline">{s.title}</Link></li>)}
             </ul>
           </Card>
-          <Card><CardHeader title="Discussion" icon={<MessageSquare />} /><div className="px-5 pb-5"><CommentsPanel resourceId={id} comments={ctx.comments} canComment={r.level >= 2} userId={u.id} canResolveAll={canEdit} /></div></Card>
+          <Card><CardHeader title="Discussion" /><div className="px-5 pb-5"><CommentsPanel resourceId={id} comments={ctx.comments} canComment={r.level >= 2} userId={u.id} canResolveAll={canEdit} /></div></Card>
         </div>
         <aside className="space-y-5">
           <Card>
-            <CardHeader title="Dependencies" icon={<Link2 />} subtitle="A task cannot be completed while work it depends on is unfinished." />
+            <CardHeader title="Dependencies" subtitle="A task cannot be completed while work it depends on is unfinished." />
             <div className="px-4 pb-4"><Dependencies id={id} canEdit={canEdit} deps={d.deps} /></div>
           </Card>
           {(t.originId || t.deliverableId || t.milestoneId || t.projectTitle) && (
             <Card className="space-y-2 p-4 text-sm">
-              {t.originId && t.originKind && <div className="flex items-center gap-2"><KindIcon kind={t.originKind} className="h-4 w-4 text-muted" /><span className="text-muted">From</span><Link href={resourceHref(t.originKind, t.originId)} className="truncate text-primary hover:underline">{t.originTitle}</Link></div>}
-              {t.deliverableId && <div className="flex items-center gap-2"><KindIcon kind="deliverable" className="h-4 w-4 text-muted" /><span className="text-muted">Deliverable</span><Link href={`/deliverables/${t.deliverableId}`} className="truncate text-primary hover:underline">{t.deliverableTitle}</Link></div>}
-              {t.milestoneId && <div className="flex items-center gap-2"><KindIcon kind="milestone" className="h-4 w-4 text-muted" /><span className="text-muted">Milestone</span><span className="truncate">{t.milestoneTitle}</span></div>}
-              {t.projectTitle && <div className="flex items-center gap-2"><KindIcon kind="project" className="h-4 w-4 text-muted" /><span className="text-muted">Project</span><Link href={`/projects/${r.projectId}`} className="truncate text-primary hover:underline">{t.projectTitle}</Link></div>}
+              {t.originId && t.originKind && <div className="flex items-center gap-2"><span className="text-muted">From</span><Link href={resourceHref(t.originKind, t.originId)} className="truncate text-primary hover:underline">{t.originTitle}</Link></div>}
+              {t.deliverableId && <div className="flex items-center gap-2"><span className="text-muted">Deliverable</span><Link href={`/deliverables/${t.deliverableId}`} className="truncate text-primary hover:underline">{t.deliverableTitle}</Link></div>}
+              {t.milestoneId && <div className="flex items-center gap-2"><span className="text-muted">Milestone</span><span className="truncate">{t.milestoneTitle}</span></div>}
+              {t.projectTitle && <div className="flex items-center gap-2"><span className="text-muted">Project</span><Link href={`/projects/${r.projectId}`} className="truncate text-primary hover:underline">{t.projectTitle}</Link></div>}
             </Card>
           )}
           <Card><CardHeader title="Related" /><div className="px-4 pb-4"><LinksPanel id={id} canEdit={canEdit} links={ctx.links} /></div></Card>

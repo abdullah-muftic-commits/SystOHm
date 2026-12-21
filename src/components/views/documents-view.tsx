@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { FileText, Plus, Upload } from 'lucide-react';
 import type { CurrentUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { DOC_STATUS } from '@/lib/queries';
@@ -45,7 +44,7 @@ export async function DocumentsView({ u, groupId, base, sp }: { u: CurrentUser; 
         </form>
         <div className="flex gap-2">
           <ImportDocument groupId={groupId} />
-          <LinkButton href={`/docs/new${groupId ? `?group=${groupId}` : ''}`} variant="primary" size="sm"><Plus className="h-4 w-4" />New document</LinkButton>
+          <LinkButton href={`/docs/new${groupId ? `?group=${groupId}` : ''}`} variant="primary" size="sm">New document</LinkButton>
         </div>
       </div>
       <div className="flex flex-wrap gap-1.5 text-xs">
@@ -53,15 +52,14 @@ export async function DocumentsView({ u, groupId, base, sp }: { u: CurrentUser; 
         {Object.entries(DOC_STATUS).map(([k, v]) => <Link key={k} href={qs({ status: k })} className={cn('rounded-sm border px-2.5 py-0.5 transition-colors duration-200 ease-out', status === k ? 'border-primary bg-primary text-primary-fg' : 'border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink')}>{v.label}</Link>)}
       </div>
       {rows.length === 0 ? (
-        <EmptyState icon={<FileText />} title={q || status || scope !== 'all' ? 'No documents match these filters' : 'No documents yet'}
-          action={<LinkButton href={`/docs/new${groupId ? `?group=${groupId}` : ''}`} variant="primary" size="sm"><Plus className="h-4 w-4" />Start from a template</LinkButton>}>
+        <EmptyState title={q || status || scope !== 'all' ? 'No documents match these filters' : 'No documents yet'}
+          action={<LinkButton href={`/docs/new${groupId ? `?group=${groupId}` : ''}`} variant="primary" size="sm">Start from a template</LinkButton>}>
           Documents are edited together in real time, with comments, suggestions and versions.
         </EmptyState>
       ) : (
         <Card className="divide-y divide-line overflow-hidden">
           {rows.map((d) => (
             <Link key={d.id} href={`/docs/${d.id}`} className="group flex items-center gap-4 px-4 py-3 transition hover:bg-surface-2/70">
-              <span className="flex h-10 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-muted shadow-sm transition group-hover:-rotate-3 group-hover:text-accent"><FileText className="h-4 w-4" /></span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium text-ink">{d.title}</span>
                 <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
@@ -81,7 +79,7 @@ export async function DocumentsView({ u, groupId, base, sp }: { u: CurrentUser; 
           ))}
         </Card>
       )}
-      <p className="flex items-center gap-1.5 text-xs text-muted"><Upload className="h-3.5 w-3.5" />Word, Markdown and HTML files can be imported as editable documents. Other files (PDF, spreadsheets, data) belong in the repository.</p>
+      <p className="flex items-center gap-1.5 text-xs text-muted">Word, Markdown and HTML files can be imported as editable documents. Other files (PDF, spreadsheets, data) belong in the repository.</p>
     </div>
   );
 }

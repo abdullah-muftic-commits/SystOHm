@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Popover as Pop } from 'radix-ui';
-import { Check, Pencil, ExternalLink, FileText, Lock, Search, X, Plus, Type, AlignLeft, Hash, Calendar, CheckSquare, CircleDot, Tags, Users, Paperclip, Flag, Link2, Globe, Sigma } from 'lucide-react';
+import { Search, Type, AlignLeft, Hash, Calendar, CheckSquare, CircleDot, Tags, Users, Paperclip, Flag, Link2, Globe, Sigma } from 'lucide-react';
 import { Avatar } from '@/components/ui';
 import { renderMarkdown } from '@/lib/markdown-core';
 import { formatNumber, valueOf, type DateValue, type DbRecord, type Field, type FieldType, type Lookups } from '@/lib/database-model';
@@ -18,11 +18,11 @@ export function Chip({ label, color, onRemove }: { label: string; color?: string
     <span className="inline-flex max-w-full items-center gap-1 truncate rounded-md px-1.5 py-0.5 text-xs font-medium"
       style={color ? { background: `${color}1f`, color: `color-mix(in oklab, ${color} 45%, var(--text))`, boxShadow: `inset 0 0 0 1px ${color}33` } : undefined}>
       <span className="truncate">{label}</span>
-      {onRemove && <button type="button" onClick={(e) => { e.stopPropagation(); onRemove(); }} aria-label={`Remove ${label}`} className="opacity-60 hover:opacity-100"><X className="h-3 w-3" /></button>}
+      {onRemove && <button type="button" onClick={(e) => { e.stopPropagation(); onRemove(); }} aria-label={`Remove ${label}`} className="opacity-60 hover:opacity-100">Remove</button>}
     </span>
   );
 }
-const Restricted = () => <span className="inline-flex items-center gap-1 text-xs text-muted" title="You do not have access to this item"><Lock className="h-3 w-3" />restricted</span>;
+const Restricted = () => <span className="inline-flex items-center gap-1 text-xs text-muted" title="You do not have access to this item">restricted</span>;
 
 const fmtDate = (s: string) => { const d = new Date(s.length === 10 ? `${s}T00:00:00` : s); return Number.isNaN(d.getTime()) ? s : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
 export function dateLabel(v: DateValue | null | undefined) { return v?.start ? `${fmtDate(v.start)}${v.end && v.end !== v.start ? ` → ${fmtDate(v.end)}` : ''}` : ''; }
@@ -38,20 +38,20 @@ export function ValueView({ f, r, fields, lk, compact, inert }: { f: Field; r: D
       : <div className="prose-sc max-w-none text-sm" dangerouslySetInnerHTML={{ __html: renderMarkdown(String(v)) }} />;
     case 'number': return <span className="tabular-nums">{formatNumber(f, v)}</span>;
     case 'date': return <span className="whitespace-nowrap">{dateLabel(v as DateValue)}</span>;
-    case 'checkbox': return v ? <span className="grid h-4 w-4 place-items-center rounded bg-primary text-primary-fg"><Check className="h-3 w-3" /></span> : null;
+    case 'checkbox': return v ? <span className="grid h-4 w-4 place-items-center rounded bg-primary text-primary-fg"></span> : null;
     case 'select': { const o = f.options?.find((x) => x.id === v); return o ? <Chip label={o.label} color={o.color} /> : null; }
     case 'multi_select': return <span className="flex flex-wrap gap-1">{(v as string[]).map((id) => { const o = f.options?.find((x) => x.id === id); return o ? <Chip key={id} label={o.label} color={o.color} /> : null; })}</span>;
     case 'member': return <span className="flex flex-wrap gap-1.5">{(v as string[]).map((id) => lk.people[id] ? <span key={id} className="inline-flex items-center gap-1 text-xs"><Avatar id={id} name={lk.people[id]} size={18} />{(!compact || (v as string[]).length === 1) && <span className="truncate">{lk.people[id]}</span>}</span> : <Restricted key={id} />)}</span>;
     case 'group': return <span className="flex flex-wrap gap-1">{(v as string[]).map((id) => lk.groups[id] ? <Chip key={id} label={lk.groups[id].code} color={lk.groups[id].color} /> : <Restricted key={id} />)}</span>;
     case 'file': return <span className="flex flex-wrap gap-1">{(v as string[]).map((id) => lk.files[id]
-      ? inert ? <span key={id} className="inline-flex max-w-[12rem] items-center gap-1 truncate rounded-md bg-surface-2 px-1.5 py-0.5 text-xs text-ink"><FileText className="h-3 w-3 shrink-0" /><span className="truncate">{lk.files[id]}</span></span>
-      : <Link key={id} href={`/files/${id}`} onClick={(e) => e.stopPropagation()} className="inline-flex max-w-[12rem] items-center gap-1 truncate rounded-md bg-surface-2 px-1.5 py-0.5 text-xs text-ink hover:underline"><FileText className="h-3 w-3 shrink-0" /><span className="truncate">{lk.files[id]}</span></Link>
+      ? inert ? <span key={id} className="inline-flex max-w-[12rem] items-center gap-1 truncate rounded-md bg-surface-2 px-1.5 py-0.5 text-xs text-ink"><span className="truncate">{lk.files[id]}</span></span>
+      : <Link key={id} href={`/files/${id}`} onClick={(e) => e.stopPropagation()} className="inline-flex max-w-[12rem] items-center gap-1 truncate rounded-md bg-surface-2 px-1.5 py-0.5 text-xs text-ink hover:underline"><span className="truncate">{lk.files[id]}</span></Link>
       : <Restricted key={id} />)}</span>;
-    case 'relation': return <span className="flex flex-wrap gap-1">{(v as string[]).map((id) => lk.records[id] ? <span key={id} className="inline-flex max-w-[12rem] items-center gap-1 truncate rounded-md border border-line px-1.5 py-0.5 text-xs"><Link2 className="h-3 w-3 shrink-0 text-muted" />{lk.records[id]}</span> : <Restricted key={id} />)}</span>;
+    case 'relation': return <span className="flex flex-wrap gap-1">{(v as string[]).map((id) => lk.records[id] ? <span key={id} className="inline-flex max-w-[12rem] items-center gap-1 truncate rounded-md border border-line px-1.5 py-0.5 text-xs">{lk.records[id]}</span> : <Restricted key={id} />)}</span>;
     case 'url': {
       const s = String(v); const doi = s.match(/doi\.org\/(10\..+)$/i);
       if (inert) return <span className="inline-flex max-w-full items-center gap-1 truncate text-primary">{doi ? `doi:${doi[1]}` : s.replace(/^https?:\/\//, '')}</span>;
-      return <a href={s} target="_blank" rel="noopener noreferrer nofollow" onClick={(e) => e.stopPropagation()} className="inline-flex max-w-full items-center gap-1 truncate text-primary hover:underline">{doi ? `doi:${doi[1]}` : s.replace(/^https?:\/\//, '')}<ExternalLink className="h-3 w-3 shrink-0" /></a>;
+      return <a href={s} target="_blank" rel="noopener noreferrer nofollow" onClick={(e) => e.stopPropagation()} className="inline-flex max-w-full items-center gap-1 truncate text-primary hover:underline">{doi ? `doi:${doi[1]}` : s.replace(/^https?:\/\//, '')}</a>;
     }
     case 'formula': return v === '#ERROR' ? <span className="text-xs text-danger" title="The formula could not be calculated">#ERROR</span>
       : <span className="tabular-nums text-ink-2">{typeof v === 'number' ? v.toLocaleString('en-GB', { maximumFractionDigits: 2 }) : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : Array.isArray(v) ? v.join(', ') : String(v)}</span>;
@@ -84,14 +84,14 @@ function MultiPicker({ selected, onChange, options, remote, placeholder, render,
   return (
     <div className="w-72">
       {selected.length > 0 && <div className="flex flex-wrap gap-1 border-b border-line p-2">{selected.map((id) => <span key={id} className="inline-flex items-center gap-1 rounded-md bg-surface-2 px-1.5 py-0.5 text-xs">{render ? render(id) : options.find((o) => o.id === id)?.label ?? id}
-        <button type="button" onClick={() => toggle(id)} aria-label="Remove" className="text-muted hover:text-danger"><X className="h-3 w-3" /></button></span>)}</div>}
-      <div className="flex items-center gap-2 border-b border-line px-2.5"><Search className="h-3.5 w-3.5 text-muted" />
+        <button type="button" onClick={() => toggle(id)} aria-label="Remove" className="text-muted hover:text-danger">Remove</button></span>)}</div>}
+      <div className="flex items-center gap-2 border-b border-line px-2.5">
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="h-9 flex-1 bg-transparent text-sm outline-none" /></div>
       <ul className="max-h-64 overflow-y-auto p-1">
         {list.length === 0 && <li className="px-2 py-3 text-center text-xs text-muted">{search && !q ? 'Type to search' : 'Nothing found'}</li>}
         {list.map((o) => (
           <li key={o.id}><button type="button" onClick={() => toggle(o.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-surface-2">
-            <span className={cn('grid h-4 w-4 shrink-0 place-items-center rounded border', selected.includes(o.id) ? 'border-primary bg-primary text-primary-fg' : 'border-line-strong')}>{selected.includes(o.id) && <Check className="h-3 w-3" />}</span>
+            <span className={cn('grid h-4 w-4 shrink-0 place-items-center rounded border', selected.includes(o.id) ? 'border-primary bg-primary text-primary-fg' : 'border-line-strong')}>{selected.includes(o.id) && null}</span>
             {o.color ? <Chip label={o.label} color={o.color} /> : <span className="min-w-0 flex-1 truncate">{o.label}</span>}
             {o.sub && <span className="ml-auto truncate text-xs text-muted">{o.sub}</span>}
           </button></li>
@@ -135,13 +135,13 @@ export function ValueEditor({ f, value, lk, groups, relationOptions, onCommit, o
       const opts = (f.options ?? []).filter((o) => o.label.toLowerCase().includes(String(q).toLowerCase()));
       return (
         <div className="w-64">
-          <div className="flex items-center gap-2 border-b border-line px-2.5"><Search className="h-3.5 w-3.5 text-muted" /><input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find or create an option" aria-label="Find an option" className="h-9 flex-1 bg-transparent text-sm outline-none"
+          <div className="flex items-center gap-2 border-b border-line px-2.5"><input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find or create an option" aria-label="Find an option" className="h-9 flex-1 bg-transparent text-sm outline-none"
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (opts[0]) onCommit(opts[0].id); else if (q && addOption) { const id = addOption(q); if (id) onCommit(id); } } }} /></div>
           <ul className="max-h-64 overflow-y-auto p-1">
             {value != null && <li><button type="button" onClick={() => onCommit(null)} className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-muted hover:bg-surface-2">Clear</button></li>}
-            {opts.map((o) => <li key={o.id}><button type="button" onClick={() => onCommit(o.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-2"><Chip label={o.label} color={o.color} />{value === o.id && <Check className="ml-auto h-3.5 w-3.5 text-primary" />}</button></li>)}
+            {opts.map((o) => <li key={o.id}><button type="button" onClick={() => onCommit(o.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-2"><Chip label={o.label} color={o.color} />{value === o.id && null}</button></li>)}
             {q && !opts.some((o) => o.label.toLowerCase() === String(q).toLowerCase()) && addOption && (
-              <li><button type="button" onClick={() => { const id = addOption(String(q)); if (id) onCommit(id); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-primary hover:bg-surface-2"><Plus className="h-3.5 w-3.5" />Create “{q}”</button></li>
+              <li><button type="button" onClick={() => { const id = addOption(String(q)); if (id) onCommit(id); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-primary hover:bg-surface-2">Create “{q}”</button></li>
             )}
           </ul>
         </div>
@@ -185,7 +185,7 @@ export function EditableCell({ f, r, fields, lk, editable, groups, relationOptio
   const linkView = hasLink ? <ValueView f={f} r={r} fields={fields} lk={lk} compact /> : null;
   const pencil = (props: React.ComponentProps<'button'>) => (
     <button type="button" aria-label={`Edit ${f.name}`} {...props}
-      className="ml-auto grid h-6 w-6 shrink-0 place-items-center rounded-sm text-muted opacity-0 transition-opacity hover:bg-surface-2 hover:text-ink focus-visible:opacity-100 group-hover/cell:opacity-100"><Pencil className="h-3 w-3" /></button>
+      className="px-2 text-xs ml-auto grid h-6  shrink-0 place-items-center rounded-sm text-muted opacity-0 transition-opacity hover:bg-surface-2 hover:text-ink focus-visible:opacity-100 group-hover/cell:opacity-100">Edit</button>
   );
   if (!editable || f.type === 'formula') return <div className={cn('flex min-h-8 items-center overflow-hidden px-2 py-1 text-sm', className)}><ValueView f={f} r={r} fields={fields} lk={lk} compact /></div>;
   if (f.type === 'checkbox') return <div className={cn('flex min-h-8 items-center px-2', className)}><ValueEditor f={f} value={r.values[f.id]} lk={lk} groups={groups} relationOptions={relationOptions} onCommit={onCommit} /></div>;

@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
 import { ActionForm, Dialog, SubmitButton } from '@/components/ui-client';
 import { PeoplePicker } from '@/components/resource-client';
 import { Field, Input, Select, Textarea, btn } from '@/components/ui';
@@ -12,7 +11,7 @@ export function NewProjectButton({ groups, allGroups, defaultGroup, openInitiall
   const [shared, setShared] = useState<string[]>([]);
   return (
     <Dialog open={open} onOpenChange={setOpen} wide title="New project" description="A project gives a team its own tasks, documents and members. Share it with other groups to create an intergroup project space."
-      trigger={<button className={btn('primary', 'sm')}><Plus className="h-4 w-4" />New project</button>}>
+      trigger={<button className={btn('primary', 'sm')}>New project</button>}>
       <ActionForm action={createProject} className="space-y-3">
         <Field label="Name" required><Input name="title" required autoFocus /></Field>
         <Field label="Purpose"><Textarea name="description" className="min-h-16" /></Field>

@@ -1,6 +1,5 @@
 'use client';
 import { useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ChevronDown, ChevronLeft, ChevronRight, EyeOff, Filter as FilterIcon, GripVertical, Maximize2, Pencil, Plus, CalendarDays } from 'lucide-react';
 import { Menu, MenuItem, MenuSeparator } from '@/components/ui-client';
 import { btn } from '@/components/ui';
 import { TITLE_FIELD, opsFor, valueOf, type DateValue, type DbRecord, type Field } from '@/lib/database-model';
@@ -25,11 +24,11 @@ function GroupHeader({ g, field, open, onToggle, onAdd }: { g: Grouped[number]; 
   return (
     <div className="flex items-center gap-2 py-2">
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex items-center gap-1.5 rounded-md px-1 text-sm font-medium text-ink hover:bg-surface-2">
-        <ChevronDown className={cn('h-4 w-4 text-muted transition-transform', !open && '-rotate-90')} />
+        
         {g.color ? <Chip label={g.label} color={g.color} /> : <span className={cn(!g.key && 'text-muted')}>{g.label}</span>}
         <span className="text-xs tabular-nums text-muted">{g.records.length}</span>
       </button>
-      {onAdd && field && <button type="button" onClick={onAdd} className="rounded-md p-1 text-muted opacity-60 hover:bg-surface-2 hover:opacity-100" aria-label={`New record in ${g.label}`}><Plus className="h-3.5 w-3.5" /></button>}
+      {onAdd && field && <button type="button" onClick={onAdd} className="rounded-md p-1 text-muted opacity-60 hover:bg-surface-2 hover:opacity-100" aria-label={`New record in ${g.label}`}>{`New record in ${g.label}`}</button>}
     </div>
   );
 }
@@ -74,14 +73,14 @@ export function TableView({ ctx, records, groups }: { ctx: DbCtx; records: DbRec
           <div role="columnheader" key={f.id} style={{ width: w(f) }} className="group/h relative shrink-0 border-r border-line/60 last:border-r-0">
             <Menu align="start" trigger={
               <button type="button" className="flex h-9 w-full items-center gap-1.5 px-2 text-left hover:bg-surface-3/60" title={f.description || undefined}>
-                <Icon className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{f.name}</span>
-                {sort && (sort.dir === 'asc' ? <ArrowUp className="h-3 w-3 text-primary" /> : <ArrowDown className="h-3 w-3 text-primary" />)}
+                <span className="truncate">{f.name}</span>
+                {sort && (sort.dir === 'asc' ? null : null)}
               </button>}>
-              <MenuItem icon={<ArrowUp />} onSelect={() => ctx.updateView({ sorts: [{ fieldId: f.id, dir: 'asc' }] })}>Sort ascending</MenuItem>
-              <MenuItem icon={<ArrowDown />} onSelect={() => ctx.updateView({ sorts: [{ fieldId: f.id, dir: 'desc' }] })}>Sort descending</MenuItem>
-              <MenuItem icon={<FilterIcon />} onSelect={() => ctx.updateView({ filters: [...view.filters, { fieldId: f.id, op: opsFor(f.type)[0].op, value: null }] })}>Filter by this field</MenuItem>
-              {f.id !== TITLE_FIELD && <MenuItem icon={<EyeOff />} onSelect={() => ctx.updateView({ visible: shown.filter((x) => x.id !== f.id).map((x) => x.id) })}>Hide in this view</MenuItem>}
-              {ctx.canSchema && ctx.editField && <><MenuSeparator /><MenuItem icon={<Pencil />} onSelect={() => ctx.editField!(f.id)}>Edit field…</MenuItem></>}
+              <MenuItem onSelect={() => ctx.updateView({ sorts: [{ fieldId: f.id, dir: 'asc' }] })}>Sort ascending</MenuItem>
+              <MenuItem onSelect={() => ctx.updateView({ sorts: [{ fieldId: f.id, dir: 'desc' }] })}>Sort descending</MenuItem>
+              <MenuItem onSelect={() => ctx.updateView({ filters: [...view.filters, { fieldId: f.id, op: opsFor(f.type)[0].op, value: null }] })}>Filter by this field</MenuItem>
+              {f.id !== TITLE_FIELD && <MenuItem onSelect={() => ctx.updateView({ visible: shown.filter((x) => x.id !== f.id).map((x) => x.id) })}>Hide in this view</MenuItem>}
+              {ctx.canSchema && ctx.editField && <><MenuSeparator /><MenuItem onSelect={() => ctx.editField!(f.id)}>Edit field…</MenuItem></>}
             </Menu>
             {!ctx.compact && <div role="separator" aria-orientation="vertical" aria-label={`Resize ${f.name}`} onPointerDown={(e) => startResize(f, e)} onDoubleClick={() => { setWidths((s) => { const n = { ...s }; delete n[f.id]; return n; }); const nw = { ...(view.widths ?? {}) }; delete nw[f.id]; ctx.updateView({ widths: nw }); }}
               className="absolute -right-1 top-0 z-10 h-full w-2 cursor-col-resize opacity-0 transition group-hover/h:opacity-100"><div className="mx-auto h-full w-0.5 bg-primary/60" /></div>}
@@ -106,7 +105,7 @@ export function TableView({ ctx, records, groups }: { ctx: DbCtx; records: DbRec
         drag?.over === r.id && (drag.after ? 'shadow-[inset_0_-2px_0_var(--primary)]' : 'shadow-[inset_0_2px_0_var(--primary)]'))}>
       {editable && (
         <div role="cell" className="flex w-9 shrink-0 items-center justify-center gap-0.5">
-          {canReorder && <GripVertical className="absolute -left-0.5 h-3.5 w-3.5 cursor-grab text-muted opacity-0 group-hover/r:opacity-100" aria-hidden />}
+          {canReorder && null}
           <input type="checkbox" aria-label={`Select ${titleOf(r)}`} checked={ctx.selected.has(r.id)} onChange={() => { const s = new Set(ctx.selected); if (s.has(r.id)) s.delete(r.id); else s.add(r.id); ctx.setSelected(s); }} className="h-3.5 w-3.5 accent-[var(--primary)]" />
         </div>
       )}
@@ -115,7 +114,7 @@ export function TableView({ ctx, records, groups }: { ctx: DbCtx; records: DbRec
           <EditableCell f={f} r={r} fields={ctx.fields} lk={ctx.lk} editable={editable} groups={ctx.groups} relationOptions={ctx.relationOptions(f)}
             addOption={ctx.canSchema ? (l) => ctx.addOption(f.id, l) : undefined} onCommit={(v, l) => ctx.commit(r.id, f.id, v, l)} />
           {f.id === TITLE_FIELD && <button type="button" onClick={() => ctx.open(r.id)} aria-label={`Open ${titleOf(r)}`}
-            className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] text-muted opacity-0 shadow-sm transition hover:text-ink focus:opacity-100 group-hover/r:opacity-100"><Maximize2 className="h-3 w-3" />Open</button>}
+            className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] text-muted opacity-0 shadow-sm transition hover:text-ink focus:opacity-100 group-hover/r:opacity-100">Open</button>}
         </div>
       ))}
       <div role="cell" className="w-10 shrink-0" />
@@ -126,7 +125,7 @@ export function TableView({ ctx, records, groups }: { ctx: DbCtx; records: DbRec
     <div role="row" className="flex border-b border-line/70">
       {editable && <div className="w-9 shrink-0" aria-hidden />}
       {editable
-        ? <div role="cell" className="flex flex-1"><button type="button" onClick={() => ctx.create(values, list.at(-1)?.id ?? null)} className="flex h-9 flex-1 items-center gap-1.5 px-2 text-sm text-muted hover:bg-surface-2 hover:text-ink"><Plus className="h-4 w-4" />New record</button></div>
+        ? <div role="cell" className="flex flex-1"><button type="button" onClick={() => ctx.create(values, list.at(-1)?.id ?? null)} className="flex h-9 flex-1 items-center gap-1.5 px-2 text-sm text-muted hover:bg-surface-2 hover:text-ink">New record</button></div>
         : <div role="cell" className="h-2 flex-1" />}
     </div>
   );
@@ -191,7 +190,7 @@ export function BoardView({ ctx, groups }: { ctx: DbCtx; groups: Grouped }) {
           <header className="mb-2 flex items-center gap-2 px-1">
             {g.color ? <Chip label={g.label} color={g.color} /> : <span className="text-sm font-medium text-ink-2">{g.label}</span>}
             <span className="text-xs tabular-nums text-muted">{g.records.length}</span>
-            {ctx.editable && <button type="button" onClick={() => ctx.create(groupValue(gf, g.key), g.records.at(-1)?.id ?? null)} className="ml-auto rounded-md p-1 text-muted hover:bg-surface-3 hover:text-ink" aria-label={`New record in ${g.label}`}><Plus className="h-4 w-4" /></button>}
+            {ctx.editable && <button type="button" onClick={() => ctx.create(groupValue(gf, g.key), g.records.at(-1)?.id ?? null)} className="ml-auto rounded-md p-1 text-muted hover:bg-surface-3 hover:text-ink" aria-label={`New record in ${g.label}`}>{`New record in ${g.label}`}</button>}
           </header>
           <ol className="flex min-h-16 flex-col gap-2">
             {g.records.map((r) => (
@@ -236,9 +235,9 @@ export function CalendarView({ ctx, records, dateField }: { ctx: DbCtx; records:
       <div className="flex items-center gap-2 border-b border-line px-3 py-2">
         <h3 className="font-display text-base text-ink">{label}</h3>
         <div className="ml-auto flex items-center gap-1">
-          <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => go(-1)} aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></button>
+          <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => go(-1)} aria-label="Previous month">Previous month</button>
           <button type="button" className={btn('secondary', 'xs')} onClick={() => { const d = new Date(); setMonth({ y: d.getFullYear(), m: d.getMonth() }); }}>Today</button>
-          <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => go(1)} aria-label="Next month"><ChevronRight className="h-4 w-4" /></button>
+          <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => go(1)} aria-label="Next month">Next month</button>
         </div>
       </div>
       <div className="grid grid-cols-7 border-b border-line text-center text-[11px] font-medium text-muted">{WEEKDAYS.map((d) => <div key={d} className="py-1.5">{d}</div>)}</div>
@@ -256,7 +255,7 @@ export function CalendarView({ ctx, records, dateField }: { ctx: DbCtx; records:
               className={cn('group/day relative min-h-28 border-b border-r border-line/70 p-1.5 [&:nth-child(7n)]:border-r-0', !inMonth && 'bg-surface-2/40', overDay === n && 'bg-primary/5')}>
               <div className="flex items-center justify-between">
                 <span className={cn('grid h-6 min-w-6 place-items-center rounded-full px-1 text-xs tabular-nums', n === t ? 'bg-primary font-medium text-primary-fg' : inMonth ? 'text-ink-2' : 'text-muted/70')}>{new Date(n * DAY).getUTCDate()}</span>
-                {ctx.editable && <button type="button" onClick={() => ctx.create({ [dateField.id]: { start: dayStr(n) } })} aria-label={`New record on ${dayStr(n)}`} className="rounded p-0.5 text-muted opacity-0 hover:bg-surface-2 hover:text-ink focus:opacity-100 group-hover/day:opacity-100"><Plus className="h-3.5 w-3.5" /></button>}
+                {ctx.editable && <button type="button" onClick={() => ctx.create({ [dateField.id]: { start: dayStr(n) } })} aria-label={`New record on ${dayStr(n)}`} className="rounded p-0.5 text-muted opacity-0 hover:bg-surface-2 hover:text-ink focus:opacity-100 group-hover/day:opacity-100">{`New record on ${dayStr(n)}`}</button>}
               </div>
               <ul className="mt-1 space-y-1">
                 {list.slice(0, max).map(({ r, d }) => {
@@ -312,7 +311,7 @@ export function GalleryView({ ctx, records }: { ctx: DbCtx; records: DbRecord[] 
           </button>
         );
       })}
-      {ctx.editable && <button type="button" onClick={() => ctx.create()} className="grid min-h-40 place-items-center rounded-2xl border border-dashed border-line-strong text-sm text-muted transition hover:border-primary hover:text-primary"><span className="flex items-center gap-1.5"><Plus className="h-4 w-4" />New record</span></button>}
+      {ctx.editable && <button type="button" onClick={() => ctx.create()} className="grid min-h-40 place-items-center rounded-2xl border border-dashed border-line-strong text-sm text-muted transition hover:border-primary hover:text-primary"><span className="flex items-center gap-1.5">New record</span></button>}
     </div>
   );
 }
@@ -345,7 +344,7 @@ export function ListView({ ctx, records, groups }: { ctx: DbCtx; records: DbReco
           {!closed.has(g.key) && rows(g.records)}
         </div>
       )) : rows(records)}
-      {ctx.editable && <button type="button" onClick={() => ctx.create({}, records.at(-1)?.id ?? null)} className="flex w-full items-center gap-1.5 border-t border-line/70 px-3 py-2 text-sm text-muted hover:bg-surface-2 hover:text-ink"><Plus className="h-4 w-4" />New record</button>}
+      {ctx.editable && <button type="button" onClick={() => ctx.create({}, records.at(-1)?.id ?? null)} className="flex w-full items-center gap-1.5 border-t border-line/70 px-3 py-2 text-sm text-muted hover:bg-surface-2 hover:text-ink">New record</button>}
     </div>
   );
 }
@@ -428,7 +427,7 @@ export function TimelineView({ ctx, records, dateField, groups }: { ctx: DbCtx; 
   return (
     <div className="rounded-xl border border-line bg-surface">
       <div className="flex items-center gap-2 border-b border-line px-3 py-2">
-        <CalendarDays className="h-4 w-4 text-muted" /><span className="text-sm text-ink-2">By {dateField.name.toLowerCase()}</span>
+        <span className="text-sm text-ink-2">By {dateField.name.toLowerCase()}</span>
         <div className="ml-auto flex items-center gap-1" role="group" aria-label="Zoom">
           {(Object.keys(ZOOM) as Zoom[]).map((z) => <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className={cn(btn(zoom === z ? 'subtle' : 'ghost', 'xs'))}>{ZOOM[z].label}</button>)}
           <button type="button" className={btn('secondary', 'xs')} onClick={() => scroller.current?.scrollTo({ left: Math.max(0, (t - span.lo) * px - 240), behavior: 'smooth' })}>Today</button>
@@ -451,7 +450,7 @@ export function TimelineView({ ctx, records, dateField, groups }: { ctx: DbCtx; 
                 {rowsOf(g.records)}
               </div>
             )) : rowsOf(records)}
-            {ctx.editable && <button type="button" onClick={() => ctx.create({ [dateField.id]: { start: dayStr(t) } })} className="sticky left-0 flex h-9 w-52 items-center gap-1.5 px-3 text-sm text-muted hover:text-ink"><Plus className="h-4 w-4" />New record</button>}
+            {ctx.editable && <button type="button" onClick={() => ctx.create({ [dateField.id]: { start: dayStr(t) } })} className="sticky left-0 flex h-9 w-52 items-center gap-1.5 px-3 text-sm text-muted hover:text-ink">New record</button>}
           </div>
         </div>
       </div>

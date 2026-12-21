@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Users, Search, Network, Sparkles, MapPin, Building2 } from 'lucide-react';
+import { Search, Network } from 'lucide-react';
 import { requireMember } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { GROUP_ROLE_LABEL } from '@/lib/labels';
@@ -67,14 +67,14 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="mx-auto max-w-[96rem]">
-      <PageHeader icon={<Users />} eyebrow="The network" title="People"
+      <PageHeader eyebrow="The network" title="People"
         subtitle="Find colleagues by name, institution, country or expertise. Profiles show only what each person chose to share." />
-      <Tabs active={tab} items={[{ key: 'directory', href: qs({ tab: undefined }), label: <><Users className="h-4 w-4" />Directory</>, count: data.people.length }, { key: 'network', href: qs({ tab: 'network' }), label: <><Network className="h-4 w-4" />Network map</> }]} />
+      <Tabs active={tab} items={[{ key: 'directory', href: qs({ tab: undefined }), label: <>Directory</>, count: data.people.length }, { key: 'network', href: qs({ tab: 'network' }), label: <>Network map</> }]} />
 
       <form className="mb-5 flex flex-wrap items-end gap-2" role="search">
         {tab === 'network' && <input type="hidden" name="tab" value="network" />}
         <div className="relative min-w-60 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          
           <Input name="q" defaultValue={q} placeholder="Name, institution, expertise…" aria-label="Search people" className="pl-9" />
         </div>
         <Select name="group" defaultValue={sp.group ?? ''} aria-label="Group" className="w-auto max-w-56"><option value="">All groups</option>{data.groups.map((g) => <option key={g.id} value={g.id}>{g.code} · {g.name}</option>)}</Select>
@@ -114,7 +114,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
           </details>
         </div>
       ) : data.people.length === 0 ? (
-        <EmptyState icon={<Users />} title="Nobody matches">Try a broader search or clear the filters.</EmptyState>
+        <EmptyState title="Nobody matches">Try a broader search or clear the filters.</EmptyState>
       ) : (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_16rem]">
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -125,8 +125,8 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                     <Avatar id={p.id} name={p.name} size={44} className="transition" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5"><span className="truncate font-medium text-ink group-hover:text-primary">{p.name}</span>{p.availableForCollab && <span title="Open to collaboration" className="h-2 w-2 shrink-0 rounded-full bg-success" />}</div>
-                      {p.institution && <div className="flex items-center gap-1 truncate text-xs text-muted"><Building2 className="h-3 w-3 shrink-0" />{p.institution}</div>}
-                      {p.country && <div className="flex items-center gap-1 text-xs text-muted"><MapPin className="h-3 w-3 shrink-0" />{p.country}</div>}
+                      {p.institution && <div className="flex items-center gap-1 truncate text-xs text-muted">{p.institution}</div>}
+                      {p.country && <div className="flex items-center gap-1 text-xs text-muted">{p.country}</div>}
                       <div className="mt-2 flex flex-wrap gap-1">{p.groups.map((g) => <span key={g.code} title={GROUP_ROLE_LABEL[g.role]}><GroupTag code={`${g.code}${g.role === 'leader' ? ' · Lead' : g.role === 'co_leader' ? ' · Co-lead' : ''}`} color={g.color} /></span>)}</div>
                       {p.expertise.length > 0 && <div className="mt-2 line-clamp-1 text-[11px] text-ink-2">{p.expertise.slice(0, 4).join(' · ')}</div>}
                     </div>
@@ -137,7 +137,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
           </ul>
           <aside>
             <Card className="p-4">
-              <h2 className="mb-2 flex items-center gap-1.5 text-sm font-medium text-ink"><Sparkles className="h-4 w-4 text-accent" />Expertise in the network</h2>
+              <h2 className="mb-2 flex items-center gap-1.5 text-sm font-medium text-ink">Expertise in the network</h2>
               <div className="flex flex-wrap gap-1.5">{data.expertise.map((e) => <Link key={e.tag} href={qs({ q: e.tag })}><Badge className="hover:bg-surface-3">{e.tag} <span className="text-muted">{e.n}</span></Badge></Link>)}</div>
             </Card>
           </aside>

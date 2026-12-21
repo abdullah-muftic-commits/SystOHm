@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Flag, Sparkles, AtSign, Waypoints, Megaphone, ListChecks, CalendarDays, FileText, Bookmark, Users, Activity, CircleQuestionMark, Clock, ArrowRight, BadgeCheck, CalendarCheck } from 'lucide-react';
+import { Activity } from 'lucide-react';
 import { RsvpButtons } from '@/components/views/meetings-client';
 import { loadDeadlines } from '@/lib/coordination';
 import { requireUser, can } from '@/lib/auth';
@@ -94,28 +94,26 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   const personalReviews = show('leadership') ? data.reviews.filter(x => !led.includes(x.ownerGroupId)) : data.reviews;
   const actions = [
     ...overdue.map((t) => (
-      <AttentionRow key={t.id} icon={<ListChecks />} tone="danger" href={`/tasks/${t.id}`} title={<>Overdue: <b>{t.title}</b></>} meta={`Was due ${t.dueDate}`} />
+      <AttentionRow key={t.id} tone="danger" href={`/tasks/${t.id}`} title={<>Overdue: <b>{t.title}</b></>} meta={`Was due ${t.dueDate}`} />
     )),
     ...data.mentions.map((m) => (
-      <AttentionRow key={m.id} icon={<AtSign />} tone="accent" href={m.resourceId && m.kind ? resourceHref(m.kind, m.resourceId) + (m.messageId ? `?m=${m.messageId}` : '') : '/inbox'}
+      <AttentionRow key={m.id} tone="accent" href={m.resourceId && m.kind ? resourceHref(m.kind, m.resourceId) + (m.messageId ? `?m=${m.messageId}` : '') : '/inbox'}
         title={<><b>{m.byName}</b> mentioned you{m.title ? <> in <b>{m.title}</b></> : null}</>} meta={<>{truncate(m.excerpt, 90)} · {ago(m.createdAt)}</>} />
     )),
     ...personalReviews.map((r) => (
-      <AttentionRow key={r.id} icon={<FileText />} tone="ochre" href={`/docs/${r.id}`} title={<>Review requested: <b>{r.title}</b></>} meta={<><GroupTag code={r.groupCode} color={r.groupColor} /> {r.requestedAt ? ago(r.requestedAt) : ''}</>} />
+      <AttentionRow key={r.id} tone="ochre" href={`/docs/${r.id}`} title={<>Review requested: <b>{r.title}</b></>} meta={<><GroupTag code={r.groupCode} color={r.groupColor} /> {r.requestedAt ? ago(r.requestedAt) : ''}</>} />
     )),
     ...awaitingMe.map((r) => (
-      <AttentionRow key={r.id} icon={<Waypoints />} tone="primary" href={`/hub/requests/${r.id}`} title={<>{r.requestingCode} asks for your input: <b>{r.title}</b></>} meta={<><StatusBadge status={r.requestStatus} map={REQUEST_STATUS} /> {r.dueDate ? `Due ${r.dueDate}` : ''}</>} />
+      <AttentionRow key={r.id} tone="primary" href={`/hub/requests/${r.id}`} title={<>{r.requestingCode} asks for your input: <b>{r.title}</b></>} meta={<><StatusBadge status={r.requestStatus} map={REQUEST_STATUS} /> {r.dueDate ? `Due ${r.dueDate}` : ''}</>} />
     )),
     ...pendingAcks.map((a) => (
       <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-2 hover:bg-surface-2">
-        <IconBubble tone="accent"><Megaphone /></IconBubble>
         <Link href={`/announcements/${a.id}`} className="min-w-0 flex-[1_1_10rem] text-sm"><span className="text-ink">Please acknowledge: <b>{a.title}</b></span></Link>
         <AckButton id={a.id} />
       </li>
     )),
     ...data.rsvp.map((m) => (
       <li key={m.id} className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 hover:bg-surface-2">
-        <IconBubble tone="info"><CalendarCheck /></IconBubble>
         <Link href={'/meetings/' + m.id} className="min-w-0 flex-[1_1_12rem] text-sm">
           <b>{m.title}</b><span className="block text-muted">Invitation · {fmtDateTime(m.startsAt, tz, 'EEE d MMM, HH:mm')}</span>
         </Link>
@@ -128,37 +126,37 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   const followup = data.deadlines?.overdue ?? [];
   const widgets: Record<string, React.ReactNode> = {
     followup: <Card key="followup">
-      <CardHeader title="Needs follow-up" icon={<Flag />} action={<Link className="text-sm text-primary" href="/coordination">Coordination centre →</Link>} />
-      <ul className="px-2 pb-3">{followup.slice(0, 5).map(x => <AttentionRow key={x.id} icon={<Clock />} tone="danger" href={resourceHref(x.kind, x.id)}
+      <CardHeader title="Needs follow-up" action={<Link className="text-sm text-primary" href="/coordination">Coordination centre →</Link>} />
+      <ul className="px-2 pb-3">{followup.slice(0, 5).map(x => <AttentionRow key={x.id} tone="danger" href={resourceHref(x.kind, x.id)}
         title={x.title} meta={[x.groupCode, x.who || 'Unassigned', 'Overdue ' + fmtDateTime(x.date, tz, 'd MMM')].filter(Boolean).join(' · ')} />)}
         {!followup.length && <li className="px-3 text-sm text-muted">No overdue work in your groups.</li>}</ul>
       {followup.length > 5 && <Link className="block px-5 pb-4 text-sm" href="/coordination?show=all#overdue">Review all {followup.length} overdue items →</Link>}
     </Card>,
     leadership: <Card key="leadership">
-      <CardHeader title="Group reviews and requests" icon={<Users />} action={<Link className="text-sm" href="/hub">Open Hub →</Link>} />
+      <CardHeader title="Group reviews and requests" action={<Link className="text-sm" href="/hub">Open Hub →</Link>} />
       <ul className="px-2 pb-3">
-        {data.leadership.map(x => <AttentionRow key={x.id + x.code} icon={<Waypoints />} tone="accent" href={'/hub/requests/' + x.id}
+        {data.leadership.map(x => <AttentionRow key={x.id + x.code} tone="accent" href={'/hub/requests/' + x.id}
           title={x.title} meta={x.code + ' · ' + x.owner + ' · ' + (x.due ? 'Due ' + x.due : 'No deadline')} />)}
-        {groupReviews.map(x => <AttentionRow key={x.id} icon={<FileText />} tone="ochre"
+        {groupReviews.map(x => <AttentionRow key={x.id} tone="ochre"
           href={'/docs/' + x.id} title={x.title} meta={[x.groupCode, x.owner, 'Review requested', x.requestedAt && ago(x.requestedAt)].filter(Boolean).join(' · ')} />)}
         {!data.leadership.length && !groupReviews.length && <li className="px-3 text-sm text-muted">No pending reviews or incoming requests.</li>}
       </ul>
     </Card>,
     questions: <Card key="questions">
-      <CardHeader title="Open group questions" icon={<CircleQuestionMark />} action={<Link href="/messages" className="text-sm">Messages →</Link>} />
+      <CardHeader title="Open group questions" action={<Link href="/messages" className="text-sm">Messages →</Link>} />
       <ul className="px-2 pb-3">
               {data.questions.map((q) => (
-                <AttentionRow key={q.id} icon={<CircleQuestionMark />} tone="ochre" href={`/messages/${q.channelId}?m=${q.id}`} title={<>Unanswered question in <b>#{q.channel}</b></>} meta={<>{q.authorName}: “{truncate(q.body.replace(/@\[([^\]]+)\]\([^)]+\)/g, '@$1'), 80)}”</>} />
+                <AttentionRow key={q.id} tone="ochre" href={`/messages/${q.channelId}?m=${q.id}`} title={<>Unanswered question in <b>#{q.channel}</b></>} meta={<>{q.authorName}: “{truncate(q.body.replace(/@\[([^\]]+)\]\([^)]+\)/g, '@$1'), 80)}”</>} />
               ))}
         {!data.questions.length && <li className="px-3 text-sm text-muted">No unanswered questions in your groups.</li>}
       </ul>
     </Card>,
     attention: (
       <Card key="attention" className="overflow-hidden">
-        <CardHeader title="Needs a response" icon={<BadgeCheck />} subtitle={attentionCount ? `${attentionCount} item${attentionCount === 1 ? '' : 's'}` : undefined} />
+        <CardHeader title="Needs a response" subtitle={attentionCount ? `${attentionCount} item${attentionCount === 1 ? '' : 's'}` : undefined} />
         <div className="px-2 pb-3">
           {attentionCount === 0 ? (
-            <EmptyState className="mx-3 mb-2 border-none bg-success-soft/50 py-6" icon={<BadgeCheck />} title="You're all caught up">No personal replies are due.</EmptyState>
+            <EmptyState className="mx-3 mb-2 border-none bg-success-soft/50 py-6" title="You're all caught up">No personal replies are due.</EmptyState>
           ) : (
             <><ul className="space-y-1">
               {sp.all === 'attention' ? actions : actions.slice(0, 5)}
@@ -169,19 +167,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     ),
     tasks: (
       <Card key="tasks">
-        <CardHeader title="My tasks" icon={<ListChecks />} action={<Link href="/tasks" className="text-xs text-primary hover:underline">All tasks →</Link>} />
+        <CardHeader title="My tasks" action={<Link href="/tasks" className="text-xs text-primary hover:underline">All tasks →</Link>} />
         <div className="px-2 pb-3">{data.tasks.length ? data.tasks.map((t) => <TaskItem interactive key={t.id} t={t} />) : <EmptyState className="mx-3 mb-2" title="No open tasks">Tasks assigned to you appear here.</EmptyState>}</div>
       </Card>
     ),
     meetings: (
       <Card key="meetings">
-        <CardHeader title="Confirmed meetings" icon={<CalendarDays />} subtitle={`Shown in your time zone (${tz})`} action={<Link href="/calendar" className="text-xs text-primary hover:underline">Calendar →</Link>} />
+        <CardHeader title="Confirmed meetings" subtitle={`Shown in your time zone (${tz})`} action={<Link href="/calendar" className="text-xs text-primary hover:underline">Calendar →</Link>} />
         <div className="px-2 pb-3">{data.meetings.length ? data.meetings.map((m) => <MeetingItem key={m.id} m={m} tz={tz} />) : <p className="px-3 pb-2 text-sm text-muted">No confirmed meetings in the next three weeks. <Link href="/calendar?view=list" className="underline">Browse group events</Link></p>}</div>
       </Card>
     ),
     announcements: (
       <Card key="announcements">
-        <CardHeader title="Announcements" icon={<Megaphone />} action={<Link href="/announcements" className="text-xs text-primary hover:underline">All →</Link>} />
+        <CardHeader title="Announcements" action={<Link href="/announcements" className="text-xs text-primary hover:underline">All →</Link>} />
         <div className="space-y-2 px-4 pb-4">
           {data.announcements.length === 0 && <p className="text-sm text-muted">No announcements.</p>}
           {data.announcements.map((a) => (
@@ -200,12 +198,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     ),
     requests: (
       <Card key="requests">
-        <CardHeader title="Collaboration requests" icon={<Waypoints />} action={<Link href="/hub" className="text-xs text-primary hover:underline">Hub →</Link>} />
+        <CardHeader title="Collaboration requests" action={<Link href="/hub" className="text-xs text-primary hover:underline">Hub →</Link>} />
         <div className="px-2 pb-3">
           {data.requests.length === 0 && <p className="px-3 pb-2 text-sm text-muted">No open requests involving your groups.</p>}
           {data.requests.map((r) => (
             <Link key={r.id} href={`/hub/requests/${r.id}`} className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-surface-2">
-              <span className="flex items-center gap-1"><GroupTag code={r.requestingCode} color={r.requestingColor} /><ArrowRight className="h-3 w-3 text-muted" />{r.targets.map((t) => <GroupTag key={t.code} code={t.code} color={t.color} />)}</span>
+              <span className="flex items-center gap-1"><GroupTag code={r.requestingCode} color={r.requestingColor} />{r.targets.map((t) => <GroupTag key={t.code} code={t.code} color={t.color} />)}</span>
               <span className="min-w-0 flex-1 truncate text-sm text-ink">{r.title}</span>
               <StatusBadge status={r.requestStatus} map={REQUEST_STATUS} />
             </Link>
@@ -215,25 +213,25 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     ),
     documents: (
       <Card key="documents">
-        <CardHeader title="Recently modified" icon={<FileText />} action={<Link href="/repository" className="text-xs text-primary hover:underline">Repository →</Link>} />
+        <CardHeader title="Recently modified" action={<Link href="/repository" className="text-xs text-primary hover:underline">Repository →</Link>} />
         <div className="px-2 pb-3">{data.docs.map((d) => <ResourceItem key={d.id} r={d} compact />)}</div>
       </Card>
     ),
     recent: (
       <Card key="recent">
-        <CardHeader title="Recently opened" icon={<Clock />} />
+        <CardHeader title="Recently opened" />
         <SimpleList items={data.recent} empty="Items you open appear here." />
       </Card>
     ),
     bookmarks: (
       <Card key="bookmarks">
-        <CardHeader title="Saved items" icon={<Bookmark />} />
+        <CardHeader title="Saved items" />
         <SimpleList items={data.bookmarks} empty="Use the bookmark button on any document, file or page to save it here." />
       </Card>
     ),
     groups: (
       <Card key="groups">
-        <CardHeader title="My Working Groups" icon={<Users />} />
+        <CardHeader title="My Working Groups" />
         <div className="grid gap-2 px-4 pb-4 sm:grid-cols-2">
           {user.groups.map((g) => (
             <Link key={g.groupId} href={`/wg/${g.slug}`} className="card-hover group rounded-sm border border-line bg-surface p-3" style={{ borderLeft: `3px solid ${g.color}` }}>
@@ -247,7 +245,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     ),
     activity: (
       <Card key="activity">
-        <CardHeader title="Activity in my groups" icon={<Activity />} />
+        <CardHeader title="Activity in my groups" />
         <div className="px-2 pb-3"><ActivityFeed items={data.activity} tz={tz} /></div>
       </Card>
     ),
@@ -276,7 +274,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <LinkButton href="/catch-up" variant="accent"><Sparkles className="h-4 w-4" /> Catch up{data.newCount > 0 && <span className="rounded-full bg-white/25 px-1.5 text-xs">{data.newCount}</span>}</LinkButton>
+          <LinkButton href="/catch-up" variant="accent"> Catch up{data.newCount > 0 && <span className="rounded-full bg-white/25 px-1.5 text-xs">{data.newCount}</span>}</LinkButton>
           <HomeCustomise defaults={defaults} widgets={available.map((w) => ({ ...w }))} hidden={[...hidden]} order={order} />
         </div>
       </header>
@@ -291,21 +289,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   );
 }
 
-/** Icons take the text colour; urgency is carried by the item's own wording, not by a coloured tile. */
-function IconBubble({ children }: { tone?: string; children: React.ReactNode }) {
-  return <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-2 text-ink-2 [&>svg]:h-4 [&>svg]:w-4">{children}</span>;
-}
-
-function AttentionRow({ icon, tone, href, title, meta }: { icon: React.ReactNode; tone: string; href: string; title: React.ReactNode; meta?: React.ReactNode }) {
+function AttentionRow({ href, title, meta }: { icon?: React.ReactNode; tone: string; href: string; title: React.ReactNode; meta?: React.ReactNode }) {
   return (
     <li>
       <Link href={href} className="flex items-center gap-3 rounded-xl px-3 py-2 transition hover:bg-surface-2">
-        <IconBubble tone={tone}>{icon}</IconBubble>
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 text-sm text-ink [&_b]:font-medium">{title}</span>
           {meta && <span className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted">{meta}</span>}
         </span>
-        <ArrowRight className="h-4 w-4 text-muted" />
+        
       </Link>
     </li>
   );
@@ -318,7 +310,7 @@ function SimpleList({ items, empty }: { items: { id: string; kind: string; title
       {items.map((i) => (
         <li key={i.id}>
           <Link href={resourceHref(i.kind, i.id)} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm hover:bg-surface-2">
-            <KindIcon kind={i.kind} className="text-muted" />
+            
             <span className="min-w-0 flex-1 truncate text-ink">{i.title}</span>
             <GroupTag code={i.groupCode} color={i.groupColor} />
           </Link>

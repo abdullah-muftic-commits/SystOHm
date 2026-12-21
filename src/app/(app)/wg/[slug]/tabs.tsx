@@ -1,6 +1,5 @@
 'use client';
 import Link from 'next/link';
-import { ChevronDown } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
@@ -30,7 +29,7 @@ export function WgTabs({ slug, hidden, pages }: { slug: string; hidden: string[]
       ))}
       {extra.length > 0 && <details key={path} className="group">
         <summary className={cn('flex cursor-pointer list-none items-center gap-1 border-b-2 px-2 py-2.5 text-sm transition-colors sm:px-3 [&::-webkit-details-marker]:hidden', active ? 'border-accent font-medium text-ink' : 'border-transparent text-muted hover:text-ink')}>
-          {active?.label ?? 'More'}<ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden />
+          {active?.label ?? 'More'}
         </summary>
         <div className="absolute left-0 z-20 mt-1 grid max-h-[55vh] w-full grid-cols-2 gap-1 overflow-auto rounded-xl border border-line bg-surface p-2 shadow-lg sm:grid-cols-3">
           {extra.map(l => <Link key={l.key} href={l.href} aria-current={path === l.href ? 'page' : undefined} className="rounded-lg p-2 text-sm hover:bg-surface-2" onClick={e => e.currentTarget.closest('details')?.removeAttribute('open')}>{l.label}</Link>)}

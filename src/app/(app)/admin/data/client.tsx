@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Save, Archive, Bot, ShieldAlert } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { ActionForm, ActionButton, SubmitButton, Dialog } from '@/components/ui-client';
 import { Field, Input, Select, Textarea, btn } from '@/components/ui';
 import { saveDataSettings, setArchivalMode, saveAi, handleDataRequest } from '../actions';
@@ -30,7 +30,7 @@ export function DataSettingsForm({ v }: { v: DS }) {
           <span className="font-medium text-ink">Suggest institutional email addresses on invitation forms</span></label>
         <Field label="Only allow members from these email domains (optional)" hint="Comma-separated, e.g. uni.example, inst.example. Guests are not restricted."><Input name="allowedEmailDomains" defaultValue={v.registration.allowedEmailDomains.join(', ')} /></Field>
       </fieldset>
-      <div className="flex justify-end"><SubmitButton><Save className="h-4 w-4" />Save</SubmitButton></div>
+      <div className="flex justify-end"><SubmitButton>Save</SubmitButton></div>
     </ActionForm>
   );
 }
@@ -38,7 +38,7 @@ export function DataSettingsForm({ v }: { v: DS }) {
 export function ArchivalToggle({ on }: { on: boolean }) {
   return (
     <div className={cn('flex flex-wrap items-center gap-4 rounded-xl border p-4', on ? 'border-ochre/50 bg-ochre-soft/50' : 'border-line')}>
-      <Archive className={cn('h-6 w-6', on ? 'text-ochre' : 'text-muted')} />
+      
       <div className="min-w-0 flex-1"><div className="font-medium text-ink">Read-only archival mode is {on ? 'ON' : 'off'}</div>
         <p className="text-xs text-muted">For the end of the Action: everyone can still sign in, search, read and export, but nothing can be created or changed. Enforced in the database for every request.</p></div>
       <ActionButton action={() => setArchivalMode(!on)} variant={on ? 'secondary' : 'danger'} size="sm" confirm={on ? 'Turn archival mode off and allow changes again?' : 'Make the whole platform read-only for everyone?'}>{on ? 'Turn off' : 'Turn on'}</ActionButton>
@@ -53,7 +53,7 @@ export function AiForm({ v }: { v: { enabled: boolean; provider: string; endpoin
   return (
     <ActionForm action={saveAi} className="space-y-4">
       <div className="flex items-start gap-3 border border-line bg-surface-2/50 p-3 text-sm text-ink-2">
-        <Bot className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+        
         <p>The assistant is optional and off by default; the platform works fully without it. When on, it only reads what the asking member may read, never uses private conversations, cites its sources, and never turns a summary into a decision, minutes or a task without a person doing so. Every request is recorded in the audit log (item identifiers, never content).</p>
       </div>
       <label className="flex items-center gap-3 text-sm"><input type="checkbox" name="enabled" defaultChecked={v.enabled} className="accent-[var(--primary)]" /><span className="font-medium text-ink">Enable the assistant for members holding “Use the AI assistant”</span></label>
@@ -72,7 +72,7 @@ export function AiForm({ v }: { v: { enabled: boolean; provider: string; endpoin
       {external && (
         <label className="flex items-start gap-3 border border-danger/30 bg-danger-soft/40 p-3 text-sm animate-pop">
           <input type="checkbox" name="dataProtectionConfirmed" defaultChecked={v.dataProtectionConfirmed} className="mt-0.5 accent-[var(--danger)]" />
-          <span><span className="flex items-center gap-1.5 font-medium text-ink"><ShieldAlert className="h-4 w-4 text-danger" />I confirm the data protection arrangements</span>
+          <span><span className="flex items-center gap-1.5 font-medium text-ink">I confirm the data protection arrangements</span>
             <span className="block text-xs text-ink-2">A data processing agreement with this provider is signed, international transfers are covered by appropriate safeguards, the provider does not train on our data, and the controller has authorised sending research content to it. Your name and the date are recorded.{v.confirmedAt ? ` Last confirmed ${v.confirmedAt.slice(0, 10)}.` : ''}</span></span>
         </label>
       )}
@@ -83,7 +83,7 @@ export function AiForm({ v }: { v: { enabled: boolean; provider: string; endpoin
             <span className="block text-xs text-ink-2">Only if the controller has explicitly authorised it for this provider.</span></span>
         </label>
       )}
-      <div className="flex justify-end"><SubmitButton><Save className="h-4 w-4" />Save assistant settings</SubmitButton></div>
+      <div className="flex justify-end"><SubmitButton>Save assistant settings</SubmitButton></div>
     </ActionForm>
   );
 }

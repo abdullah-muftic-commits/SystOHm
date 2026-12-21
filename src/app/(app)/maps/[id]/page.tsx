@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Network, History } from 'lucide-react';
+import { History } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { getResource, touchView } from '@/lib/resources';
@@ -32,7 +32,7 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
   const docName = `map:${id}:${m.collabEpoch}`;
   return (
     <div className="mx-auto max-w-[110rem]">
-      <nav className="mb-2 text-xs text-muted"><Link href="/maps" className="hover:text-ink"><Network className="mr-1 inline h-3 w-3" />Systems maps</Link></nav>
+      <nav className="mb-2 text-xs text-muted"><Link href="/maps" className="hover:text-ink">Systems maps</Link></nav>
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3 animate-rise">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-xs"><Badge tone="accent">{MAP_TYPES[m.mapType]?.label ?? m.mapType}</Badge><GroupTag code={r.groupCode} color={r.groupColor} /><VisibilityBadge visibility={r.visibility} groups={ctx.sharedCodes} /></div>
@@ -48,7 +48,7 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
         <Card><CardHeader title="Discussion" /><div className="px-5 pb-5"><CommentsPanel resourceId={id} comments={ctx.comments} canComment={r.level >= 2} userId={u.id} canResolveAll={r.level >= 3} /></div></Card>
         <div className="space-y-5">
           <Card><CardHeader title="Linked evidence & items" /><div className="px-4 pb-4"><LinksPanel id={id} canEdit={r.level >= 3} links={ctx.links} /></div></Card>
-          <Card><CardHeader title="History" icon={<History />} /><div className="px-2 pb-3"><ActivityFeed items={ctx.activity} tz={u.timezone} /></div></Card>
+          <Card><CardHeader title="History" /><div className="px-2 pb-3"><ActivityFeed items={ctx.activity} tz={u.timezone} /></div></Card>
         </div>
       </div>
     </div>

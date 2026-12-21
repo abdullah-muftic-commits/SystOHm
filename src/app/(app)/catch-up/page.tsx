@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Sparkles, FileText, Gavel, Megaphone, MessagesSquare, CalendarCheck, ListChecks, CircleQuestionMark, UserPlus, ArrowRight } from 'lucide-react';
+import { FileText, Gavel, Megaphone, MessagesSquare, ListChecks } from 'lucide-react';
 import { requireMember } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { listActivity, type ActivityRow } from '@/lib/queries';
@@ -89,7 +89,7 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader icon={<Sparkles />} eyebrow="While you were away" title="Catch up"
+      <PageHeader eyebrow="While you were away" title="Catch up"
         subtitle={<>Showing changes since <b className="font-medium text-ink">{fmtDateTime(since, u.timezone, 'EEEE d MMMM, HH:mm')}</b> ({ago(since)}). Only items you are allowed to see are included.</>}
         actions={range === 'last' && !nothing ? <ActionButton action={markCaughtUp} variant="secondary" size="sm" success="Marked as caught up">Mark as caught up</ActionButton> : undefined} />
 
@@ -101,7 +101,7 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
       </div>
 
       {nothing ? (
-        <EmptyState icon={<Sparkles />} title="Nothing new">You have not missed anything in this period. Try a longer range above.</EmptyState>
+        <EmptyState title="Nothing new">You have not missed anything in this period. Try a longer range above.</EmptyState>
       ) : (
         <>
           <Card className="relative mb-6 overflow-hidden p-6 animate-rise">
@@ -122,7 +122,7 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
 
           <div className="grid gap-5 lg:grid-cols-2">
             {d.announcements.length > 0 && (
-              <Card><CardHeader title="Announcements" icon={<Megaphone />} />
+              <Card><CardHeader title="Announcements" />
                 <ul className="px-3 pb-3">{d.announcements.map((a) => (
                   <li key={a.id}><Link href={`/announcements/${a.id}`} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface-2">
                     <GroupTag code={a.groupCode} color={a.groupColor} /><span className="flex-1 truncate text-ink">{a.title}</span>
@@ -132,7 +132,7 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
               </Card>
             )}
             {d.channels.length > 0 && (
-              <Card><CardHeader title="Busiest discussions" icon={<MessagesSquare />} />
+              <Card><CardHeader title="Busiest discussions" />
                 <ul className="px-3 pb-3">{d.channels.map((c) => (
                   <li key={c.id}><Link href={`/messages/${c.id}`} className="block rounded-lg px-2 py-2 hover:bg-surface-2">
                     <div className="flex items-center gap-2 text-sm"><GroupTag code={c.groupCode} color={c.groupColor} /><span className="flex-1 truncate font-medium text-ink">#{c.title}</span><span className="text-xs text-muted">{c.n} msg · {c.people} {c.people === 1 ? 'person' : 'people'}</span></div>
@@ -141,24 +141,24 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
               </Card>
             )}
             {d.changed.length > 0 && (
-              <Card><CardHeader title="Documents & files" icon={<FileText />} action={<Link href="/repository?sort=updated" className="text-xs text-primary hover:underline">Repository</Link>} />
+              <Card><CardHeader title="Documents & files" action={<Link href="/repository?sort=updated" className="text-xs text-primary hover:underline">Repository</Link>} />
                 <ul className="px-3 pb-3">{d.changed.map((r) => (
                   <li key={r.id}><Link href={resourceHref(r.kind, r.id)} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2">
-                    <KindIcon kind={r.kind} className="h-4 w-4 text-muted" /><span className="flex-1 truncate text-ink">{r.title}</span>
+                    <span className="flex-1 truncate text-ink">{r.title}</span>
                     {r.isNew ? <Badge tone="success">new</Badge> : <span className="text-xs text-muted">edited</span>}<GroupTag code={r.groupCode} color={r.groupColor} />
                   </Link></li>))}</ul>
               </Card>
             )}
             {(d.decisions.length > 0 || d.meetings.length > 0) && (
-              <Card><CardHeader title="Decisions & meetings" icon={<Gavel />} />
+              <Card><CardHeader title="Decisions & meetings" />
                 <ul className="px-3 pb-3">
-                  {d.decisions.map((x) => <li key={x.id}><Link href={`/decisions/${x.id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2"><Gavel className="h-4 w-4 text-muted" /><span className="flex-1 truncate text-ink">{x.title}</span><Badge tone={x.status === 'approved' ? 'success' : 'neutral'}>{x.status}</Badge><GroupTag code={x.groupCode} color={x.groupColor} /></Link></li>)}
-                  {d.meetings.map((m) => <li key={m.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2"><CalendarCheck className="h-4 w-4 text-muted" /><Link href={`/meetings/${m.id}`} className="flex-1 truncate text-ink hover:underline">{m.title}</Link>{m.minutesId ? <Link href={`/docs/${m.minutesId}`} className="text-xs font-medium text-primary hover:underline">Minutes</Link> : <span className="text-xs text-muted">no minutes yet</span>}<GroupTag code={m.groupCode} color={m.groupColor} /></li>)}
+                  {d.decisions.map((x) => <li key={x.id}><Link href={`/decisions/${x.id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2"><span className="flex-1 truncate text-ink">{x.title}</span><Badge tone={x.status === 'approved' ? 'success' : 'neutral'}>{x.status}</Badge><GroupTag code={x.groupCode} color={x.groupColor} /></Link></li>)}
+                  {d.meetings.map((m) => <li key={m.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2"><Link href={`/meetings/${m.id}`} className="flex-1 truncate text-ink hover:underline">{m.title}</Link>{m.minutesId ? <Link href={`/docs/${m.minutesId}`} className="text-xs font-medium text-primary hover:underline">Minutes</Link> : <span className="text-xs text-muted">no minutes yet</span>}<GroupTag code={m.groupCode} color={m.groupColor} /></li>)}
                 </ul>
               </Card>
             )}
             {d.questions.length > 0 && (
-              <Card><CardHeader title="Open questions" icon={<CircleQuestionMark />} subtitle="Questions asked in discussions that nobody has answered yet." />
+              <Card><CardHeader title="Open questions" subtitle="Questions asked in discussions that nobody has answered yet." />
                 <ul className="px-3 pb-3">{d.questions.map((q) => (
                   <li key={q.id}><Link href={`/messages/${q.channelId}?thread=${q.id}`} className="block rounded-lg px-2 py-2 hover:bg-surface-2">
                     <p className="line-clamp-2 text-sm text-ink">{truncate(plainMentions(q.body), 200)}</p>
@@ -167,7 +167,7 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
               </Card>
             )}
             {d.joined.length > 0 && (
-              <Card><CardHeader title="New in your groups" icon={<UserPlus />} />
+              <Card><CardHeader title="New in your groups" />
                 <ul className="flex flex-wrap gap-2 px-5 pb-5">{d.joined.map((p) => <li key={`${p.userId}-${p.code}`}><Link href={`/people/${p.userId}`} className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs hover:border-line-strong"><span className="text-ink">{p.name}</span><span className="font-medium" style={{ color: `color-mix(in oklab, ${p.color} 45%, var(--text))` }}>{p.code}</span></Link></li>)}</ul>
               </Card>
             )}
@@ -184,7 +184,7 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
                     <Card key={k} className="overflow-hidden">
                       <div className="h-1" style={{ background: g.color ?? 'var(--color-line)' }} />
                       <CardHeader title={<span className="flex items-center gap-2">{g.color ? <GroupTag code={k} color={g.color} /> : k}<span className="text-xs font-normal text-muted">{g.items.length} update{g.items.length === 1 ? '' : 's'}</span></span>}
-                        action={slug ? <Link href={`/wg/${slug}`} className="inline-flex items-center gap-1 text-xs text-primary hover:underline">Open <ArrowRight className="h-3 w-3" /></Link> : undefined} />
+                        action={slug ? <Link href={`/wg/${slug}`} className="inline-flex items-center gap-1 text-xs text-primary hover:underline">Open </Link> : undefined} />
                       <div className="px-2 pb-3"><ActivityFeed items={g.items.slice(0, 8)} tz={u.timezone} /></div>
                     </Card>
                   );

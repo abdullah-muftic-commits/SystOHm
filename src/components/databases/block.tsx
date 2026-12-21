@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Database, Lock } from 'lucide-react';
 import type { CurrentUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { loadDatabase } from '@/lib/databases';
@@ -19,7 +18,7 @@ export async function DatabaseBlockView({ u, databaseId, viewId, limit }: { u: C
   if (!d) {
     return (
       <div className="flex items-center gap-2 rounded-2xl border border-dashed border-line-strong p-5 text-sm text-muted">
-        <Lock className="h-4 w-4" />This database is not available to you.
+        This database is not available to you.
       </div>
     );
   }
@@ -28,7 +27,7 @@ export async function DatabaseBlockView({ u, databaseId, viewId, limit }: { u: C
   return (
     <section className="min-w-0 rounded-2xl border border-line bg-surface p-4 shadow-soft" aria-label={db.r.title}>
       <h3 className="mb-2 flex items-center gap-2 font-display text-base text-ink">
-        <span className="text-lg leading-none">{db.icon ?? <Database className="h-4 w-4" />}</span>
+        <span className="text-lg leading-none">{db.icon ?? null}</span>
         <Link href={`/databases/${databaseId}`} className="truncate hover:underline">{db.r.title}</Link>
       </h3>
       <DatabaseView id={databaseId} title={db.r.title} compact limit={limit}

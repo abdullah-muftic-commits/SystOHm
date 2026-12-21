@@ -1,4 +1,3 @@
-import { CalendarDays } from 'lucide-react';
 import { requireMember } from '@/lib/auth';
 import { PageHeader } from '@/components/ui';
 import { CalendarView } from '@/components/views/calendar-view';
@@ -9,7 +8,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const u = await requireMember();
   return (
     <div className="mx-auto max-w-[96rem]">
-      <PageHeader icon={<CalendarDays />} eyebrow="Plan together" title="Calendar" subtitle="Meetings, workshops, Training Schools and deadlines across the Action — shown in your time zone." />
+      <PageHeader eyebrow="Plan together" title="Calendar" subtitle="Meetings, workshops, Training Schools and deadlines across the Action — shown in your time zone." />
       <CalendarView u={u} base="/calendar" sp={await searchParams} />
     </div>
   );

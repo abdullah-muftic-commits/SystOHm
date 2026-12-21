@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { DoorOpen, Clock, ShieldCheck } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
@@ -31,15 +30,15 @@ export default async function GuestPage() {
   });
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader icon={<DoorOpen />} eyebrow="Guest access" title={`Welcome, ${u.fullName.split(' ')[0]}`} subtitle={s.pages.guestWelcome} />
-      {d.expires && <Notice className="mb-5" title="Temporary access"><Clock className="mr-1 inline h-3.5 w-3.5" />Your guest access ends on <b>{fmtDateTime(d.expires, u.timezone)}</b>. After that you will no longer be able to sign in.</Notice>}
+      <PageHeader eyebrow="Guest access" title={`Welcome, ${u.fullName.split(' ')[0]}`} subtitle={s.pages.guestWelcome} />
+      {d.expires && <Notice className="mb-5" title="Temporary access">Your guest access ends on <b>{fmtDateTime(d.expires, u.timezone)}</b>. After that you will no longer be able to sign in.</Notice>}
       <div className="space-y-5">
         <Card>
           <CardHeader title="Shared with you" subtitle="Only these items are visible to you. Internal discussions, the member directory and other content are not." />
-          {d.items.length === 0 ? <div className="px-5 pb-5"><EmptyState icon={<DoorOpen />} title="Nothing shared yet">When a member shares a document or file with you, it appears here.</EmptyState></div> : (
+          {d.items.length === 0 ? <div className="px-5 pb-5"><EmptyState title="Nothing shared yet">When a member shares a document or file with you, it appears here.</EmptyState></div> : (
             <ul className="divide-y divide-line">{d.items.map((r, i) => (
               <li key={r.id} className="animate-rise"><Link href={resourceHref(r.kind, r.id)} className="flex items-center gap-3 px-5 py-3 transition hover:bg-surface-2">
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-surface-2"><KindIcon kind={r.kind} className="h-4 w-4 text-muted" /></span>
+                
                 <span className="min-w-0 flex-1"><span className="block truncate font-medium text-ink">{r.title}</span><span className="text-xs text-muted"><KindLabel kind={r.kind} /> · shared by {r.grantedByName ?? '—'}{r.expiresAt && ` · until ${fmtDay(r.expiresAt)}`}</span></span>
                 <Badge tone={r.level === 'view' ? 'neutral' : 'info'}>{LEVEL[r.level]}</Badge>
               </Link></li>))}
@@ -51,7 +50,7 @@ export default async function GuestPage() {
             <ul className="px-3 pb-3">{d.meetings.map((m) => <li key={m.id}><Link href={`/meetings/${m.id}`} className="flex justify-between rounded-lg px-2 py-2 text-sm hover:bg-surface-2"><span className="text-ink">{m.title}</span><span className="text-muted">{m.startsAt ? fmtDateTime(m.startsAt, u.timezone) : 'Time to be decided'}</span></Link></li>)}</ul>
           </Card>
         )}
-        <p className="flex items-center gap-1.5 text-xs text-muted"><ShieldCheck className="h-3.5 w-3.5" />Your access is limited and recorded. Read the <Link href="/privacy" className="text-primary hover:underline">privacy notice</Link>.</p>
+        <p className="flex items-center gap-1.5 text-xs text-muted">Your access is limited and recorded. Read the <Link href="/privacy" className="text-primary hover:underline">privacy notice</Link>.</p>
       </div>
     </div>
   );

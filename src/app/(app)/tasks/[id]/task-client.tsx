@@ -2,7 +2,6 @@
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Plus, X, Trash, Check } from 'lucide-react';
 import { ActionForm, SubmitButton, useToast } from '@/components/ui-client';
 import { PeoplePicker } from '@/components/resource-client';
 import { Card, Field, Input, Select, Textarea, Avatar, Badge, btn } from '@/components/ui';
@@ -36,7 +35,7 @@ export function TaskEditor({ id, canEdit, description, statuses, priorities, val
             onClick={() => start(async () => { const r = await (await import('../actions')).setTaskStatus(id, s.key); if (!r.ok) toast('error', r.error); router.refresh(); })}
             className={cn('flex items-center gap-1.5 rounded-sm border px-3 py-1 text-xs font-medium transition', values.status === s.key ? 'text-white shadow-sm' : 'border-line text-ink-2 hover:border-line-strong')}
             style={values.status === s.key ? { background: s.color, borderColor: s.color } : undefined}>
-            {values.status === s.key && <Check className="h-3 w-3" />}{s.label}
+            {values.status === s.key && null}{s.label}
           </button>
         ))}
       </div>
@@ -77,12 +76,12 @@ export function Checklist({ id, items, canEdit }: { id: string; items: { text: s
           <li key={i} className="group flex items-center gap-2.5 rounded-lg px-1 py-1 hover:bg-surface-2/60">
             <input type="checkbox" checked={it.done} disabled={!canEdit} onChange={() => save(list.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))} className="h-4 w-4 accent-[var(--success)]" aria-label={it.text} />
             <span className={cn('flex-1 text-sm transition', it.done ? 'text-muted line-through' : 'text-ink')}>{it.text}</span>
-            {canEdit && <button onClick={() => save(list.filter((_, j) => j !== i))} className="text-muted opacity-0 transition hover:text-danger group-hover:opacity-100" aria-label="Remove item"><X className="h-3.5 w-3.5" /></button>}
+            {canEdit && <button onClick={() => save(list.filter((_, j) => j !== i))} className="text-muted opacity-0 transition hover:text-danger group-hover:opacity-100" aria-label="Remove item">Remove</button>}
           </li>
         ))}
       </ul>
       {canEdit && <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { save([...list, { text, done: false }]); setText(''); } }}>
-        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Add an item…" className="h-8" /><button className={btn('secondary', 'sm')}><Plus className="h-4 w-4" /></button>
+        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Add an item…" className="h-8" /><button className={btn('secondary', 'sm')}>Add</button>
       </form>}
     </div>
   );
@@ -106,7 +105,7 @@ export function Dependencies({ id, canEdit, deps }: { id: string; canEdit: boole
         <div className="mb-1 text-xs font-medium text-muted">Waiting on</div>
         {needs.length === 0 && <p className="text-xs text-muted">Nothing.</p>}
         {needs.map((d) => <div key={d.id} className="group flex items-center gap-2 py-0.5"><Badge tone={d.taskStatus === 'completed' ? 'success' : 'ochre'}>{d.taskStatus === 'completed' ? 'Done' : 'Open'}</Badge><Link href={`/tasks/${d.id}`} className="flex-1 truncate hover:underline">{d.title}</Link>
-          {canEdit && <button aria-label="Remove dependency" className="text-muted opacity-0 group-hover:opacity-100 hover:text-danger" onClick={() => start(async () => { await removeDependency(id, d.id); router.refresh(); })}><Trash className="h-3.5 w-3.5" /></button>}</div>)}
+          {canEdit && <button aria-label="Remove dependency" className="text-muted opacity-0 group-hover:opacity-100 hover:text-danger" onClick={() => start(async () => { await removeDependency(id, d.id); router.refresh(); })}>Remove</button>}</div>)}
       </div>
       {blocks.length > 0 && <div><div className="mb-1 text-xs font-medium text-muted">Blocking</div>{blocks.map((d) => <Link key={d.id} href={`/tasks/${d.id}`} className="block truncate py-0.5 hover:underline">{d.title}</Link>)}</div>}
       {canEdit && <div className="relative">

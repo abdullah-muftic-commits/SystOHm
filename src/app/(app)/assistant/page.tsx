@@ -1,4 +1,3 @@
-import { Bot } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
@@ -21,7 +20,7 @@ export default async function AssistantPage() {
     : 'No content leaves the platform.';
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader eyebrow="Optional" icon={<Bot />} title="Assistant"
+      <PageHeader eyebrow="Optional" title="Assistant"
         subtitle="Find what the Action already knows, and draft summaries of long discussions. Everything it writes is a draft with sources for you to check." />
       <AssistantClient enabled={status.ok} reason={status.ok ? null : status.reason} providerNote={providerNote} channels={channels} />
     </div>

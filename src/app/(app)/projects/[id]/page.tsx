@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { FolderKanban, Users, ListChecks, FileText, CalendarRange, UserMinus } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { loadItemDependencies } from '@/lib/coordination';
@@ -50,7 +49,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           <GroupTag code={r.groupCode} color={r.groupColor} />{ctx.sharedCodes.map((c) => <Badge key={c}>{c}</Badge>)}
           {p.isCrossGroup && <Badge tone="accent">Intergroup project</Badge>}<VisibilityBadge visibility={r.visibility} groups={ctx.sharedCodes} />
         </div>
-        <h1 className="mt-2 flex items-center gap-3 font-display text-2xl text-ink sm:text-3xl"><FolderKanban className="h-7 w-7 text-accent" />{r.title}</h1>
+        <h1 className="mt-2 flex items-center gap-3 font-display text-2xl text-ink sm:text-3xl">{r.title}</h1>
         {r.description && <p className="mt-2 max-w-3xl text-ink-2">{r.description}</p>}
         <div className="mt-3"><ResourceToolbar id={id} href={`/projects/${id}`} title={r.title} level={r.level} canShare={r.canShare} bookmarked={ctx.bookmarked} following={ctx.following}
           pinned={r.pinned} archived={!!r.archivedAt} deleted={!!r.deletedAt} kind="project" sharing={ctx.sharing} /></div>
@@ -65,29 +64,29 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <Card className="p-4">
-            <div className="mb-3 flex items-center gap-2"><ListChecks className="h-4 w-4 text-primary" /><h2 className="font-medium text-ink">Tasks</h2>
+            <div className="mb-3 flex items-center gap-2"><h2 className="font-medium text-ink">Tasks</h2>
               <div className="ml-auto">{r.level >= 2 && !u.isGuest && <NewTaskButton groups={groups} defaultGroup={r.ownerGroupId} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items} projects={[{ id, title: r.title }]} defaults={{ projectId: id }} />}</div></div>
             <TaskBoard tasks={d.tasks} statuses={settings.task_statuses.items} />
           </Card>
           <Card>
-            <CardHeader title="Documents & files" icon={<FileText />} action={r.level >= 3 ? <LinkButton href={`/docs/new?project=${id}${r.ownerGroupId ? `&group=${r.ownerGroupId}` : ''}`} size="sm">New document</LinkButton> : undefined} />
+            <CardHeader title="Documents & files" action={r.level >= 3 ? <LinkButton href={`/docs/new?project=${id}${r.ownerGroupId ? `&group=${r.ownerGroupId}` : ''}`} size="sm">New document</LinkButton> : undefined} />
             <div className="px-2 pb-3">{d.docs.length === 0 ? <p className="px-3 pb-2 text-sm text-muted">No documents in this project yet.</p> : d.docs.map((x) => <ResourceItem key={x.id} r={x} compact />)}</div>
           </Card>
           <Card><CardHeader title="Discussion" /><div className="px-5 pb-5"><CommentsPanel resourceId={id} comments={ctx.comments} canComment={r.level >= 2} userId={u.id} canResolveAll={r.level >= 3} /></div></Card>
         </div>
         <aside className="space-y-5">
           <Card>
-            <CardHeader title="Team" icon={<Users />} action={r.level >= 4 ? <Dialog title="Add team members" trigger={<button className="text-xs text-primary hover:underline">Add</button>}><ActionForm action={addProjectMembers.bind(null, id)} className="space-y-3"><PeoplePicker name="members" guests /><div className="flex justify-end"><SubmitButton>Add</SubmitButton></div></ActionForm></Dialog> : undefined} />
+            <CardHeader title="Team" action={r.level >= 4 ? <Dialog title="Add team members" trigger={<button className="text-xs text-primary hover:underline">Add</button>}><ActionForm action={addProjectMembers.bind(null, id)} className="space-y-3"><PeoplePicker name="members" guests /><div className="flex justify-end"><SubmitButton>Add</SubmitButton></div></ActionForm></Dialog> : undefined} />
             <ul className="space-y-0.5 px-3 pb-3">{d.members.map((m) => (
               <li key={m.userId} className="group flex items-center gap-2 rounded-lg px-2 py-1 text-sm"><Avatar id={m.userId} name={m.name} size={26} />
                 <span className="min-w-0 flex-1"><Link href={`/people/${m.userId}`} className="block truncate text-ink hover:underline">{m.name}</Link>{m.institution && <span className="block truncate text-[11px] text-muted">{m.institution}</span>}</span>
                 {m.role === 'lead' && <Badge tone="primary">Lead</Badge>}
-                {r.level >= 4 && m.role !== 'lead' && <ActionButton action={removeProjectMember.bind(null, id, m.userId)} variant="ghost" size="xs" confirm={`Remove ${m.name} from the project?`} title="Remove"><UserMinus className="h-3.5 w-3.5" /></ActionButton>}
+                {r.level >= 4 && m.role !== 'lead' && <ActionButton action={removeProjectMember.bind(null, id, m.userId)} variant="ghost" size="xs" confirm={`Remove ${m.name} from the project?`} title="Remove">Remove</ActionButton>}
               </li>))}</ul>
           </Card>
           <Card className="p-4">
             <DefList items={[['Owning group', r.groupName ?? '—'], ['Shared with', ctx.sharedCodes.join(', ') || '—'], ['Lead', p.leadName ?? '—']]} />
-            {r.level >= 3 && <Dialog title="Edit project" trigger={<button className="mt-3 text-xs text-primary hover:underline"><CalendarRange className="mr-1 inline h-3.5 w-3.5" />Edit dates and purpose</button>}>
+            {r.level >= 3 && <Dialog title="Edit project" trigger={<button className="mt-3 text-xs text-primary hover:underline">Edit dates and purpose</button>}>
               <ActionForm action={updateProject.bind(null, id)} className="space-y-3">
                 <Field label="Purpose"><Textarea name="description" defaultValue={r.description ?? ''} /></Field>
                 <div className="grid gap-3 sm:grid-cols-2"><Field label="Starts"><Input type="date" name="starts_on" defaultValue={p.startsOn ?? ''} /></Field><Field label="Ends"><Input type="date" name="ends_on" defaultValue={p.endsOn ?? ''} /></Field></div>

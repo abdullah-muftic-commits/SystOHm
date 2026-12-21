@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { History, Undo2, Redo2 } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { sys } from '@/lib/db';
 import { SETTING_DEFAULTS } from '@/lib/settings';
@@ -54,7 +53,7 @@ export default async function AdminHistory({ searchParams }: { searchParams: Pro
           <button className="h-9 rounded-lg border border-line px-3 text-sm text-ink-2 hover:bg-surface-2">Filter</button>
         </form>
       </div>
-      {list.length === 0 ? <EmptyState icon={<History />} title="No changes yet">Configuration changes made in the admin panel will be listed here.</EmptyState> : (
+      {list.length === 0 ? <EmptyState title="No changes yet">Configuration changes made in the admin panel will be listed here.</EmptyState> : (
         <ol className="relative space-y-3 before:absolute before:bottom-2 before:left-[19px] before:top-2 before:w-px before:bg-line">
           {list.map((h, i) => {
             const changes = h.newValue === null ? [{ path: '(value)', from: 'custom value', to: 'default' }] : diff(h.oldValue ?? (SETTING_DEFAULTS as Record<string, unknown>)[h.key], h.newValue);
@@ -80,9 +79,9 @@ export default async function AdminHistory({ searchParams }: { searchParams: Pro
                   )}
                   <div className="mt-3 flex flex-wrap gap-2">
                     <ActionButton action={restoreConfig.bind(null, Number(h.id), 'old')} size="xs" variant="secondary"
-                      confirm={`Restore “${LABEL[h.key] ?? h.key}” to the value it had before this change? The current value is kept in the history.`}><Undo2 className="h-3 w-3" />Restore previous value</ActionButton>
+                      confirm={`Restore “${LABEL[h.key] ?? h.key}” to the value it had before this change? The current value is kept in the history.`}>Restore previous value</ActionButton>
                     {i > 0 || before ? <ActionButton action={restoreConfig.bind(null, Number(h.id), 'new')} size="xs" variant="ghost"
-                      confirm={`Apply the value “${LABEL[h.key] ?? h.key}” had right after this change?`}><Redo2 className="h-3 w-3" />Re-apply this version</ActionButton> : null}
+                      confirm={`Apply the value “${LABEL[h.key] ?? h.key}” had right after this change?`}>Re-apply this version</ActionButton> : null}
                   </div>
                 </Card>
               </li>

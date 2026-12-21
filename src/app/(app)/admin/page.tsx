@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { UserCheck, Users, MailOpen, HardDrive, Clock, AlertTriangle, ShieldCheck, ArrowRight, Activity, Inbox, Hourglass } from 'lucide-react';
+import { UserCheck, Users, MailOpen, HardDrive, Inbox, Hourglass } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { sys } from '@/lib/db';
 import { Card, CardHeader, Avatar, Badge, Notice } from '@/components/ui';
@@ -55,7 +55,7 @@ export default async function AdminOverview() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {tiles.map((t, i) => (
           <Link key={t.label} href={t.href} className="group rounded-2xl border border-line bg-surface p-4 shadow-soft transition hover:border-line-strong hover:shadow-lift">
-            <t.icon className={cn('mb-2 h-5 w-5 transition', t.tone)} />
+            
             <div className="font-display text-2xl tabular-nums text-ink">{t.value}</div>
             <div className="text-xs text-muted">{t.label}</div>
             {t.sub && <div className="mt-1 text-[11px] text-accent">{t.sub}</div>}
@@ -66,7 +66,7 @@ export default async function AdminOverview() {
       <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
         {manage && (
           <Card>
-            <CardHeader icon={<UserCheck className="text-accent" />} title="Accounts awaiting approval" subtitle="People who accepted an invitation. Approve them to give access, or deactivate the account." />
+            <CardHeader title="Accounts awaiting approval" subtitle="People who accepted an invitation. Approve them to give access, or deactivate the account." />
             {pending.length === 0 ? <p className="px-5 pb-5 text-sm text-muted">Nobody is waiting. 🎉</p> : (
               <ul className="divide-y divide-line">{pending.map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
@@ -81,19 +81,19 @@ export default async function AdminOverview() {
           </Card>
         )}
         <Card>
-          <CardHeader icon={<Activity className="text-primary" />} title="System health" />
+          <CardHeader title="System health" />
           <ul className="space-y-2.5 px-5 pb-5 text-sm">
             <Health ok={!workerQuiet} label="Background worker" detail={k.lastJob ? `last job ${ago(k.lastJob)}` : 'no jobs processed yet'} hint="Run “npm run worker”. It sends email, digests and reminders." />
             <Health ok={k.emailFailed === 0} label="Email delivery" detail={`${k.emailQueued} queued · ${k.emailFailed} failed`} href="/admin/email#outbox" />
             <Health ok={k.jobsFailed === 0} label="Jobs" detail={`${k.jobsFailed} failed in the last 7 days`} />
-            {can(u, 'security.audit_view') && <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-success" /><Link href="/audit?verify=1" className="text-primary hover:underline">Verify the audit chain</Link></li>}
+            {can(u, 'security.audit_view') && <li className="flex items-center gap-2"><Link href="/audit?verify=1" className="text-primary hover:underline">Verify the audit chain</Link></li>}
           </ul>
         </Card>
       </div>
 
       {changes.length > 0 && (
         <Card>
-          <CardHeader icon={<Clock className="text-ochre" />} title="Recent configuration changes" action={<Link href="/admin/history" className="text-xs text-primary hover:underline">All changes</Link>} />
+          <CardHeader title="Recent configuration changes" action={<Link href="/admin/history" className="text-xs text-primary hover:underline">All changes</Link>} />
           <ul className="grid gap-1 px-4 pb-4 sm:grid-cols-2">{changes.map((c) => (
             <li key={c.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm"><Badge>{c.key.replace(/_/g, ' ')}</Badge><span className="truncate text-muted">{c.by ?? 'System'} · {ago(c.changedAt)}</span></li>
           ))}</ul>
@@ -106,7 +106,7 @@ export default async function AdminOverview() {
           {sections.map((s, i) => (
             <Link key={s.key} href={s.href} className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40 hover:bg-accent-soft/40">
               <div className="min-w-0 flex-1"><div className="font-medium text-ink">{s.label}</div><div className="text-xs text-muted">{s.hint}</div></div>
-              <ArrowRight className="h-4 w-4 text-muted transition group-hover:translate-x-1 group-hover:text-accent" />
+              
             </Link>
           ))}
         </div>
@@ -118,7 +118,7 @@ export default async function AdminOverview() {
 function Health({ ok, label, detail, hint, href }: { ok: boolean; label: string; detail: string; hint?: string; href?: string }) {
   return (
     <li className="flex items-start gap-2">
-      {ok ? <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-success" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ochre" />}
+      {ok ? <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-success" /> : null}
       <span><span className="font-medium text-ink">{href ? <Link href={href} className="hover:underline">{label}</Link> : label}</span> <span className="text-muted">· {detail}</span>
         {!ok && hint && <span className="block text-xs text-muted">{hint}</span>}</span>
     </li>

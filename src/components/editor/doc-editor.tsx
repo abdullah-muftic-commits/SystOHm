@@ -8,11 +8,7 @@ import CollaborationCaret from '@tiptap/extension-collaboration-caret';
 import Placeholder from '@tiptap/extension-placeholder';
 import { HocuspocusProvider } from '@hocuspocus/provider';
 import * as Y from 'yjs';
-import {
-  Bold, Italic, Underline, Strikethrough, Code, Heading1, Heading2, Heading3, List, ListOrdered, ListChecks, Quote, Table as TableIcon,
-  Image as ImageIcon, Sigma, Link as LinkIcon, Highlighter, Undo2, Redo2, MessageSquarePlus, PenLine, Eye, FileCode, Minus, Quote as CiteIcon,
-  Check, X, Wifi, WifiOff, AlignLeft, AlignCenter, AlignRight, Rows3, Columns3, Trash, CircleQuestionMark,
-} from 'lucide-react';
+import { Bold, Italic, Underline, Strikethrough, Code, Quote, MessageSquarePlus, PenLine, Eye } from 'lucide-react';
 import { schemaExtensions } from '@/lib/editor/extensions';
 import { SuggestMode, CommentHighlight, commentHighlightKey } from '@/lib/editor/suggest-mode';
 import { mentionSuggestion } from '@/lib/editor/mention-suggest';
@@ -151,14 +147,14 @@ function DocEditorInner({ ydoc, provider, ...p }: DocEditorProps & { ydoc: Y.Doc
                 {peers.slice(0, 5).map((x) => <span key={x.clientId} title={`${x.name} is here`} className="rounded-full ring-2 animate-pop" style={{ ['--tw-ring-color' as string]: x.color }}><Avatar id={x.id} name={x.name} size={24} /></span>)}
               </div>
               <span className={cn('hidden items-center gap-1 text-xs sm:flex', status === 'connected' ? 'text-muted' : 'text-ochre')} aria-live="polite">
-                {status === 'connected' ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}{saveState}
+                {saveState}
               </span>
               {p.canEdit && !p.locked && (
                 <div className="flex rounded-lg border border-line p-0.5 text-xs" role="radiogroup" aria-label="Editing mode">
                   {([['editing', PenLine, 'Edit'], ['suggesting', MessageSquarePlus, 'Suggest'], ['viewing', Eye, 'View']] as const).map(([m, I, l]) => (
                     <button key={m} role="radio" aria-checked={mode === m} onClick={() => setMode(m)} title={m === 'suggesting' ? 'Your text edits are recorded as suggestions others can accept or reject' : undefined}
                       className={cn('flex items-center gap-1 rounded-md px-2 py-1 transition', mode === m ? (m === 'suggesting' ? 'bg-ochre/15 text-ochre' : 'bg-primary-soft text-primary') : 'text-muted hover:text-ink')}>
-                      <I className="h-3.5 w-3.5" /><span className="hidden md:inline">{l}</span>
+                      <span className="hidden md:inline">{l}</span>
                     </button>
                   ))}
                 </div>
@@ -166,7 +162,7 @@ function DocEditorInner({ ydoc, provider, ...p }: DocEditorProps & { ydoc: Y.Doc
             </div>
           </div>
         </div>
-        {mode === 'suggesting' && <div className="mb-3 flex items-center gap-2 rounded-xl border border-ochre/30 bg-ochre/10 px-3 py-2 text-xs text-ink-2 animate-fade-in"><MessageSquarePlus className="h-4 w-4 text-ochre" />Suggesting: text you type or delete is shown as a suggestion. New paragraphs and formatting changes are applied directly and are not tracked.</div>}
+        {mode === 'suggesting' && <div className="mb-3 flex items-center gap-2 rounded-xl border border-ochre/30 bg-ochre/10 px-3 py-2 text-xs text-ink-2 animate-fade-in">Suggesting: text you type or delete is shown as a suggestion. New paragraphs and formatting changes are applied directly and are not tracked.</div>}
         <article className="paper relative rounded-2xl border border-line bg-surface px-5 py-8 shadow-[0_1px_0_rgb(0_0_0/0.02),0_12px_40px_-24px_rgb(60_40_20/0.25)] sm:px-12 sm:py-12">
           {failed && <div className="mb-4 rounded-xl border border-danger/30 bg-danger/10 p-3 text-sm text-danger">Live editing is unavailable: {failed}. Showing the last saved text.</div>}
           {offline && !failed && !synced && <div className="mb-4 flex items-center gap-2 text-xs text-muted"><span className="h-2 w-2 animate-pulse rounded-full bg-ochre" />Connecting to the collaboration server… the last saved text is shown meanwhile.</div>}
@@ -176,7 +172,7 @@ function DocEditorInner({ ydoc, provider, ...p }: DocEditorProps & { ydoc: Y.Doc
             <EditorContent editor={editor} />
           </div>
         </article>
-        <p className="mt-3 flex items-center gap-1.5 text-xs text-muted"><CircleQuestionMark className="h-3.5 w-3.5" />Type <b>@</b> to mention, <b>$x^2$</b> for inline maths. Changes save automatically; versions are kept every {10} minutes and can be named.</p>
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-muted">Type <b>@</b> to mention, <b>$x^2$</b> for inline maths. Changes save automatically; versions are kept every {10} minutes and can be named.</p>
       </div>
 
       <aside className="xl:sticky xl:top-16 xl:max-h-[calc(100vh-5rem)] xl:overflow-y-auto">
@@ -206,12 +202,22 @@ function scrollToAnchor(editor: Editor | null, anchorId: string) {
 }
 
 /* -------------------------------------------------------------------------- Toolbar */
-function TB({ on, active, label, children, disabled }: { on: () => void; active?: boolean; label: string; children: React.ReactNode; disabled?: boolean }) {
+/** Short visible text for toolbar commands (the interface uses words, not icons). */
+const TB_TEXT: Record<string, React.ReactNode> = {
+  'Undo (Ctrl+Z)': 'Undo', 'Redo (Ctrl+Shift+Z)': 'Redo', 'Heading 1': 'H1', 'Heading 2': 'H2', 'Heading 3': 'H3',
+  'Bold (Ctrl+B)': <b>B</b>, Bold: <b>B</b>, 'Italic (Ctrl+I)': <i>I</i>, Italic: <i>I</i>, 'Underline (Ctrl+U)': <u>U</u>,
+  Strikethrough: <s>S</s>, Highlight: 'Mark', 'Inline code': 'Code', 'Bulleted list': 'List', 'Numbered list': '1. List',
+  Checklist: 'Checklist', Quote: 'Quote', 'Code block': 'Code block', 'Align left': 'Left', 'Align centre': 'Centre',
+  'Align right': 'Right', 'Insert table': 'Table', 'Add row below': '+ Row', 'Add column right': '+ Column',
+  'Delete row': '− Row', 'Delete table': '− Table', 'Insert image': 'Image', Divider: 'Divider',
+};
+
+function TB({ on, active, label, children, disabled }: { on: () => void; active?: boolean; label: string; children?: React.ReactNode; disabled?: boolean }) {
   return (
     <Tip content={label}>
       <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={on} aria-label={label} aria-pressed={active} disabled={disabled}
-        className={cn('flex h-8 w-8 items-center justify-center rounded-lg transition disabled:opacity-40', active ? 'bg-primary-soft text-primary' : 'text-ink-2 hover:bg-surface-2 hover:text-ink')}>
-        {children}
+        className={cn('flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[13px] transition disabled:opacity-40', active ? 'bg-primary-soft text-primary' : 'text-ink-2 hover:bg-surface-2 hover:text-ink')}>
+        {children ?? TB_TEXT[label] ?? label.replace(/ \(.*\)$/, '')}
       </button>
     </Tip>
   );
@@ -234,43 +240,43 @@ function Toolbar({ editor, docId }: { editor: Editor; docId: string }) {
   const inTable = editor.isActive('table');
   return (
     <div className="flex flex-wrap items-center gap-0.5" role="toolbar" aria-label="Formatting">
-      <TB label="Undo (Ctrl+Z)" on={() => c().undo().run()} disabled={!editor.can().undo()}><Undo2 className="h-4 w-4" /></TB>
-      <TB label="Redo (Ctrl+Shift+Z)" on={() => c().redo().run()} disabled={!editor.can().redo()}><Redo2 className="h-4 w-4" /></TB>
+      <TB label="Undo (Ctrl+Z)" on={() => c().undo().run()} disabled={!editor.can().undo()} />
+      <TB label="Redo (Ctrl+Shift+Z)" on={() => c().redo().run()} disabled={!editor.can().redo()} />
       <Sep />
-      <TB label="Heading 1" active={editor.isActive('heading', { level: 1 })} on={() => c().toggleHeading({ level: 1 }).run()}><Heading1 className="h-4 w-4" /></TB>
-      <TB label="Heading 2" active={editor.isActive('heading', { level: 2 })} on={() => c().toggleHeading({ level: 2 }).run()}><Heading2 className="h-4 w-4" /></TB>
-      <TB label="Heading 3" active={editor.isActive('heading', { level: 3 })} on={() => c().toggleHeading({ level: 3 }).run()}><Heading3 className="h-4 w-4" /></TB>
+      <TB label="Heading 1" active={editor.isActive('heading', { level: 1 })} on={() => c().toggleHeading({ level: 1 }).run()} />
+      <TB label="Heading 2" active={editor.isActive('heading', { level: 2 })} on={() => c().toggleHeading({ level: 2 }).run()} />
+      <TB label="Heading 3" active={editor.isActive('heading', { level: 3 })} on={() => c().toggleHeading({ level: 3 }).run()} />
       <Sep />
-      <TB label="Bold (Ctrl+B)" active={editor.isActive('bold')} on={() => c().toggleBold().run()}><Bold className="h-4 w-4" /></TB>
-      <TB label="Italic (Ctrl+I)" active={editor.isActive('italic')} on={() => c().toggleItalic().run()}><Italic className="h-4 w-4" /></TB>
-      <TB label="Underline (Ctrl+U)" active={editor.isActive('underline')} on={() => c().toggleUnderline().run()}><Underline className="h-4 w-4" /></TB>
-      <TB label="Strikethrough" active={editor.isActive('strike')} on={() => c().toggleStrike().run()}><Strikethrough className="h-4 w-4" /></TB>
-      <TB label="Highlight" active={editor.isActive('highlight')} on={() => c().toggleHighlight().run()}><Highlighter className="h-4 w-4" /></TB>
-      <TB label="Inline code" active={editor.isActive('code')} on={() => c().toggleCode().run()}><Code className="h-4 w-4" /></TB>
+      <TB label="Bold (Ctrl+B)" active={editor.isActive('bold')} on={() => c().toggleBold().run()} />
+      <TB label="Italic (Ctrl+I)" active={editor.isActive('italic')} on={() => c().toggleItalic().run()} />
+      <TB label="Underline (Ctrl+U)" active={editor.isActive('underline')} on={() => c().toggleUnderline().run()} />
+      <TB label="Strikethrough" active={editor.isActive('strike')} on={() => c().toggleStrike().run()} />
+      <TB label="Highlight" active={editor.isActive('highlight')} on={() => c().toggleHighlight().run()} />
+      <TB label="Inline code" active={editor.isActive('code')} on={() => c().toggleCode().run()} />
       <LinkButton editor={editor} />
       <Sep />
-      <TB label="Bulleted list" active={editor.isActive('bulletList')} on={() => c().toggleBulletList().run()}><List className="h-4 w-4" /></TB>
-      <TB label="Numbered list" active={editor.isActive('orderedList')} on={() => c().toggleOrderedList().run()}><ListOrdered className="h-4 w-4" /></TB>
-      <TB label="Checklist" active={editor.isActive('taskList')} on={() => c().toggleTaskList().run()}><ListChecks className="h-4 w-4" /></TB>
-      <TB label="Quote" active={editor.isActive('blockquote')} on={() => c().toggleBlockquote().run()}><Quote className="h-4 w-4" /></TB>
-      <TB label="Code block" active={editor.isActive('codeBlock')} on={() => c().toggleCodeBlock().run()}><FileCode className="h-4 w-4" /></TB>
+      <TB label="Bulleted list" active={editor.isActive('bulletList')} on={() => c().toggleBulletList().run()} />
+      <TB label="Numbered list" active={editor.isActive('orderedList')} on={() => c().toggleOrderedList().run()} />
+      <TB label="Checklist" active={editor.isActive('taskList')} on={() => c().toggleTaskList().run()} />
+      <TB label="Quote" active={editor.isActive('blockquote')} on={() => c().toggleBlockquote().run()} />
+      <TB label="Code block" active={editor.isActive('codeBlock')} on={() => c().toggleCodeBlock().run()} />
       <Sep />
-      <TB label="Align left" active={editor.isActive({ textAlign: 'left' })} on={() => c().setTextAlign('left').run()}><AlignLeft className="h-4 w-4" /></TB>
-      <TB label="Align centre" active={editor.isActive({ textAlign: 'center' })} on={() => c().setTextAlign('center').run()}><AlignCenter className="h-4 w-4" /></TB>
-      <TB label="Align right" active={editor.isActive({ textAlign: 'right' })} on={() => c().setTextAlign('right').run()}><AlignRight className="h-4 w-4" /></TB>
+      <TB label="Align left" active={editor.isActive({ textAlign: 'left' })} on={() => c().setTextAlign('left').run()} />
+      <TB label="Align centre" active={editor.isActive({ textAlign: 'center' })} on={() => c().setTextAlign('center').run()} />
+      <TB label="Align right" active={editor.isActive({ textAlign: 'right' })} on={() => c().setTextAlign('right').run()} />
       <Sep />
-      <TB label="Insert table" on={() => c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><TableIcon className="h-4 w-4" /></TB>
+      <TB label="Insert table" on={() => c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} />
       {inTable && <>
-        <TB label="Add row below" on={() => c().addRowAfter().run()}><Rows3 className="h-4 w-4" /></TB>
-        <TB label="Add column right" on={() => c().addColumnAfter().run()}><Columns3 className="h-4 w-4" /></TB>
-        <TB label="Delete row" on={() => c().deleteRow().run()}><Minus className="h-4 w-4" /></TB>
-        <TB label="Delete table" on={() => c().deleteTable().run()}><Trash className="h-4 w-4" /></TB>
+        <TB label="Add row below" on={() => c().addRowAfter().run()} />
+        <TB label="Add column right" on={() => c().addColumnAfter().run()} />
+        <TB label="Delete row" on={() => c().deleteRow().run()} />
+        <TB label="Delete table" on={() => c().deleteTable().run()} />
       </>}
-      <TB label="Insert image" on={() => fileRef.current?.click()}><ImageIcon className="h-4 w-4" /></TB>
+      <TB label="Insert image" on={() => fileRef.current?.click()} />
       <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadImage(f); e.target.value = ''; }} />
       <MathButton editor={editor} />
       <CitationButton editor={editor} />
-      <TB label="Divider" on={() => c().setHorizontalRule().run()}><Minus className="h-4 w-4" /></TB>
+      <TB label="Divider" on={() => c().setHorizontalRule().run()} />
     </div>
   );
 }
@@ -278,7 +284,7 @@ function Toolbar({ editor, docId }: { editor: Editor; docId: string }) {
 function LinkButton({ editor }: { editor: Editor }) {
   const [url, setUrl] = useState('');
   return (
-    <Pop trigger={<button type="button" aria-label="Link" className={cn('flex h-8 w-8 items-center justify-center rounded-lg', editor.isActive('link') ? 'bg-primary-soft text-primary' : 'text-ink-2 hover:bg-surface-2')} onClick={() => setUrl(editor.getAttributes('link').href ?? '')}><LinkIcon className="h-4 w-4" /></button>}>
+    <Pop trigger={<button type="button" aria-label="Link" className={cn('flex h-8  items-center justify-center rounded-lg', editor.isActive('link') ? 'bg-primary-soft text-primary' : 'text-ink-2 hover:bg-surface-2')} onClick={() => setUrl(editor.getAttributes('link').href ?? '')}>Link</button>}>
       <form className="flex w-80 gap-2" onSubmit={(e) => { e.preventDefault(); const u = url.trim(); if (!u) editor.chain().focus().unsetLink().run(); else editor.chain().focus().extendMarkRange('link').setLink({ href: /^(https?:|mailto:|\/)/.test(u) ? u : `https://${u}` }).run(); }}>
         <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://… (empty removes link)" autoFocus className="h-8" />
         <button className={btn('primary', 'sm')}>Apply</button>
@@ -291,7 +297,7 @@ function MathButton({ editor }: { editor: Editor }) {
   const [latex, setLatex] = useState('');
   const [block, setBlock] = useState(false);
   return (
-    <Pop trigger={<button type="button" aria-label="Insert maths" className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-2 hover:bg-surface-2"><Sigma className="h-4 w-4" /></button>}>
+    <Pop trigger={<button type="button" aria-label="Insert maths" className="px-2 text-xs flex h-8  items-center justify-center rounded-lg text-ink-2 hover:bg-surface-2">Insert</button>}>
       <form className="w-80 space-y-2" onSubmit={(e) => { e.preventDefault(); if (!latex.trim()) return; if (block) editor.chain().focus().insertBlockMath({ latex }).run(); else editor.chain().focus().insertInlineMath({ latex }).run(); setLatex(''); }}>
         <Input value={latex} onChange={(e) => setLatex(e.target.value)} placeholder="LaTeX, e.g. R_0 = \beta / \gamma" autoFocus className="font-mono text-xs" />
         <label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" checked={block} onChange={(e) => setBlock(e.target.checked)} />Display as a separate block</label>
@@ -304,7 +310,7 @@ function MathButton({ editor }: { editor: Editor }) {
 function CitationButton({ editor }: { editor: Editor }) {
   const [label, setLabel] = useState(''); const [ref, setRef] = useState('');
   return (
-    <Pop trigger={<button type="button" aria-label="Insert citation" className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-2 hover:bg-surface-2"><CiteIcon className="h-4 w-4 rotate-180" /></button>}>
+    <Pop trigger={<button type="button" aria-label="Insert citation" className="px-2 text-xs flex h-8  items-center justify-center rounded-lg text-ink-2 hover:bg-surface-2">Insert</button>}>
       <form className="w-80 space-y-2" onSubmit={(e) => { e.preventDefault(); if (!label.trim()) return; editor.chain().focus().insertContent({ type: 'citation', attrs: { label: label.trim(), ref: ref.trim().replace(/^https?:\/\/doi\.org\//, '') || null } }).insertContent(' ').run(); setLabel(''); setRef(''); }}>
         <p className="text-xs font-medium text-ink">Insert citation</p>
         <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label, e.g. Zinsstag et al. 2011" autoFocus />
@@ -342,12 +348,12 @@ function SelectionMenu({ editor, canComment, canEdit, docId, onCommented }: { ed
       <BubbleMenu editor={editor} shouldShow={({ state }) => !state.selection.empty && (canComment || canEdit)} options={{ placement: 'top' }}>
         <div className="flex items-center gap-0.5 rounded-xl border border-line bg-surface p-1 shadow-lg animate-pop">
           {canEdit && <>
-            <TB label="Bold" active={editor.isActive('bold')} on={() => editor.chain().focus().toggleBold().run()}><Bold className="h-4 w-4" /></TB>
-            <TB label="Italic" active={editor.isActive('italic')} on={() => editor.chain().focus().toggleItalic().run()}><Italic className="h-4 w-4" /></TB>
-            <TB label="Highlight" active={editor.isActive('highlight')} on={() => editor.chain().focus().toggleHighlight().run()}><Highlighter className="h-4 w-4" /></TB>
+            <TB label="Bold" active={editor.isActive('bold')} on={() => editor.chain().focus().toggleBold().run()} />
+            <TB label="Italic" active={editor.isActive('italic')} on={() => editor.chain().focus().toggleItalic().run()} />
+            <TB label="Highlight" active={editor.isActive('highlight')} on={() => editor.chain().focus().toggleHighlight().run()} />
             <Sep />
           </>}
-          {canComment && <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={begin} className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-ink-2 hover:bg-surface-2"><MessageSquarePlus className="h-4 w-4 text-ochre" />Comment</button>}
+          {canComment && <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={begin} className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-ink-2 hover:bg-surface-2">Comment</button>}
         </div>
       </BubbleMenu>
       <Dialog open={open} onOpenChange={setOpen} title="Comment on this passage">
@@ -383,8 +389,8 @@ function SuggestionsPanel({ editor, canResolve }: { editor: Editor; canResolve: 
   return (
     <div className="space-y-2 animate-fade-in">
       {canResolve && <div className="flex gap-2">
-        <button className={btn('secondary', 'xs')} onClick={() => editor.commands.acceptAllSuggestions()}><Check className="h-3.5 w-3.5" />Accept all</button>
-        <button className={btn('ghost', 'xs')} onClick={() => editor.commands.rejectAllSuggestions()}><X className="h-3.5 w-3.5" />Reject all</button>
+        <button className={btn('secondary', 'xs')} onClick={() => editor.commands.acceptAllSuggestions()}>Accept all</button>
+        <button className={btn('ghost', 'xs')} onClick={() => editor.commands.rejectAllSuggestions()}>Reject all</button>
       </div>}
       {items.map((s) => (
         <div key={s.sid} className="rounded-xl border border-line bg-surface p-3">
@@ -393,8 +399,8 @@ function SuggestionsPanel({ editor, canResolve }: { editor: Editor; canResolve: 
             {s.del && <del className="text-danger">{s.del.slice(0, 140)}</del>}{s.del && s.ins && <span className="text-muted"> → </span>}{s.ins && <span className="text-success">{s.ins.slice(0, 140)}</span>}
           </button>
           {canResolve && <div className="mt-2 flex gap-2">
-            <button className={btn('secondary', 'xs')} onClick={() => editor.commands.acceptSuggestion(s.sid)}><Check className="h-3.5 w-3.5" />Accept</button>
-            <button className={btn('ghost', 'xs')} onClick={() => editor.commands.rejectSuggestion(s.sid)}><X className="h-3.5 w-3.5" />Reject</button>
+            <button className={btn('secondary', 'xs')} onClick={() => editor.commands.acceptSuggestion(s.sid)}>Accept</button>
+            <button className={btn('ghost', 'xs')} onClick={() => editor.commands.rejectSuggestion(s.sid)}>Reject</button>
           </div>}
         </div>
       ))}

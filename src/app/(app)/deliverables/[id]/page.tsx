@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Flag, ShieldCheck, ListChecks, Award, Milestone as MilestoneIcon } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { loadItemDependencies } from '@/lib/coordination';
@@ -62,9 +61,9 @@ export default async function DeliverablePage({ params }: { params: Promise<{ id
       <nav className="mb-3 text-xs text-muted"><Link href="/deliverables" className="hover:text-ink">Work plan</Link></nav>
       <header className="mb-6 animate-rise">
         <div className="flex flex-wrap items-center gap-2 text-xs"><span className="font-mono font-medium text-muted">{x.code}</span><GroupTag code={r.groupCode} color={r.groupColor} />
-          {x.isOfficial ? <Badge tone="primary"><ShieldCheck className="h-3 w-3" />Official deliverable</Badge> : <Badge tone="ochre">Internal output — not an official COST deliverable</Badge>}
+          {x.isOfficial ? <Badge tone="primary">Official deliverable</Badge> : <Badge tone="ochre">Internal output — not an official COST deliverable</Badge>}
           {x.periodCode && <Badge>{x.periodCode}</Badge>}<Badge tone={r.status === 'approved' ? 'success' : r.status === 'submitted' ? 'info' : 'neutral'}>{r.status}</Badge></div>
-        <h1 className="mt-2 flex items-start gap-3 font-display text-2xl leading-tight text-ink sm:text-3xl"><Flag className="mt-1 h-6 w-6 shrink-0 text-accent" />{r.title}</h1>
+        <h1 className="mt-2 flex items-start gap-3 font-display text-2xl leading-tight text-ink sm:text-3xl">{r.title}</h1>
         <div className="mt-3"><ResourceToolbar id={id} href={`/deliverables/${id}`} title={r.title} level={r.level} canShare={r.canShare} bookmarked={ctx.bookmarked} following={ctx.following}
           pinned={r.pinned} archived={!!r.archivedAt} deleted={!!r.deletedAt} kind="deliverable" sharing={ctx.sharing} /></div>
       </header>
@@ -81,11 +80,11 @@ export default async function DeliverablePage({ params }: { params: Promise<{ id
           </Card>
           {canEdit && <DeliverableEditor id={id} values={{ description: r.description, dueDate: x.dueDate, method: x.progressMethod, manual: x.manualProgress, periodId: x.periodId, status: r.status, finalOutputId: x.finalOutputId, responsible: x.responsibleId ? { id: x.responsibleId, name: x.responsibleName ?? '' } : null }} periods={d.periods} outputs={d.outputs} />}
           <Card>
-            <CardHeader title="Contributing tasks" icon={<ListChecks />} action={r.level >= 2 && !u.isGuest ? <NewTaskButton label="Add task" groups={u.groups.filter((g) => g.role !== 'observer').map((g) => ({ id: g.groupId, code: g.code, name: g.name }))} defaultGroup={r.ownerGroupId} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items} projects={[]} defaults={{ deliverableId: id }} /> : undefined} />
+            <CardHeader title="Contributing tasks" action={r.level >= 2 && !u.isGuest ? <NewTaskButton label="Add task" groups={u.groups.filter((g) => g.role !== 'observer').map((g) => ({ id: g.groupId, code: g.code, name: g.name }))} defaultGroup={r.ownerGroupId} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items} projects={[]} defaults={{ deliverableId: id }} /> : undefined} />
             <div className="px-2 pb-3">{d.tasks.length === 0 ? <p className="px-3 pb-2 text-sm text-muted">No tasks linked yet. Progress by tasks needs at least one.</p> : d.tasks.map((t) => <TaskItem key={t.id} t={t} />)}</div>
           </Card>
           <Card>
-            <CardHeader title="Milestones" icon={<MilestoneIcon />} />
+            <CardHeader title="Milestones" />
             <ul className="px-3 pb-3">{d.milestones.length === 0 ? <li className="px-2 pb-2 text-sm text-muted">No milestones linked.</li> : d.milestones.map((m) => <li key={m.id}><Link href={`/deliverables/milestones/${m.id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2"><span className={`h-3 w-3 rotate-45 border-2 border-primary ${m.achievedAt ? 'bg-primary' : ''}`} /><span className="flex-1">{m.title}</span><span className="text-xs text-muted">{fmtDay(m.dueDate)}</span></Link></li>)}</ul>
           </Card>
           {d.outcomes.length > 0 && <Card><CardHeader title="Collaboration outcomes" />
@@ -104,7 +103,7 @@ export default async function DeliverablePage({ params }: { params: Promise<{ id
           <Card className="p-4"><DefList items={[['Responsible group', r.groupName ?? '—'], ['Responsible person', x.responsibleName ?? '—'], ['Grant period', x.periodName ?? '—'],
             ['Final output', x.finalOutputId ? <Link key="o" href={`/r/${x.finalOutputId}`} className="text-primary hover:underline">{x.finalOutputTitle}</Link> : 'Not yet linked']]} /></Card>
           <Card>
-            <CardHeader title="Contributors" icon={<Award />} subtitle="Recorded with CRediT roles. No rankings." />
+            <CardHeader title="Contributors" subtitle="Recorded with CRediT roles. No rankings." />
             <ul className="space-y-1.5 px-4 pb-3">{d.contributors.map((c) => <li key={c.userId} className="flex items-start gap-2 text-sm"><Avatar id={c.userId} name={c.name} size={24} /><span><Link href={`/people/${c.userId}`} className="text-ink hover:underline">{c.name}</Link><span className="block text-[11px] text-muted">{c.creditRoles.join(' · ')}</span></span></li>)}
               {d.contributors.length === 0 && <li className="text-sm text-muted">No contributors recorded.</li>}</ul>
             {canEdit && <div className="px-4 pb-4"><ContributorEditor id={id} /></div>}

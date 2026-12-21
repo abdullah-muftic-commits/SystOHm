@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { Plus, Sparkles } from 'lucide-react';
 import { ActionForm, Dialog, SubmitButton } from '@/components/ui-client';
 import { Field, Input, Select, Textarea, btn } from '@/components/ui';
 import { createMap } from '@/app/(app)/maps/actions';
@@ -13,7 +12,7 @@ export function NewMapButton({ groups, templates, types, openInitially, defaultG
   const [type, setType] = useState('causal_loop');
   return (
     <Dialog open={open} onOpenChange={setOpen} wide title="New systems map" description="Everyone with edit access can work on the map at the same time. Start blank or from a template."
-      trigger={<button className={btn('primary', 'sm')}><Plus className="h-4 w-4" />New map</button>}>
+      trigger={<button className={btn('primary', 'sm')}>New map</button>}>
       <ActionForm action={createMap} className="space-y-4">
         <div role="radiogroup" aria-label="Template" className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           {templates.map((t) => (
@@ -32,7 +31,7 @@ export function NewMapButton({ groups, templates, types, openInitially, defaultG
           <Field label="Group"><Select name="group_id" defaultValue={defaultGroup ?? groups[0]?.id ?? ''}><option value="">No group (personal)</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.code} · {g.name}</option>)}</Select></Field>
           <Field label="Visible to"><Select name="visibility" defaultValue="group"><option value="group">Group members</option><option value="action">Whole Action</option><option value="private">Only me (for now)</option></Select></Field>
         </div>
-        <div className="flex justify-end"><SubmitButton><Sparkles className="h-4 w-4" />Create map</SubmitButton></div>
+        <div className="flex justify-end"><SubmitButton>Create map</SubmitButton></div>
       </ActionForm>
     </Dialog>
   );

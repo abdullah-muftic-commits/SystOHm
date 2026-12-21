@@ -2,7 +2,6 @@
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Plus, Check, GripVertical } from 'lucide-react';
 import { moveTask, setTaskStatus, createTask } from '@/app/(app)/tasks/actions';
 import type { TaskRow } from '@/lib/queries';
 import { Dialog, ActionForm, SubmitButton, useToast } from '@/components/ui-client';
@@ -60,7 +59,7 @@ export function TaskBoard({ tasks, statuses }: { tasks: TaskRow[]; statuses: Sta
                   className={cn('group rounded-xl border border-line bg-surface p-3 shadow-[0_1px_0_rgb(0_0_0/0.03)] transition-colors duration-150 hover:border-line-strong', dragId === t.id && 'rotate-1 opacity-50')}
                   style={{ borderLeft: `3px solid ${s.color}` }}>
                   <div className="flex items-start gap-1.5">
-                    {t.level >= 3 && <GripVertical className="mt-0.5 h-3.5 w-3.5 shrink-0 cursor-grab text-muted/50 opacity-0 transition group-hover:opacity-100" aria-hidden />}
+                    {t.level >= 3 && null}
                     <Link href={`/tasks/${t.id}`} className={cn('flex-1 text-sm font-medium leading-snug hover:underline', t.taskStatus === 'completed' ? 'text-muted line-through' : 'text-ink')}>{t.title}</Link>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted">
@@ -102,7 +101,7 @@ export function TaskStatusDot({ id, status, color, canEdit }: { id: string; stat
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); const nd = !done; setDone(nd); start(async () => { const r = await setTaskStatus(id, nd ? 'completed' : 'in_progress'); if (!r.ok) { setDone(!nd); toast('error', r.error); } router.refresh(); }); }}
       className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-[background-color,border-color,transform]', done ? 'scale-105 border-success bg-success text-white' : 'hover:bg-surface-2')}
       style={done ? undefined : { borderColor: color }}>
-      {done && <Check className="h-3 w-3 animate-pop" strokeWidth={3} />}
+      {done && null}
     </button>
   );
 }
@@ -117,7 +116,7 @@ export function NewTaskButton({ groups, defaultGroup, statuses, priorities, proj
   const setOpen = onOpenChange ?? setOpenInner;
   const router = useRouter();
   return (
-    <Dialog open={open} onOpenChange={setOpen} wide title="New task" trigger={hideTrigger ? undefined : <button className={btn('primary', 'sm')}><Plus className="h-4 w-4" />{label}</button>}>
+    <Dialog open={open} onOpenChange={setOpen} wide title="New task" trigger={hideTrigger ? undefined : <button className={btn('primary', 'sm')}>{label}</button>}>
       <ActionForm action={createTask} onSuccess={(r) => { setOpen(false); const id = (r.data as { id?: string } | undefined)?.id; if (id && origin) router.push(`/tasks/${id}`); }} className="space-y-3">
         {parentId && <input type="hidden" name="parent_task_id" value={parentId} />}
         {origin?.id && <input type="hidden" name="origin_id" value={origin.id} />}

@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Download, ExternalLink, FileUp, Pencil, Upload } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { PageHeader, EmptyState, Badge, GroupTag, btn } from '@/components/ui';
@@ -48,7 +47,7 @@ export default async function OutputsPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader eyebrow="Knowledge continuity" icon={<FileUp />} title="Public outputs"
+      <PageHeader eyebrow="Knowledge continuity" title="Public outputs"
         subtitle="Deposit approved outputs in Zenodo so they receive a DOI and stay available after the Action ends. Every step is recorded in the audit log." />
       <div className="mb-6"><ZenodoNotice configured={configured} base={zenodoBase()} /></div>
 
@@ -69,11 +68,11 @@ export default async function OutputsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   {d.status === 'prepared' && (
                     <DepositForm resourceId={d.resourceId} depositId={d.id} initial={d.metadata} licences={LICENCES} uploadTypes={UPLOAD_TYPES}
-                      trigger={<button className={btn('ghost', 'sm')}><Pencil className="h-3.5 w-3.5" />Edit</button>} />
+                      trigger={<button className={btn('ghost', 'sm')}>Edit</button>} />
                   )}
-                  {d.status !== 'withdrawn' && <a href={`/api/deposits/${d.id}/package`} className={btn('secondary', 'sm')}><Download className="h-3.5 w-3.5" />Package</a>}
+                  {d.status !== 'withdrawn' && <a href={`/api/deposits/${d.id}/package`} className={btn('secondary', 'sm')}>Package</a>}
                   {d.status === 'prepared' && <SendButton id={d.id} configured={configured} />}
-                  {d.remoteUrl && <a href={d.remoteUrl} target="_blank" rel="noopener noreferrer" className={btn('secondary', 'sm')}>Open on Zenodo<ExternalLink className="h-3.5 w-3.5" /></a>}
+                  {d.remoteUrl && <a href={d.remoteUrl} target="_blank" rel="noopener noreferrer" className={btn('secondary', 'sm')}>Open on Zenodo</a>}
                   {(d.status === 'prepared' || d.status === 'draft_created') && <DoiForm id={d.id} />}
                   {(d.status === 'prepared' || d.status === 'draft_created') && (
                     <ActionButton action={withdrawDeposit.bind(null, d.id)} variant="danger-ghost" confirm={d.status === 'draft_created' ? 'Withdraw this deposit? Also delete the draft on Zenodo.' : 'Withdraw this prepared deposit?'}>Withdraw</ActionButton>
@@ -108,7 +107,7 @@ export default async function OutputsPage() {
                   <div>
                     {active.has(o.id) ? <span className="text-xs text-muted">Deposit in progress</span> : published.has(o.id) ? <span className="font-mono text-[11px] text-success">Deposited · {published.get(o.id)}</span> : o.doi ? <span className="text-xs text-muted">Already has a DOI</span> : (
                       <DepositForm resourceId={o.id} initial={initial} licences={LICENCES} uploadTypes={UPLOAD_TYPES} suggested={suggested}
-                        trigger={<button className={btn('outline', 'sm')}><Upload className="h-3.5 w-3.5" />Prepare deposit</button>} />
+                        trigger={<button className={btn('outline', 'sm')}>Prepare deposit</button>} />
                     )}
                   </div>
                 </li>

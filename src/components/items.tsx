@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { TaskStatusDot } from './views/tasks-client';
-import { FileText, File, Folder, MessagesSquare, ListChecks, CalendarDays, Gavel, Flag, Network, Megaphone, Waypoints, LayoutTemplate, Database, FolderKanban, Lock, Pin, Clock, Video, MapPin, Milestone, Users } from 'lucide-react';
+import { FileText, File, Folder, MessagesSquare, ListChecks, CalendarDays, Gavel, Flag, Network, Megaphone, Waypoints, LayoutTemplate, Database, FolderKanban, Milestone, Users } from 'lucide-react';
 import { cn, resourceHref, KIND_LABEL, formatBytes } from '@/lib/utils';
 import { ago, fmtDay, daysUntil, fmtDateTime } from '@/lib/time';
 import { TASK_STATUS, DOC_STATUS, MEETING_TYPES } from '@/lib/labels';
@@ -14,14 +14,14 @@ export const KIND_ICON: Record<string, React.ComponentType<{ className?: string;
 
 export function KindIcon({ kind, className, color }: { kind: string; className?: string; color?: string | null }) {
   const I = KIND_ICON[kind] ?? FileText;
-  return <I className={cn('h-4 w-4', className)} style={color ? { color } : undefined} />;
+  return null;
 }
 
 export function DueLabel({ date, done }: { date: string | null; done?: boolean }) {
   if (!date) return null;
   const d = daysUntil(date)!;
   const text = d === 0 ? 'Due today' : d === 1 ? 'Due tomorrow' : d < 0 ? `${-d} day${d === -1 ? '' : 's'} overdue` : d < 7 ? `Due in ${d} days` : `Due ${fmtDay(date)}`;
-  return <span className={cn('inline-flex items-center gap-1 text-xs', done ? 'text-muted' : d < 0 ? 'font-medium text-danger' : d <= 2 ? 'font-medium text-accent' : 'text-muted')}><Clock className="h-3 w-3" />{text}</span>;
+  return <span className={cn('inline-flex items-center gap-1 text-xs', done ? 'text-muted' : d < 0 ? 'font-medium text-danger' : d <= 2 ? 'font-medium text-accent' : 'text-muted')}>{text}</span>;
 }
 
 export function StatusBadge({ status, map = TASK_STATUS }: { status: string; map?: Record<string, { label: string; tone: 'neutral' | 'info' | 'accent' | 'ochre' | 'primary' | 'success' | 'danger' }> }) {
@@ -33,7 +33,7 @@ export function DocStatus({ status, locked }: { status: string; locked?: boolean
   return (
     <span className="inline-flex items-center gap-1">
       <StatusBadge status={status} map={DOC_STATUS} />
-      {locked && <Badge tone="success"><Lock className="h-3 w-3" />Locked</Badge>}
+      {locked && <Badge tone="success">Locked</Badge>}
     </span>
   );
 }
@@ -76,8 +76,8 @@ export function MeetingItem({ m, tz }: { m: MeetingRow; tz: string }) {
         <span className="block truncate text-sm font-medium text-ink">{m.title}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
           {m.meetingType === 'deadline' ? <span>Deadline · {start ? fmtDateTime(start, tz, 'EEE HH:mm') : ''}</span> : <span>{start ? fmtDateTime(start, tz, 'EEE HH:mm') : 'Time not set'}{m.endsAt && m.meetingType !== 'deadline' ? `–${fmtDateTime(m.endsAt, tz, 'HH:mm')}` : ''} <span>({tz.split('/').pop()?.replace('_', ' ')})</span></span>}
-          {m.videoUrl && <Video className="h-3 w-3" />}
-          {m.location && <span className="inline-flex items-center gap-0.5"><MapPin className="h-3 w-3" />{m.location}</span>}
+          {m.videoUrl && null}
+          {m.location && <span className="inline-flex items-center gap-0.5">{m.location}</span>}
         </span>
       </span>
       <span className="flex flex-col items-end gap-1">
@@ -93,11 +93,11 @@ export function ResourceItem({ r, compact }: { r: ResourceListRow; compact?: boo
   return (
     <Link href={resourceHref(r.kind, r.id)} className="row-archival group flex items-center gap-3 rounded-sm px-3 py-2.5">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-line bg-surface text-muted transition-colors duration-200 group-hover:text-primary">
-        <KindIcon kind={r.kind} />
+        
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
-          {r.pinned && <Pin className="h-3 w-3 text-accent" />}
+          {r.pinned && null}
           <span className="truncate text-sm font-medium text-ink">{r.title}</span>
         </span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">

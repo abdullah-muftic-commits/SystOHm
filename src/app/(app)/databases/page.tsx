@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Database, Plus } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { DATABASE_TEMPLATES } from '@/lib/database-model';
@@ -36,11 +35,11 @@ export default async function DatabasesIndex({ searchParams }: { searchParams: P
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader icon={<Database />} eyebrow="Databases" title="Databases"
+      <PageHeader eyebrow="Databases" title="Databases"
         subtitle="Structured collections with your own fields — literature, stakeholders, events, datasets — shown as tables, boards, calendars, galleries, lists or timelines."
         actions={<NewDatabaseDialog groups={groups} defaultGroup={sp.group ?? null} templates={templates} canAction={can(u, 'platform.configure') || can(u, 'knowledge.manage')} initiallyOpen={sp.new === '1'}
-          trigger={<button type="button" className={btn('primary')}><Plus className="h-4 w-4" />New database</button>} />} />
-      {dbs.length === 0 ? <EmptyState icon={<Database />} title="No databases yet">Start from a template such as the literature tracker or the stakeholder register.</EmptyState> : (
+          trigger={<button type="button" className={btn('primary')}>New database</button>} />} />
+      {dbs.length === 0 ? <EmptyState title="No databases yet">Start from a template such as the literature tracker or the stakeholder register.</EmptyState> : (
         <div className="space-y-8">
           {[...sections.entries()].map(([k, s]) => (
             <section key={k}>

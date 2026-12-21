@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Settings2, Users, LayoutTemplate, Info, PanelTop, Plus } from 'lucide-react';
 import { requireMember, can, canGroup, isLeader } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { groupBySlug, groupMembers } from '@/lib/queries';
@@ -33,25 +32,25 @@ export default async function CustomisePage({ params }: { params: Promise<{ slug
   const s = g.settings as { hiddenSections?: string[]; welcome?: string | null; defaultVisibility?: string };
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <div className="flex items-center gap-2 text-sm text-muted"><Settings2 className="h-4 w-4" />Workspace settings for <b className="text-ink">{g.code}</b>. Every change is recorded in the audit trail.</div>
+      <div className="flex items-center gap-2 text-sm text-muted">Workspace settings for <b className="text-ink">{g.code}</b>. Every change is recorded in the audit trail.</div>
       {workspace && (
-        <Card><CardHeader title="Workspace" icon={<LayoutTemplate />} subtitle="How the group presents itself and which sections it uses." />
+        <Card><CardHeader title="Workspace" subtitle="How the group presents itself and which sections it uses." />
           <div className="px-5 pb-5"><WorkspaceForm groupId={g.id} admin={can(u, 'groups.manage')} v={{ name: g.name, code: g.code, description: g.description, objectives: g.objectives, color: g.color, hidden: s.hiddenSections ?? [], welcome: s.welcome ?? null, defaultVisibility: s.defaultVisibility ?? 'group' }} /></div>
         </Card>
       )}
       {workspace && (
         <Card>
-          <CardHeader title="Pages & tabs" icon={<PanelTop />} subtitle="Pages shown as tabs of this workspace, in order. Drag to reorder; hide a page to keep it without a tab."
+          <CardHeader title="Pages & tabs" subtitle="Pages shown as tabs of this workspace, in order. Drag to reorder; hide a page to keep it without a tab."
             action={<NewPageDialog groups={[{ id: g.id, code: g.code, name: g.name }]} defaultGroup={g.id} canAction={false} customiseGroups={[g.id]}
               templates={Object.entries(PAGE_TEMPLATES).map(([key, t]) => ({ key, label: t.label, description: t.description, icon: t.icon }))}
-              trigger={<button type="button" className={btn('secondary', 'sm')}><Plus className="h-3.5 w-3.5" />New page</button>} />} />
+              trigger={<button type="button" className={btn('secondary', 'sm')}>New page</button>} />} />
           <div className="px-5 pb-5"><NavPagesEditor key={d.pages.map((p) => `${p.id}${p.showInNav}`).join()} groupId={g.id} pages={d.pages} /></div>
         </Card>
       )}
       {members && (
         <Card>
-          <CardHeader title={`Members (${d.members.length})`} icon={<Users />} action={<AddMembers groupId={g.id} canLead={canLead} />} />
-          {!canLead && <p className="mx-5 mb-3 flex gap-1.5 text-xs text-muted"><Info className="h-3.5 w-3.5 shrink-0" />Leaders and co-leaders are appointed by the Chair or platform administrators, so their roles are locked here.</p>}
+          <CardHeader title={`Members (${d.members.length})`} action={<AddMembers groupId={g.id} canLead={canLead} />} />
+          {!canLead && <p className="mx-5 mb-3 flex gap-1.5 text-xs text-muted">Leaders and co-leaders are appointed by the Chair or platform administrators, so their roles are locked here.</p>}
           <ul className="divide-y divide-line border-t border-line">
             {d.members.map((m) => <MemberRow key={m.userId} groupId={g.id} m={m} canLead={canLead} self={m.userId === u.id} />)}
           </ul>

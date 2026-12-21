@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Users, MailOpen, Search, RotateCw, X, Ban, PlayCircle, UserX } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { sys } from '@/lib/db';
 import { Card, Avatar, Badge, GroupTag, EmptyState, Tabs, Input, Select, btn } from '@/components/ui';
@@ -55,13 +54,13 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
         {invite && <InviteDialog groups={groups} roles={roles} canRoles={rolesAll} canLead={can(u, 'groups.manage') || rolesAll} />}
       </div>
       <Tabs active={tab} items={[
-        { key: 'people', href: '/admin/users', label: <><Users className="h-4 w-4" />People</>, count: counts.pending || undefined },
-        { key: 'invitations', href: '/admin/users?tab=invitations', label: <><MailOpen className="h-4 w-4" />Invitations</>, count: counts.invites || undefined },
+        { key: 'people', href: '/admin/users', label: <>People</>, count: counts.pending || undefined },
+        { key: 'invitations', href: '/admin/users?tab=invitations', label: <>Invitations</>, count: counts.invites || undefined },
       ]} />
       {tab === 'people' ? (
         <>
           <form className="mb-4 flex flex-wrap items-center gap-2" method="get">
-            <div className="relative min-w-56 flex-1"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted" /><Input name="q" defaultValue={q} placeholder="Name, email or institution" className="pl-9" /></div>
+            <div className="relative min-w-56 flex-1"><Input name="q" defaultValue={q} placeholder="Name, email or institution" className="pl-9" /></div>
             <Select name="status" defaultValue={status ?? ''} className="w-44"><option value="">Any status</option>{Object.entries(STATUS).filter(([k]) => k !== 'invited').map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}<option value="guest">Guests</option></Select>
             <Select name="group" defaultValue={groupId ?? ''} className="w-36"><option value="">Any group</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.code}</option>)}</Select>
             <Select name="role" defaultValue={role ?? ''} className="w-44"><option value="">Any role</option>{roles.map((r) => <option key={r.key} value={r.key}>{r.name}</option>)}</Select>
@@ -88,9 +87,9 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                         {p.status === 'pending_approval' && manage && <ActionButton action={setUserStatus.bind(null, p.id, 'active')} variant="primary" size="xs">Approve</ActionButton>}
                         {assignable.length > 0 && !p.isGuest && <RolesDialog userId={p.id} name={p.fullName} roles={roles} current={p.roles} assignable={assignable} />}
                         {p.isGuest && manage && <GuestExpiryDialog userId={p.id} name={p.fullName} current={p.guestExpiresAt ? new Date(p.guestExpiresAt).toISOString() : null} />}
-                        {manage && p.id !== u.id && p.status === 'active' && <ActionButton action={setUserStatus.bind(null, p.id, 'suspended')} variant="ghost" size="xs" title="Suspend (signs them out)" confirm={`Suspend ${p.fullName}? They will be signed out immediately.`}><Ban className="h-3.5 w-3.5" /></ActionButton>}
-                        {manage && p.id !== u.id && (p.status === 'suspended' || p.status === 'deactivated') && <ActionButton action={setUserStatus.bind(null, p.id, 'active')} variant="ghost" size="xs" title="Reactivate"><PlayCircle className="h-3.5 w-3.5" /></ActionButton>}
-                        {manage && p.id !== u.id && p.status !== 'deactivated' && <ActionButton action={setUserStatus.bind(null, p.id, 'deactivated')} variant="ghost" size="xs" title="Deactivate" confirm={`Deactivate ${p.fullName}? Their content stays; personal data is anonymised after the retention period.`}><UserX className="h-3.5 w-3.5" /></ActionButton>}
+                        {manage && p.id !== u.id && p.status === 'active' && <ActionButton action={setUserStatus.bind(null, p.id, 'suspended')} variant="ghost" size="xs" title="Suspend (signs them out)" confirm={`Suspend ${p.fullName}? They will be signed out immediately.`}>Suspend (signs them out)</ActionButton>}
+                        {manage && p.id !== u.id && (p.status === 'suspended' || p.status === 'deactivated') && <ActionButton action={setUserStatus.bind(null, p.id, 'active')} variant="ghost" size="xs" title="Reactivate">Reactivate</ActionButton>}
+                        {manage && p.id !== u.id && p.status !== 'deactivated' && <ActionButton action={setUserStatus.bind(null, p.id, 'deactivated')} variant="ghost" size="xs" title="Deactivate" confirm={`Deactivate ${p.fullName}? Their content stays; personal data is anonymised after the retention period.`}>Deactivate</ActionButton>}
                       </div></td>
                     </tr>
                   ))}
@@ -106,14 +105,14 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
           {invites.length === 0 ? <p className="p-6 text-center text-sm text-muted">No invitations yet.</p> : (
             <ul className="divide-y divide-line">{invites.map((i) => (
               <li key={i.id} className={cn('flex flex-wrap items-center gap-3 px-5 py-3', i.status !== 'pending' && 'opacity-60')}>
-                <MailOpen className="h-4 w-4 text-muted" />
+                
                 <div className="min-w-0 flex-1"><div className="truncate text-sm font-medium text-ink">{i.fullName ?? i.email}</div>
                   <div className="truncate text-xs text-muted">{i.fullName ? `${i.email} · ` : ''}by {i.by ?? 'system'} · {ago(i.createdAt)}{i.status === 'pending' ? ` · expires ${ago(i.expiresAt)}` : ''}</div></div>
                 {i.isGuest ? <Badge tone="ochre">Guest</Badge> : i.code && <GroupTag code={`${i.code} · ${i.groupRole.replace('_', '-')}`} color={i.color} />}
                 <Badge tone={i.status === 'pending' ? 'accent' : i.status === 'accepted' ? 'success' : 'neutral'}>{i.status}</Badge>
                 {i.status === 'pending' && invite && <>
-                  <ActionButton action={resendInvitation.bind(null, i.id)} variant="ghost" size="xs" title="Send again with a new link"><RotateCw className="h-3.5 w-3.5" /></ActionButton>
-                  <ActionButton action={revokeInvitation.bind(null, i.id)} variant="ghost" size="xs" title="Revoke" confirm="Revoke this invitation? The link stops working."><X className="h-3.5 w-3.5" /></ActionButton>
+                  <ActionButton action={resendInvitation.bind(null, i.id)} variant="ghost" size="xs" title="Send again with a new link">Send again with a new link</ActionButton>
+                  <ActionButton action={revokeInvitation.bind(null, i.id)} variant="ghost" size="xs" title="Revoke" confirm="Revoke this invitation? The link stops working.">Revoke</ActionButton>
                 </>}
                 {i.status === 'expired' && invite && <ActionButton action={resendInvitation.bind(null, i.id)} variant="ghost" size="xs" title="Send again">Resend</ActionButton>}
               </li>

@@ -1,4 +1,3 @@
-import { Mail, Send } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { sys } from '@/lib/db';
 import { getSettings, SETTING_DEFAULTS } from '@/lib/settings';
@@ -19,7 +18,7 @@ export default async function AdminEmail() {
       <h1 className="font-display text-3xl text-ink">Email &amp; notifications</h1>
       {!smtp && <Notice tone="info" title="Email is captured, not sent">No SMTP server is configured (SMTP_HOST), so outgoing emails are kept in the outbox below instead of being delivered. See the deployment guide.</Notice>}
       {cfg && (
-        <Card><CardHeader icon={<Mail className="text-accent" />} title="Email templates" subtitle="Wording of every automatic email. Placeholders in {{double braces}} are filled in when the email is sent." />
+        <Card><CardHeader title="Email templates" subtitle="Wording of every automatic email. Placeholders in {{double braces}} are filled in when the email is sent." />
           <div className="px-5 pb-5"><TemplateEditor templates={s.email_templates} defaults={SETTING_DEFAULTS.email_templates} /></div></Card>
       )}
       <Card>
@@ -32,7 +31,7 @@ export default async function AdminEmail() {
       </Card>
       {health && (
         <Card id="outbox">
-          <CardHeader icon={<Send className="text-primary" />} title="Outbox" subtitle="The 40 most recent emails. Content is visible to administrators only for troubleshooting." />
+          <CardHeader title="Outbox" subtitle="The 40 most recent emails. Content is visible to administrators only for troubleshooting." />
           {outbox.length === 0 ? <p className="px-5 pb-5 text-sm text-muted">No emails yet.</p> : (
             <ul className="divide-y divide-line">{outbox.map((m) => (
               <li key={m.id} className="flex flex-wrap items-center gap-3 px-5 py-2.5 text-sm">
