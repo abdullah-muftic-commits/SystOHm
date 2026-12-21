@@ -156,7 +156,7 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
           <div className="border border-line bg-surface p-3">
             <div className="eyebrow">Tags</div>
             <div className="mt-2 flex flex-wrap gap-1">{data.tags.map((t) => <Link key={t.tag} href={qs({ tag: tag === t.tag ? null : t.tag })} aria-current={tag === t.tag ? 'true' : undefined}
-              className={cn('rounded-sm border px-1.5 py-0.5 font-mono text-[11px] transition-colors duration-200', tag === t.tag ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted hover:border-line-strong hover:text-ink')}>#{t.tag}<span className="ml-1 opacity-60">{t.n}</span></Link>)}</div>
+              className={cn('rounded-full border px-2 py-0.5 text-[11.5px] transition-colors duration-150', tag === t.tag ? 'border-primary bg-primary text-primary-fg' : 'border-transparent bg-primary-soft text-primary hover:border-primary/40')}>#{t.tag}<span className="ml-1 opacity-60">{t.n}</span></Link>)}</div>
           </div>
         )}
         <div className="border border-line bg-surface p-3 text-xs text-muted">

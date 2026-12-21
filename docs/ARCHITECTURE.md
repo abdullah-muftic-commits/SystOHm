@@ -107,8 +107,13 @@ e2e/                Playwright acceptance tests
 
 ## Design system
 
-Tokens are CSS variables in `src/app/globals.css` (light and dark themes); Tailwind v4 maps them to
-utilities. Typeface pairings are selectable in Administration → Appearance (default: IBM Plex Sans and
-IBM Plex Mono; alternatives Source Serif/Sans, Inter, Newsreader with Plus Jakarta Sans). Colours meet
-WCAG 2.1 AA contrast; group and option colours chosen by administrators are mixed towards the text colour
-when used for text.
+Tokens are CSS variables in `src/app/globals.css`, in the visual style of Obsidian: neutral grey panes
+(dark by default, light and system available from the account menu), a lavender-purple accent for links,
+actions and selection, flat surfaces with 1px lines and small radii. Tailwind v4 maps them to utilities.
+The shell follows Obsidian's layout: a narrow ribbon of quick actions, an explorer-style sidebar with
+collapsible sections, a tab strip showing the open page, and a status bar (bottom right) carrying the
+Action's code, title, funding line and MoU link. Icons are Lucide (the set Obsidian uses), drawn with a
+1.75 stroke in the muted text colour. Typeface pairings are selectable in Administration → Appearance
+(default: Inter with bold headings and JetBrains Mono; alternatives Newsreader with Source Sans, IBM Plex,
+Source, Newsreader with Plus Jakarta Sans). Colours meet WCAG 2.1 AA contrast in both themes; group and
+option colours chosen by administrators are mixed towards the text colour when used for text.

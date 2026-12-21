@@ -94,7 +94,7 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
                     {r.versions ? <span className="font-mono">v{r.versions}</span> : null}
                     {r.kind === 'file' && (r.scan === 'clean' ? <span title="Malware scan passed"><ShieldCheck className="h-3.5 w-3.5 text-success" /></span> : r.scan === 'infected' ? <span title="Blocked by the malware scan"><ShieldAlert className="h-3.5 w-3.5 text-danger" /></span> : r.scan === 'not_scanned' ? <span title="Not scanned — no scanner configured"><ShieldQuestion className="h-3.5 w-3.5" /></span> : null)}
                     {r.shared?.length ? <span className="font-mono" title="Appears in these group repositories (same item, no copies)">↔ {r.shared.join(' · ')}</span> : null}
-                    {r.tags.slice(0, 3).map((t) => <span key={t} className="font-mono">#{t}</span>)}
+                    {r.tags.slice(0, 3).map((t) => <span key={t} className="rounded-full bg-primary-soft px-1.5 text-primary">#{t}</span>)}
                   </div>
                 </div>
                 {/* 3 · record metadata */}

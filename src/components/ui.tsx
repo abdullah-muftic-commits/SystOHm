@@ -5,18 +5,18 @@ import { cn, initials } from '@/lib/utils';
 /* Presentational primitives that are safe in server and client components. */
 
 export const buttonStyles = {
-  base: 'inline-flex items-center justify-center gap-2 rounded-sm border font-medium tracking-[0.005em] transition-colors duration-200 ease-out select-none disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
+  base: 'inline-flex items-center justify-center gap-1.5 rounded-sm border font-medium transition-colors duration-150 ease-out select-none [&_svg.lucide]:h-4 [&_svg.lucide]:w-4 disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
   variant: {
     primary: 'border-primary bg-primary text-primary-fg hover:border-primary-hover hover:bg-primary-hover',
-    accent: 'border-accent bg-accent text-white hover:brightness-95',
-    secondary: 'border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-2',
-    outline: 'border-primary bg-transparent text-primary hover:bg-primary hover:text-primary-fg',
-    ghost: 'border-transparent text-ink-2 hover:bg-surface-2 hover:text-ink',
+    accent: 'border-primary bg-primary text-primary-fg hover:border-primary-hover hover:bg-primary-hover',
+    secondary: 'border-transparent bg-surface-3 text-ink hover:bg-[var(--border-strong)]',
+    outline: 'border-line-strong bg-transparent text-ink hover:bg-surface-2',
+    ghost: 'border-transparent text-muted hover:bg-surface-2 hover:text-ink',
     subtle: 'border-transparent bg-surface-2 text-ink hover:bg-surface-3',
     danger: 'border-danger bg-danger text-white hover:brightness-95',
     'danger-ghost': 'border-transparent text-danger hover:bg-danger-soft',
   },
-  size: { xs: 'h-7 px-2 text-xs', sm: 'h-8 px-3 text-sm', md: 'h-9 px-4 text-sm', lg: 'h-11 px-5 text-base', icon: 'h-9 w-9', 'icon-sm': 'h-8 w-8' },
+  size: { xs: 'h-6 px-2 text-xs', sm: 'h-7 px-2.5 text-[13px]', md: 'h-8 px-3 text-[13px]', lg: 'h-10 px-4 text-sm', icon: 'h-8 w-8', 'icon-sm': 'h-7 w-7' },
 };
 export type ButtonVariant = keyof typeof buttonStyles.variant;
 export type ButtonSize = keyof typeof buttonStyles.size;
@@ -32,7 +32,7 @@ export function LinkButton({ href, variant = 'secondary', size = 'md', className
   return <Link href={href} className={btn(variant, size, className)} {...p}>{children}</Link>;
 }
 
-export const inputCls = 'w-full rounded-sm border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted/80 transition-colors duration-200 ease-out hover:border-line-strong focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60';
+export const inputCls = 'w-full rounded-md border border-line bg-surface-2 px-3 py-2 text-sm text-ink placeholder:text-muted transition-colors duration-150 ease-out hover:border-line-strong focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60';
 
 export function Input({ className, ...p }: ComponentProps<'input'>) {
   return <input className={cn(inputCls, 'h-9', className)} {...p} />;
@@ -116,15 +116,14 @@ const badgeTones = {
 };
 export type Tone = keyof typeof badgeTones;
 export function Badge({ tone = 'neutral', children, className, title }: { tone?: Tone; children: ReactNode; className?: string; title?: string }) {
-  return <span title={title} className={cn('inline-flex items-center gap-1 rounded-sm border px-1.5 py-px text-[11px] font-medium leading-4 whitespace-nowrap', badgeTones[tone], className)}>{children}</span>;
+  return <span title={title} className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-px text-[11px] font-medium leading-4 whitespace-nowrap', badgeTones[tone], className)}>{children}</span>;
 }
 
 export function GroupTag({ code, color, className, href }: { code: string | null | undefined; color?: string | null; className?: string; href?: string }) {
   if (!code) return null;
   const inner = (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-px font-mono text-[10.5px] font-medium leading-4 tracking-[0.04em]', className)}
-      style={{ background: `color-mix(in oklab, ${color ?? '#888'} 7%, var(--surface))`, borderColor: `color-mix(in oklab, ${color ?? '#888'} 32%, var(--border))`, color: `color-mix(in oklab, ${color ?? '#888'} 45%, var(--text))` }}>
-      <span className="h-1.5 w-1.5" style={{ background: color ?? '#888' }} />
+    <span className={cn('inline-flex items-center gap-1.5 rounded-full border border-transparent bg-primary-soft px-2 py-px text-[11px] font-medium leading-4 text-primary', className)}>
+      <span className="h-1.5 w-1.5 rounded-full" style={{ background: color ?? '#888' }} />
       {code}
     </span>
   );
@@ -164,13 +163,13 @@ export function AvatarStack({ people, max = 4, size = 26 }: { people: { id: stri
 
 export function PageHeader({ title, subtitle, actions, eyebrow, icon, className }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; icon?: ReactNode; className?: string }) {
   return (
-    <header className={cn('mb-6 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between animate-rise', className)}>
+    <header className={cn('mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between animate-rise', className)}>
       <div className="min-w-0">
-        {(eyebrow || icon) && <div className="eyebrow mb-2 flex items-center gap-2">{icon && <span className="text-primary [&>svg]:h-3.5 [&>svg]:w-3.5">{icon}</span>}{eyebrow}</div>}
-        <h1 className="font-display text-[1.85rem] leading-[1.15] text-ink sm:text-[2.15rem]">
+        {(eyebrow || icon) && <div className="eyebrow mb-1.5 flex items-center gap-1.5">{icon && <span className="text-muted [&>svg]:h-3.5 [&>svg]:w-3.5">{icon}</span>}{eyebrow}</div>}
+        <h1 className="font-display text-[1.75rem] leading-[1.2] text-ink sm:text-[2rem]">
           <span className="min-w-0 break-words">{title}</span>
         </h1>
-        {subtitle && <p className="mt-2 max-w-3xl text-[0.925rem] text-muted leading-relaxed">{subtitle}</p>}
+        {subtitle && <p className="mt-2 max-w-3xl text-[0.925rem] text-ink-2 leading-relaxed">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -202,7 +201,7 @@ export function Progress({ value, className, tone = 'primary', label = 'Progress
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-muted">{children}</kbd>;
+  return <kbd className="rounded-sm border border-line bg-surface-2 px-1.5 py-px font-mono text-[10px] text-muted">{children}</kbd>;
 }
 
 export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: Tone }) {
