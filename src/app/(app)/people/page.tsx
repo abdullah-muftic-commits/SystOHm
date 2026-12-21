@@ -5,6 +5,7 @@ import { asUser } from '@/lib/db';
 import { GROUP_ROLE_LABEL } from '@/lib/labels';
 import { PageHeader, Card, Avatar, GroupTag, EmptyState, Tabs, Input, Select, Badge } from '@/components/ui';
 import { NetworkGraph, type NetNode, type NetEdge } from '@/components/views/network-graph';
+import { IconPeople } from '@/components/icons/nav-icons';
 
 export const metadata = { title: 'People' };
 
@@ -67,7 +68,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="mx-auto max-w-[96rem]">
-      <PageHeader icon={<Users />} eyebrow="The network" title="People"
+      <PageHeader icon={<IconPeople />} eyebrow="The network" title="People"
         subtitle="Find colleagues by name, institution, country or expertise. Profiles show only what each person chose to share." />
       <Tabs active={tab} items={[{ key: 'directory', href: qs({ tab: undefined }), label: <><Users className="h-4 w-4" />Directory</>, count: data.people.length }, { key: 'network', href: qs({ tab: 'network' }), label: <><Network className="h-4 w-4" />Network map</> }]} />
 

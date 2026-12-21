@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Plus, Sparkles } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { ActionForm, Dialog, SubmitButton } from '@/components/ui-client';
 import { Field, Input, Select, Textarea, btn } from '@/components/ui';
 import { createMap } from '@/app/(app)/maps/actions';
@@ -32,7 +32,7 @@ export function NewMapButton({ groups, templates, types, openInitially, defaultG
           <Field label="Group"><Select name="group_id" defaultValue={defaultGroup ?? groups[0]?.id ?? ''}><option value="">No group (personal)</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.code} · {g.name}</option>)}</Select></Field>
           <Field label="Visible to"><Select name="visibility" defaultValue="group"><option value="group">Group members</option><option value="action">Whole Action</option><option value="private">Only me (for now)</option></Select></Field>
         </div>
-        <div className="flex justify-end"><SubmitButton><Sparkles className="h-4 w-4" />Create map</SubmitButton></div>
+        <div className="flex justify-end"><SubmitButton><Plus className="h-4 w-4" />Create map</SubmitButton></div>
       </ActionForm>
     </Dialog>
   );

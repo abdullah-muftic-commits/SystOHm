@@ -9,6 +9,7 @@ import { PageHeader, Card, CardHeader, GroupTag, Badge, EmptyState, Tabs } from 
 import { MeetingItem, DueLabel, KindIcon } from '@/components/items';
 import { NewRequestButton } from '@/components/views/hub-client';
 import { fmtDay } from '@/lib/time';
+import { IconHub } from '@/components/icons/nav-icons';
 
 export const metadata = { title: 'Cross-WG Hub' };
 
@@ -63,7 +64,7 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="mx-auto max-w-[96rem]">
-      <PageHeader icon={<Waypoints />} eyebrow="Working across groups" title="Cross-WG Hub"
+      <PageHeader icon={<IconHub />} eyebrow="Working across groups" title="Cross-WG Hub"
         subtitle="Ask another Working Group for input, expertise or a review — and see what others need from yours. Every request has an owner, a deadline and a discussion."
         actions={canRequest ? <NewRequestButton myGroups={myGroups} allGroups={groups} openInitially={sp.new === '1'} defaultTarget={sp.to} /> : undefined} />
 

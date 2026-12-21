@@ -7,6 +7,7 @@ import { Field, Input, btn } from '@/components/ui';
 import { saveBranding, saveNavigation, saveModules, saveDashboards } from '../actions';
 import { cn } from '@/lib/utils';
 import { DEFAULT_TYPEFACE, TYPEFACES, TYPEFACE_KEYS, isTypeface } from '@/lib/typefaces';
+import { NAV_ICONS, type NavIcon } from '@/components/icons/nav-icons';
 
 type Branding = { platformName: string; actionName: string; tagline: string; primaryColor: string; accentColor: string; logoText: string; logoDataUrl: string | null; typeface: string };
 
@@ -82,10 +83,10 @@ export function BrandingForm({ b }: { b: Branding }) {
   );
 }
 
-const NAV_META: Record<string, { label: string; icon: typeof House; fixed?: boolean }> = {
-  home: { label: 'Home', icon: House, fixed: true }, catchup: { label: 'Catch up', icon: Sparkles }, inbox: { label: 'Inbox', icon: Inbox, fixed: true }, messages: { label: 'Messages', icon: MessagesSquare },
-  hub: { label: 'Cross-WG Hub', icon: Waypoints }, calendar: { label: 'Calendar', icon: CalendarDays }, tasks: { label: 'Tasks', icon: ListChecks }, repository: { label: 'Repository', icon: FolderOpen },
-  decisions: { label: 'Decisions', icon: Gavel }, deliverables: { label: 'Work plan', icon: Flag }, maps: { label: 'Systems maps', icon: Network }, pages: { label: 'Pages', icon: LayoutTemplate }, databases: { label: 'Databases', icon: Database }, directory: { label: 'People', icon: Users },
+const NAV_META: Record<string, { label: string; icon: NavIcon; fixed?: boolean }> = {
+  home: { label: 'Home', icon: NAV_ICONS.home, fixed: true }, catchup: { label: 'Catch up', icon: NAV_ICONS.catchup }, inbox: { label: 'Inbox', icon: NAV_ICONS.inbox, fixed: true }, messages: { label: 'Messages', icon: NAV_ICONS.messages },
+  hub: { label: 'Cross-WG Hub', icon: NAV_ICONS.hub }, calendar: { label: 'Calendar', icon: NAV_ICONS.calendar }, tasks: { label: 'Tasks', icon: NAV_ICONS.tasks }, repository: { label: 'Repository', icon: NAV_ICONS.repository },
+  decisions: { label: 'Decisions', icon: NAV_ICONS.decisions }, deliverables: { label: 'Work plan', icon: NAV_ICONS.deliverables }, maps: { label: 'Systems maps', icon: NAV_ICONS.maps }, pages: { label: 'Pages', icon: NAV_ICONS.pages }, databases: { label: 'Databases', icon: NAV_ICONS.databases }, directory: { label: 'People', icon: NAV_ICONS.directory },
 };
 
 export function NavigationEditor({ items }: { items: string[] }) {

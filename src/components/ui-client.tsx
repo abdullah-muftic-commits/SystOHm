@@ -26,7 +26,7 @@ export function Toaster({ children }: { children: ReactNode }) {
       {children}
       <div className="pointer-events-none fixed bottom-4 right-4 z-[100] flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2" aria-live="polite" role="status">
         {items.map((t) => (
-          <div key={t.id} className={cn('pointer-events-auto flex items-start gap-3 border border-l-[3px] border-line bg-surface px-4 py-3 text-sm shadow-lift animate-slide-in-right',
+          <div key={t.id} className={cn('pointer-events-auto flex items-start gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm shadow-lift animate-slide-in-right',
             t.kind === 'success' ? 'border-l-primary' : t.kind === 'error' ? 'border-l-danger' : 'border-l-cobalt')}>
             {t.kind === 'success' ? <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> : t.kind === 'error' ? <TriangleExclamationPoint className="mt-0.5 h-4 w-4 shrink-0 text-danger" /> : <Info className="mt-0.5 h-4 w-4 shrink-0 text-cobalt" />}
             <span className="flex-1 text-ink leading-snug">{t.text}</span>
@@ -119,12 +119,12 @@ export function Dialog({ trigger, title, description, children, open, onOpenChan
     <D.Root open={isOpen} onOpenChange={set}>
       {trigger && <D.Trigger asChild>{trigger}</D.Trigger>}
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-[2px] animate-fade-in" />
-        <D.Content className={cn('fixed left-1/2 top-[8vh] z-50 max-h-[84vh] w-[calc(100vw-1.5rem)] -translate-x-1/2 overflow-y-auto rounded-sm border border-line bg-surface p-6 shadow-lift animate-pop focus:outline-none', wide ? 'max-w-3xl' : 'max-w-lg')}>
-          <D.Title className="font-display pr-8 text-2xl leading-tight text-ink">{title}</D.Title>
+        <D.Overlay className="fixed inset-0 z-50 bg-[var(--overlay)] animate-fade-in" />
+        <D.Content className={cn('fixed left-1/2 top-[8vh] z-50 max-h-[84vh] w-[calc(100vw-1.5rem)] -translate-x-1/2 overflow-y-auto rounded-2xl border border-line bg-surface p-6 shadow-lift animate-pop focus:outline-none', wide ? 'max-w-3xl' : 'max-w-lg')}>
+          <D.Title className="font-display pr-8 text-xl leading-tight text-ink">{title}</D.Title>
           {description ? <D.Description className="mt-1 text-sm text-muted">{description}</D.Description> : <D.Description className="sr-only">Dialog</D.Description>}
           <div className="mt-5">{typeof children === 'function' ? children(() => set(false)) : children}</div>
-          <D.Close className="absolute right-4 top-4 rounded-sm p-1.5 text-muted transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Close (Esc)"><X className="h-4 w-4" /></D.Close>
+          <D.Close className="absolute right-4 top-4 rounded-lg p-1.5 text-muted transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Close (Esc)"><X className="h-4 w-4" /></D.Close>
         </D.Content>
       </D.Portal>
     </D.Root>
@@ -137,7 +137,7 @@ export function Menu({ trigger, children, align = 'end' }: { trigger: ReactNode;
     <M.Root>
       <M.Trigger asChild>{trigger}</M.Trigger>
       <M.Portal>
-        <M.Content align={align} sideOffset={6} className="z-50 min-w-[200px] rounded-sm border border-line bg-surface p-1 shadow-lift animate-pop">
+        <M.Content align={align} sideOffset={6} className="z-50 min-w-[220px] rounded-xl border border-line bg-surface p-1 shadow-lift animate-pop">
           {children}
         </M.Content>
       </M.Portal>
@@ -147,7 +147,7 @@ export function Menu({ trigger, children, align = 'end' }: { trigger: ReactNode;
 export function MenuItem({ children, onSelect, danger, icon, disabled }: { children: ReactNode; onSelect?: () => void; danger?: boolean; icon?: ReactNode; disabled?: boolean }) {
   return (
     <M.Item disabled={disabled} onSelect={onSelect}
-      className={cn('flex cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm outline-none transition-colors data-[highlighted]:bg-surface-2 data-[disabled]:opacity-40 [&>svg]:h-4 [&>svg]:w-4 [&>svg]:text-muted', danger ? 'text-danger [&>svg]:text-danger' : 'text-ink')}>
+      className={cn('flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] outline-none transition-colors data-[highlighted]:bg-surface-2 data-[disabled]:opacity-40 [&>svg]:h-4 [&>svg]:w-4 [&>svg]:text-muted', danger ? 'text-danger [&>svg]:text-danger' : 'text-ink')}>
       {icon}{children}
     </M.Item>
   );
@@ -165,7 +165,7 @@ export function Tip({ content, children, side = 'top' }: { content: ReactNode; c
       <T.Root>
         <T.Trigger asChild>{children}</T.Trigger>
         <T.Portal>
-          <T.Content side={side} sideOffset={6} className="z-[60] max-w-xs rounded-sm bg-[#18201B] px-2.5 py-1.5 text-xs text-[#E7ECE5] animate-fade-in">
+          <T.Content side={side} sideOffset={6} className="z-[60] max-w-xs rounded-lg border border-line bg-surface-3 px-2.5 py-1.5 text-xs text-ink animate-fade-in">
             {content}
           </T.Content>
         </T.Portal>
@@ -179,7 +179,7 @@ export function Pop({ trigger, children, align = 'start', className }: { trigger
     <P.Root>
       <P.Trigger asChild>{trigger}</P.Trigger>
       <P.Portal>
-        <P.Content align={align} sideOffset={6} className={cn('z-50 w-80 rounded-sm border border-line bg-surface p-3 shadow-lift animate-pop', className)}>{children}</P.Content>
+        <P.Content align={align} sideOffset={6} className={cn('z-50 w-80 rounded-xl border border-line bg-surface p-3 shadow-lift animate-pop', className)}>{children}</P.Content>
       </P.Portal>
     </P.Root>
   );

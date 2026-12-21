@@ -6,6 +6,7 @@ import { PageHeader, Card, EmptyState, Tabs, Avatar, LinkButton } from '@/compon
 import { fmtDateTime, ago } from '@/lib/time';
 import { truncate } from '@/lib/utils';
 import { InboxLive, MarkAllRead, ToggleRead } from './inbox-client';
+import { IconInbox } from '@/components/icons/nav-icons';
 
 export const metadata = { title: 'Inbox' };
 
@@ -68,7 +69,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   return (
     <div className="mx-auto max-w-4xl">
       <InboxLive />
-      <PageHeader icon={<Inbox />} eyebrow="For you" title="Inbox"
+      <PageHeader icon={<IconInbox />} eyebrow="For you" title="Inbox"
         subtitle="Everything that needs you, in one place. You only receive notifications about items you are allowed to see."
         actions={<><MarkAllRead types={types ?? undefined} disabled={unread(types ?? undefined) === 0} /><LinkButton href="/settings?tab=notifications" variant="ghost" size="sm"><Settings className="h-4 w-4" />Preferences</LinkButton></>} />
       <Tabs active={filter} items={Object.entries(FILTERS).map(([k, f]) => ({ key: k, href: k === 'all' ? '/inbox' : `/inbox?f=${k}`, label: f.label, count: k === 'all' ? undefined : unread(f.types) }))} />

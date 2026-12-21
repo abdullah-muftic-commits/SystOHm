@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Flag, Sparkles, AtSign, Waypoints, Megaphone, ListChecks, CalendarDays, FileText, Bookmark, Users, Activity, CircleQuestionMark, Clock, ArrowRight, BadgeCheck, CalendarCheck } from 'lucide-react';
+import { Flag, AtSign, Waypoints, Megaphone, ListChecks, CalendarDays, FileText, Bookmark, Users, Activity, CircleQuestionMark, Clock, ArrowRight, BadgeCheck, CalendarCheck } from 'lucide-react';
 import { RsvpButtons } from '@/components/views/meetings-client';
 import { loadDeadlines } from '@/lib/coordination';
 import { requireUser, can } from '@/lib/auth';
@@ -12,6 +12,8 @@ import { REQUEST_STATUS } from '@/lib/queries';
 import { fmtDateTime, ago } from '@/lib/time';
 import { resourceHref, truncate } from '@/lib/utils';
 import { HomeCustomise } from './home-customise';
+import { ActionNetwork, type NetLink } from '@/components/views/action-network';
+import { IconCatchUp } from '@/components/icons/nav-icons';
 import { AckButton } from './announcements/ack-button';
 
 import { HOME_WIDGETS, secondaryWidgets } from '@/lib/home-widgets';
@@ -46,6 +48,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
         from mentions m left join resources r on r.id = m.resource_id
        where m.mentioned_user_id = ${user.id} and m.read_at is null order by m.created_at desc`;
     const requests = await listRequests(tx, user.id, { open: true, limit: 6 });
+    // The network on Home: every active group, and the open requests between groups this member may see.
+    const netGroups = await tx<{ slug: string; code: string; name: string; color: string; kind: string }[]>`
+      select slug, code, name, color, kind::text from groups where archived_at is null and kind in ('wg', 'committee') order by sort_order, code`;
+    const netRequests = await listRequests(tx, user.id, { open: true, limit: 24 });
     const announcements = await listAnnouncements(tx, user.id, { limit: 3 });
     // The action queue is independent of the small recent-activity previews.
     const pendingAcks = await listAnnouncements(tx, user.id, { pendingAck: true, limit: null });
@@ -80,7 +86,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
       where t.group_id = any(${led}::uuid[]) and r.deleted_at is null and t.response_status in ('pending','accepted')
         and c.request_status not in ('completed','declined','cancelled')
       order by due nulls last` : [];
-    return { overdue, pendingAcks, awaitingMe, deadlines, leadership, prefs: prefs?.homeLayout ?? null, tasks, meetings, docs, recent, bookmarks, mentions, requests, announcements, reviews, questions, rsvp, newCount, activity };
+    return { netGroups, netRequests, overdue, pendingAcks, awaitingMe, deadlines, leadership, prefs: prefs?.homeLayout ?? null, tasks, meetings, docs, recent, bookmarks, mentions, requests, announcements, reviews, questions, rsvp, newCount, activity };
   });
 
   // A member's own choice wins; otherwise the administrator's default set applies (empty = everything shown).
@@ -188,7 +194,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
             <Link key={a.id} href={`/announcements/${a.id}`} className="block rounded-xl border border-line bg-surface-2/40 p-3 transition hover:border-accent/40 hover:bg-surface-2">
               <div className="flex items-center gap-2">
                 {a.importance !== 'normal' && <Badge tone={a.importance === 'urgent' ? 'danger' : 'accent'}>{a.importance === 'urgent' ? 'Urgent' : 'Important'}</Badge>}
-                <GroupTag code={a.groupCode ?? 'Action'} color={a.groupColor ?? '#163020'} />
+                <GroupTag code={a.groupCode ?? 'Action'} color={a.groupColor ?? '#7FD1C7'} />
                 <span className="ml-auto text-xs text-muted">{ago(a.publishedAt)}</span>
               </div>
               <div className="mt-1.5 font-medium text-ink">{a.title}</div>
@@ -253,6 +259,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     ),
   };
 
+  const mine = new Set(user.groups.map((g) => g.code));
+  const networkGroups = data.netGroups.map((g) => ({ ...g, mine: mine.has(g.code) }));
+  const networkLinks: NetLink[] = data.netRequests.flatMap((r) => r.targets.map((t) => ({ id: r.id, from: r.requestingCode, to: t.code, title: r.title, due: r.dueDate })));
   const order = [...(data.prefs?.order ?? []), ...available.map((w) => w.key)].filter((k, i, a) => a.indexOf(k) === i && available.some(w => w.key === k));
   const visible = order.filter(show);
   const main = visible.filter((k) => !secondaryWidgets.has(k));
@@ -266,18 +275,29 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
           <p className="mt-1 text-sm text-ink-2">Three quick steps: <Link href="/settings" className="underline">complete your profile</Link> so colleagues can find your expertise, open your <Link href={user.groups[0] ? `/wg/${user.groups[0].slug}` : '/people'} className="underline">Working Group</Link>, and read the <Link href="/help" className="underline">short guide</Link>.</p>
         </div>
       )}
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5 animate-rise [&>div:first-child]:flex-[1_1_24rem]">
-        <div>
-          <p className="text-sm text-muted">Home · {user.name}</p>
-          <h1 className="mt-1 font-display text-[1.9rem] leading-tight font-medium text-ink sm:text-[2.5rem]">{fmtDateTime(new Date(), tz, 'EEEE d MMMM')}</h1>
-          <p className="mt-1.5 text-ink-2">
-            {attentionCount > 0 ? <>You have <b className="text-accent">{attentionCount} item{attentionCount === 1 ? '' : 's'}</b> waiting for you</> : 'No personal replies are due'}
-            {data.meetings[0] ? <>, and your next confirmed meeting is <Link className="underline-grow font-medium text-ink" href={`/meetings/${data.meetings[0].id}`}>{data.meetings[0].title}</Link> on {fmtDateTime(data.meetings[0].startsAt, tz, 'EEEE d MMM, HH:mm')}.</> : '.'}
-          </p>
+      <header className="card mb-6 grid overflow-hidden lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] animate-rise">
+        <div className="flex flex-col justify-between gap-5 p-5 sm:gap-8 sm:p-8">
+          <div>
+            <p className="font-mono text-[12px] text-muted">{fmtDateTime(new Date(), tz, 'EEEE d MMMM yyyy')} · {user.name}</p>
+            <h1 className="mt-2 font-display text-[1.75rem] leading-[1.08] text-ink sm:mt-3 sm:text-[2.75rem]">The Action this week</h1>
+            <p className="mt-3 max-w-[34rem] text-[15px] leading-relaxed text-ink-2">
+              {attentionCount > 0 ? <>You have <b className="font-medium text-ink">{attentionCount} item{attentionCount === 1 ? '' : 's'}</b> waiting for you</> : 'No personal replies are due'}
+              {data.meetings[0] ? <>, and your next confirmed meeting is <Link className="underline-grow font-medium text-ink" href={`/meetings/${data.meetings[0].id}`}>{data.meetings[0].title}</Link> on {fmtDateTime(data.meetings[0].startsAt, tz, 'EEEE d MMM, HH:mm')}.</> : '.'}
+            </p>
+          </div>
+          <dl className="grid grid-cols-3 gap-4 border-t border-line pt-4 sm:pt-5">
+            {([['Updates since your last visit', data.newCount], ['Waiting for your reply', attentionCount], ['Open requests between groups', networkLinks.length ? new Set(networkLinks.map((l) => l.id)).size : 0]] as const).map(([l, n]) => (
+              <div key={l} className="min-w-0"><dt className="min-h-8 text-[12px] leading-4 text-muted">{l}</dt><dd className="mt-1 font-mono text-[22px] leading-7 tabular-nums text-ink sm:mt-2 sm:text-[28px] sm:leading-8">{n}</dd></div>
+            ))}
+          </dl>
+          <div className="flex flex-wrap items-center gap-2">
+            <LinkButton href="/catch-up" variant="primary"><IconCatchUp className="h-4 w-4" /> Catch up{data.newCount > 0 && <span className="font-mono text-xs opacity-80">{data.newCount}</span>}</LinkButton>
+            <HomeCustomise defaults={defaults} widgets={available.map((w) => ({ ...w }))} hidden={[...hidden]} order={order} />
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <LinkButton href="/catch-up" variant="accent"><Sparkles className="h-4 w-4" /> Catch up{data.newCount > 0 && <span className="rounded-full bg-white/25 px-1.5 text-xs">{data.newCount}</span>}</LinkButton>
-          <HomeCustomise defaults={defaults} widgets={available.map((w) => ({ ...w }))} hidden={[...hidden]} order={order} />
+        <div className="field relative hidden border-t border-line bg-bg-grain md:block lg:border-l lg:border-t-0">
+          <div className="absolute left-5 top-4 text-[13px] text-ink-2">Working Groups and open requests</div>
+          <div className="h-[340px] px-2 pt-6 sm:h-[400px] lg:h-full lg:min-h-[440px]"><ActionNetwork groups={networkGroups} links={networkLinks} /></div>
         </div>
       </header>
       <div className={'home-stream flex min-w-0 flex-col gap-5 ' + (main.length && side.length ? 'lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]' : '')}>

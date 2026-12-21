@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Download, ExternalLink, FileUp, Pencil, Upload } from 'lucide-react';
+import { Download, ExternalLink, Pencil, Upload } from 'lucide-react';
 import { requireMember, can } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { PageHeader, EmptyState, Badge, GroupTag, btn } from '@/components/ui';
@@ -8,6 +8,7 @@ import { resourceHref } from '@/lib/utils';
 import { LICENCES, UPLOAD_TYPES, zenodoBase, zenodoConfigured, type DepositMetadata } from '@/lib/zenodo';
 import { DepositForm, DoiForm, SendButton, ZenodoNotice } from './client';
 import { withdrawDeposit } from './actions';
+import { IconOutputs } from '@/components/icons/nav-icons';
 
 export const metadata = { title: 'Public outputs' };
 
@@ -48,7 +49,7 @@ export default async function OutputsPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader eyebrow="Knowledge continuity" icon={<FileUp />} title="Public outputs"
+      <PageHeader eyebrow="Knowledge continuity" icon={<IconOutputs />} title="Public outputs"
         subtitle="Deposit approved outputs in Zenodo so they receive a DOI and stay available after the Action ends. Every step is recorded in the audit log." />
       <div className="mb-6"><ZenodoNotice configured={configured} base={zenodoBase()} /></div>
 

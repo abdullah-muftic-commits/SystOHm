@@ -7,6 +7,7 @@ import { NewMapButton } from '@/components/maps/new-map';
 import { MAP_TEMPLATES, MAP_TYPES, type MapSnapshot } from '@/lib/map-model';
 import { mapToSvg } from '@/lib/map-svg';
 import { ago } from '@/lib/time';
+import { IconMaps } from '@/components/icons/nav-icons';
 
 export const metadata = { title: 'Systems maps' };
 
@@ -33,7 +34,7 @@ export default async function MapsPage({ searchParams }: { searchParams: Promise
   ];
   return (
     <div className="mx-auto max-w-[96rem]">
-      <PageHeader icon={<Network />} eyebrow="Systems thinking" title="Systems maps"
+      <PageHeader icon={<IconMaps />} eyebrow="Systems thinking" title="Systems maps"
         subtitle="Causal loop diagrams, stakeholder maps and concept maps, drawn together in real time. Link each element to the evidence behind it."
         actions={<NewMapButton groups={groups} templates={templates} types={Object.entries(MAP_TYPES).map(([key, t]) => ({ key, label: t.label }))} openInitially={sp.new === '1'} defaultGroup={group} />} />
       <form className="mb-5 flex flex-wrap gap-2">

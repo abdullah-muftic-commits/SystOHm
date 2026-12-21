@@ -107,8 +107,16 @@ e2e/                Playwright acceptance tests
 
 ## Design system
 
-Tokens are CSS variables in `src/app/globals.css` (light and dark themes); Tailwind v4 maps them to
-utilities. Typeface pairings are selectable in Administration → Appearance (default: IBM Plex Sans and
-IBM Plex Mono; alternatives Source Serif/Sans, Inter, Newsreader with Plus Jakarta Sans). Colours meet
-WCAG 2.1 AA contrast; group and option colours chosen by administrators are mixed towards the text colour
-when used for text.
+Tokens are CSS variables in `src/app/globals.css` ("Field station": an ink-tinted neutral ramp, hairline
+borders, a teal accent for actions and selection, coral for items that ask for attention). The dark theme is
+the default; members can switch to light or follow their device from the account menu. Tailwind v4 maps the
+tokens to utilities. Typeface pairings are selectable in Administration → Appearance (default: Geist and
+Geist Mono; alternatives Newsreader with Source Sans, IBM Plex, Source, Inter, Newsreader with Plus Jakarta
+Sans). Colours meet WCAG 2.1 AA contrast in both themes; group and option colours chosen by administrators are
+mixed towards the text colour when used for text.
+
+Navigation icons are drawn for the product in `src/components/icons/nav-icons.tsx` (20px grid, 1.5 stroke).
+Each carries one filled node that turns teal on the active menu item. Other interface icons come from
+lucide, drawn at the same stroke width. Home opens with the Action network
+(`src/components/views/action-network.tsx`): the Working Groups around the Management Committee and the open
+cross-group requests the member is allowed to see, drawn on the server from the database.

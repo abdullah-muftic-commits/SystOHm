@@ -7,6 +7,7 @@ import { PAGE_TEMPLATES, COVERS } from '@/lib/page-model';
 import { PageHeader, GroupTag, EmptyState, btn } from '@/components/ui';
 import { NewPageDialog } from '@/components/pages/page-client';
 import { ago } from '@/lib/time';
+import { IconPages } from '@/components/icons/nav-icons';
 
 export const metadata = { title: 'Pages' };
 
@@ -38,7 +39,7 @@ export default async function PagesIndex({ searchParams }: { searchParams: Promi
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader icon={<LayoutTemplate />} eyebrow="Pages" title="Pages"
+      <PageHeader icon={<IconPages />} eyebrow="Pages" title="Pages"
         subtitle="Workspace pages built from blocks: text, tables, images and live views of meetings, tasks, documents and databases. Each visitor sees only what they are allowed to see."
         actions={<NewPageDialog groups={groups} defaultGroup={sp.group ?? null} templates={templates} canAction={can(u, 'platform.configure') || can(u, 'knowledge.manage')} customiseGroups={customiseGroups} initiallyOpen={sp.new === '1'}
           trigger={<button type="button" className={btn('primary')}><Plus className="h-4 w-4" />New page</button>} />} />

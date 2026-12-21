@@ -5,6 +5,7 @@ import { getSettings } from '@/lib/settings';
 import { PageHeader } from '@/components/ui';
 import { CLASSES, PROVIDERS, aiStatus, classificationCeiling, type AiSettings } from '@/lib/assistant';
 import { AssistantClient } from './client';
+import { IconAssistant } from '@/components/icons/nav-icons';
 
 export const metadata = { title: 'Assistant' };
 
@@ -21,7 +22,7 @@ export default async function AssistantPage() {
     : 'No content leaves the platform.';
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader eyebrow="Optional" icon={<Bot />} title="Assistant"
+      <PageHeader eyebrow="Optional" icon={<IconAssistant />} title="Assistant"
         subtitle="Find what the Action already knows, and draft summaries of long discussions. Everything it writes is a draft with sources for you to check." />
       <AssistantClient enabled={status.ok} reason={status.ok ? null : status.reason} providerNote={providerNote} channels={channels} />
     </div>

@@ -17,6 +17,7 @@ import { ActivityFeed, KindIcon } from '@/components/items';
 import { DependencyMap } from '@/components/views/dependency-map';
 import { openDirect } from '@/app/(app)/messages/actions';
 import { ActionForm, SubmitButton } from '@/components/ui-client';
+import { IconCoordination } from '@/components/icons/nav-icons';
 
 export const metadata = { title: 'Coordination centre' };
 
@@ -45,7 +46,7 @@ export default async function CoordinationPage({ searchParams }: { searchParams:
 
   return (
     <div className="mx-auto max-w-7xl">
-      <PageHeader eyebrow="Action-wide" icon={<Radar className="h-7 w-7 text-accent" />} title="Coordination centre"
+      <PageHeader eyebrow="Action-wide" icon={<IconCoordination />} title="Coordination centre"
         subtitle="Where the four Working Groups stand, what is due, and where work or conversation is getting stuck."
         actions={<div className="flex gap-2">
           {can(u, 'coordination.manage_requests') && <LinkButton href="/hub?new=1"><GitPullRequestArrow className="h-4 w-4" />New request</LinkButton>}

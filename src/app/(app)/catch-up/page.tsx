@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Sparkles, FileText, Gavel, Megaphone, MessagesSquare, CalendarCheck, ListChecks, CircleQuestionMark, UserPlus, ArrowRight } from 'lucide-react';
+import { FileText, Gavel, Megaphone, MessagesSquare, CalendarCheck, ListChecks, CircleQuestionMark, UserPlus, ArrowRight } from 'lucide-react';
 import { requireMember } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { listActivity, type ActivityRow } from '@/lib/queries';
@@ -10,6 +10,7 @@ import { fmtDateTime, ago } from '@/lib/time';
 import { resourceHref, truncate } from '@/lib/utils';
 import { plainMentions } from '@/components/chat/rich';
 import { markCaughtUp } from './actions';
+import { IconCatchUp } from '@/components/icons/nav-icons';
 
 export const metadata = { title: 'Catch up' };
 
@@ -89,7 +90,7 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader icon={<Sparkles />} eyebrow="While you were away" title="Catch up"
+      <PageHeader icon={<IconCatchUp />} eyebrow="While you were away" title="Catch up"
         subtitle={<>Showing changes since <b className="font-medium text-ink">{fmtDateTime(since, u.timezone, 'EEEE d MMMM, HH:mm')}</b> ({ago(since)}). Only items you are allowed to see are included.</>}
         actions={range === 'last' && !nothing ? <ActionButton action={markCaughtUp} variant="secondary" size="sm" success="Marked as caught up">Mark as caught up</ActionButton> : undefined} />
 
@@ -101,7 +102,7 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
       </div>
 
       {nothing ? (
-        <EmptyState icon={<Sparkles />} title="Nothing new">You have not missed anything in this period. Try a longer range above.</EmptyState>
+        <EmptyState icon={<IconCatchUp />} title="Nothing new">You have not missed anything in this period. Try a longer range above.</EmptyState>
       ) : (
         <>
           <Card className="relative mb-6 overflow-hidden p-6 animate-rise">

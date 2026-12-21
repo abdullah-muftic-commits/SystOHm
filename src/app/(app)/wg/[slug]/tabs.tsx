@@ -24,12 +24,12 @@ export function WgTabs({ slug, hidden, pages }: { slug: string; hidden: string[]
     <nav className="relative -mb-px mt-5 flex flex-wrap items-center gap-1" aria-label="Workspace sections">
       {main.map(key => links.find(l => l.key === key)).map(l => l && (
         <Link key={l.key} href={l.href} aria-current={path === l.href ? 'page' : undefined}
-          className={cn('border-b-2 px-2 py-2.5 text-sm sm:px-3', path === l.href ? 'border-accent font-medium text-ink' : 'border-transparent text-muted hover:text-ink')}>
+          className={cn('border-b-2 px-2 py-2.5 text-sm sm:px-3', path === l.href ? 'border-primary font-medium text-ink' : 'border-transparent text-muted hover:text-ink')}>
           {l.label}
         </Link>
       ))}
       {extra.length > 0 && <details key={path} className="group">
-        <summary className={cn('flex cursor-pointer list-none items-center gap-1 border-b-2 px-2 py-2.5 text-sm transition-colors sm:px-3 [&::-webkit-details-marker]:hidden', active ? 'border-accent font-medium text-ink' : 'border-transparent text-muted hover:text-ink')}>
+        <summary className={cn('flex cursor-pointer list-none items-center gap-1 border-b-2 px-2 py-2.5 text-sm transition-colors sm:px-3 [&::-webkit-details-marker]:hidden', active ? 'border-primary font-medium text-ink' : 'border-transparent text-muted hover:text-ink')}>
           {active?.label ?? 'More'}<ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden />
         </summary>
         <div className="absolute left-0 z-20 mt-1 grid max-h-[55vh] w-full grid-cols-2 gap-1 overflow-auto rounded-xl border border-line bg-surface p-2 shadow-lg sm:grid-cols-3">

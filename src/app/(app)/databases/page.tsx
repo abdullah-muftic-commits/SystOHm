@@ -6,6 +6,7 @@ import { DATABASE_TEMPLATES } from '@/lib/database-model';
 import { PageHeader, GroupTag, EmptyState, btn } from '@/components/ui';
 import { NewDatabaseDialog } from '@/components/databases/db-client';
 import { ago } from '@/lib/time';
+import { IconDatabases } from '@/components/icons/nav-icons';
 
 export const metadata = { title: 'Databases' };
 
@@ -36,7 +37,7 @@ export default async function DatabasesIndex({ searchParams }: { searchParams: P
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader icon={<Database />} eyebrow="Databases" title="Databases"
+      <PageHeader icon={<IconDatabases />} eyebrow="Databases" title="Databases"
         subtitle="Structured collections with your own fields — literature, stakeholders, events, datasets — shown as tables, boards, calendars, galleries, lists or timelines."
         actions={<NewDatabaseDialog groups={groups} defaultGroup={sp.group ?? null} templates={templates} canAction={can(u, 'platform.configure') || can(u, 'knowledge.manage')} initiallyOpen={sp.new === '1'}
           trigger={<button type="button" className={btn('primary')}><Plus className="h-4 w-4" />New database</button>} />} />
