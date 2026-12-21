@@ -21,7 +21,7 @@ export function NewDeliverableButton({ groups, periods, canOfficial, defaultGrou
             <span><b>This is an official deliverable</b><span className="block text-xs text-muted">Copy the code, title and due date exactly from the Memorandum of Understanding.</span></span>
           </label>
         )}
-        <div className="grid gap-3 sm:grid-cols-[8rem_1fr]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[8rem_1fr]">
           <Field label="Code" required><Input name="code" required placeholder={official ? 'D1' : 'WG1-O1'} /></Field>
           <Field label="Title" required><Input name="title" required /></Field>
         </div>
@@ -47,7 +47,7 @@ export function NewMilestoneButton({ groups, periods, deliverables, defaultGroup
   return (
     <Dialog open={open} onOpenChange={setOpen} title="Add a milestone" trigger={<button className={btn('secondary', 'sm')}><Plus className="h-4 w-4" />Milestone</button>}>
       <ActionForm action={createMilestone} onSuccess={() => setOpen(false)} className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-[7rem_1fr]"><Field label="Code"><Input name="code" placeholder="M1" /></Field><Field label="Title" required><Input name="title" required /></Field></div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[7rem_1fr]"><Field label="Code"><Input name="code" placeholder="M1" /></Field><Field label="Title" required><Input name="title" required /></Field></div>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Group"><Select name="group_id" defaultValue={defaultGroup ?? groups[0]?.id ?? ''}>{groups.map((g) => <option key={g.id} value={g.id}>{g.code}</option>)}</Select></Field>
           <Field label="Date" required><Input type="date" name="due_date" required /></Field>
@@ -83,7 +83,7 @@ function PeriodDialog({ p, trigger }: { p?: { id: string; code: string; name: st
     <Dialog title={p ? `Edit ${p.code}` : 'Add grant period'} trigger={trigger}>
       <ActionForm action={saveGrantPeriod} className="space-y-3">
         {p && <input type="hidden" name="id" value={p.id} />}
-        <div className="grid gap-3 sm:grid-cols-[6rem_1fr]"><Field label="Code"><Input name="code" defaultValue={p?.code} required /></Field><Field label="Name"><Input name="name" defaultValue={p?.name} required /></Field></div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[6rem_1fr]"><Field label="Code"><Input name="code" defaultValue={p?.code} required /></Field><Field label="Name"><Input name="name" defaultValue={p?.name} required /></Field></div>
         <div className="grid gap-3 sm:grid-cols-2"><Field label="Starts"><Input type="date" name="starts_on" defaultValue={p?.startsOn} required /></Field><Field label="Ends"><Input type="date" name="ends_on" defaultValue={p?.endsOn} required /></Field></div>
         <Field label="Notes"><Textarea name="notes" defaultValue={p?.notes ?? ''} /></Field>
         <div className="flex justify-end"><SubmitButton>Save</SubmitButton></div>

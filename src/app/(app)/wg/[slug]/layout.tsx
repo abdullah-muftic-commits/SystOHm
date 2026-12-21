@@ -33,7 +33,7 @@ export default async function WgLayout({ children, params }: { children: React.R
   const canCustomise = canGroup(u, g.id, 'group.manage_workspace') || (coord?.level === 'full');
   return (
     <div>
-      <section className="relative -mx-4 -mt-6 mb-6 border-b border-line px-4 pb-0 pt-7 sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-8 lg:px-10"
+      <section className="relative -mx-4 -mt-6 mb-6 border-b border-line px-4 pb-0 pt-7 sm:-mx-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:px-8"
         style={{ background: `color-mix(in oklab, ${g.color} 4%, var(--bg))` }}>
         <div className="relative flex flex-col gap-4 md:flex-row md:items-end md:justify-between animate-rise">
           <div className="min-w-0 max-w-3xl">

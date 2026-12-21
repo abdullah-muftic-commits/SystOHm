@@ -50,7 +50,7 @@ export default async function HelpPage() {
     <div className="mx-auto max-w-6xl">
       <PageHeader icon={<LifeBuoy />} eyebrow="User guide" title="How SystOHm Connect works" subtitle="Short answers in plain language. If something is unclear, ask in the cross-WG lounge or contact the platform administrators." />
       {s.pages.helpIntro && <Card className="prose-sc mb-6 p-6" dangerouslySetInnerHTML={{ __html: renderMarkdown(s.pages.helpIntro) }} />}
-      <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <nav aria-label="Help topics" className="lg:sticky lg:top-20 lg:self-start">
           <ul className="flex flex-wrap gap-1 lg:flex-col">
             {SECTIONS.map((x) => <li key={x.id}><a href={`#${x.id}`} className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-ink-2 transition hover:bg-surface-2 hover:text-ink"><x.icon className="h-3.5 w-3.5 text-muted" />{x.title}</a></li>)}

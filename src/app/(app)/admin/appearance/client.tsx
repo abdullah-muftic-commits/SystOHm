@@ -17,7 +17,7 @@ export function BrandingForm({ b }: { b: Branding }) {
   const [err, setErr] = useState<string | null>(null);
   const set = (k: keyof Branding) => (e: React.ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: e.target.value });
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
       <ActionForm action={saveBranding} className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Platform name" required><Input name="platformName" value={v.platformName} onChange={set('platformName')} required maxLength={60} /></Field>

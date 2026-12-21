@@ -38,7 +38,7 @@ export default async function AdminData() {
               <div className="flex flex-wrap gap-2 text-sm">
                 <a href="/api/export/workspace" className={btn('secondary', 'sm')}><Download className="h-4 w-4" />Complete workspace export (ZIP)</a>
                 <a href="/api/export/workspace?files=0" className={btn('ghost', 'sm')}>Metadata only, without files</a>
-                <Link href="/outputs" className={btn('ghost', 'sm')}>Public outputs and Zenodo deposits →</Link>
+                <Link href="/outputs" className={btn('ghost', 'sm')}>Public outputs and Zenodo deposits</Link>
               </div>
               <p className="text-xs text-muted">The export uses open formats (JSON, CSV, Markdown, HTML, SVG and the original files) and keeps every item’s permanent identifier. It contains what your account can read; each export is recorded in the security audit log.</p>
             </div></Card>

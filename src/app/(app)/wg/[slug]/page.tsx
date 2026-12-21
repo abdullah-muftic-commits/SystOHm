@@ -56,7 +56,7 @@ export default async function WgOverview({ params }: { params: Promise<{ slug: s
           <h2 className="flex items-center gap-2 text-sm font-medium text-muted"><Target className="h-4 w-4" />Purpose</h2>
           <p className="mt-3 font-display text-lg leading-relaxed text-ink">{g.description ?? 'No description yet.'}</p>
           {g.objectives && <div className="mt-4 rounded-xl bg-surface-2/60 p-4 text-sm leading-relaxed text-ink-2 whitespace-pre-wrap"><b className="text-ink">Objectives. </b>{g.objectives}</div>}
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 overflow-hidden rounded-xl border border-line sm:grid-cols-4 [&>div]:rounded-none [&>div]:border-0 [&>div]:border-line [&>div:nth-child(odd)]:border-r sm:[&>div]:border-r sm:[&>div:last-child]:border-r-0 [&>div:nth-child(-n+2)]:border-b sm:[&>div:nth-child(-n+2)]:border-b-0">
             <Stat label="Open tasks" value={open.length} hint={overdue.length ? `${overdue.length} overdue` : 'none overdue'} tone={overdue.length ? 'danger' : undefined} />
             <Stat label="Documents" value={d.counts.docs} hint={`${d.counts.files} files`} />
             <Stat label="Members" value={d.counts.members} />
@@ -77,7 +77,7 @@ export default async function WgOverview({ params }: { params: Promise<{ slug: s
           </Card>
         )}
         {!hiddenSet.has('deliverables') && (<Card>
-          <CardHeader title="Deliverables" icon={<Flag />} subtitle="Progress is calculated from linked tasks or milestones — see each deliverable for the method." action={<Link href={`/wg/${g.slug}/deliverables`} className="text-xs text-primary hover:underline">All →</Link>} />
+          <CardHeader title="Deliverables" icon={<Flag />} subtitle="Progress is calculated from linked tasks or milestones — see each deliverable for the method." action={<Link href={`/wg/${g.slug}/deliverables`} className="text-xs text-primary hover:underline">All</Link>} />
           <div className="space-y-3 px-5 pb-5">
             {d.deliverables.length === 0 && <p className="text-sm text-muted">No deliverables configured for this group yet.</p>}
             {d.deliverables.map((x) => (
@@ -89,17 +89,17 @@ export default async function WgOverview({ params }: { params: Promise<{ slug: s
           </div>
         </Card>)}
         {!hiddenSet.has('tasks') && (<Card>
-          <CardHeader title="Open tasks" icon={<ListChecks />} action={<Link href={`/wg/${g.slug}/tasks`} className="text-xs text-primary hover:underline">Board →</Link>} />
+          <CardHeader title="Open tasks" icon={<ListChecks />} action={<Link href={`/wg/${g.slug}/tasks`} className="text-xs text-primary hover:underline">Board</Link>} />
           <div className="px-2 pb-3">{open.length ? open.slice(0, 6).map((t) => <TaskItem key={t.id} t={t} showGroup={false} />) : <EmptyState className="mx-3 mb-2" title="No open tasks" />}</div>
         </Card>)}
         {!hiddenSet.has('activity') && (<Card>
-          <CardHeader title="Recent developments" icon={<Activity />} action={<Link href={`/wg/${g.slug}/activity`} className="text-xs text-primary hover:underline">History →</Link>} />
+          <CardHeader title="Recent developments" icon={<Activity />} action={<Link href={`/wg/${g.slug}/activity`} className="text-xs text-primary hover:underline">History</Link>} />
           <div className="px-2 pb-3"><ActivityFeed items={d.activity} tz={u.timezone} /></div>
         </Card>)}
       </div>
       <div className="min-w-0 space-y-5">
         <Card>
-          <CardHeader title="Leadership" icon={<Users />} action={<Link href={`/wg/${g.slug}/members`} className="text-xs text-primary hover:underline">Members →</Link>} />
+          <CardHeader title="Leadership" icon={<Users />} action={<Link href={`/wg/${g.slug}/members`} className="text-xs text-primary hover:underline">Members</Link>} />
           <ul className="space-y-1 px-3 pb-3">
             {d.leaders.map((l) => (
               <li key={l.id}><Link href={`/people/${l.id}`} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-surface-2">
@@ -109,7 +109,7 @@ export default async function WgOverview({ params }: { params: Promise<{ slug: s
           </ul>
         </Card>
         {!hiddenSet.has('meetings') && (<Card>
-          <CardHeader title="Upcoming" icon={<CalendarDays />} action={<Link href={`/wg/${g.slug}/meetings`} className="text-xs text-primary hover:underline">Meetings →</Link>} />
+          <CardHeader title="Upcoming" icon={<CalendarDays />} action={<Link href={`/wg/${g.slug}/meetings`} className="text-xs text-primary hover:underline">Meetings</Link>} />
           <div className="px-2 pb-3">{d.meetings.length ? d.meetings.map((m) => <MeetingItem key={m.id} m={m} tz={u.timezone} />) : <p className="px-3 pb-2 text-sm text-muted">No upcoming meetings.</p>}</div>
         </Card>)}
         {!hiddenSet.has('announcements') && (<Card>

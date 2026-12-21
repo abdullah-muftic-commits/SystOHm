@@ -44,7 +44,7 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
       </header>
       <MapEditor key={docName} id={id} title={r.title} docName={docName} token={collabToken(u, docName)} wsUrl={realtimeUrl()} canEdit={r.level >= 3 && !u.isGuest} locked={!!r.locked}
         initial={m.snapshot} user={{ id: u.id, name: u.name }} versions={d.versions.map((v) => ({ ...v, createdAt: new Date(v.createdAt).toISOString() }))} />
-      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Card><CardHeader title="Discussion" /><div className="px-5 pb-5"><CommentsPanel resourceId={id} comments={ctx.comments} canComment={r.level >= 2} userId={u.id} canResolveAll={r.level >= 3} /></div></Card>
         <div className="space-y-5">
           <Card><CardHeader title="Linked evidence & items" /><div className="px-4 pb-4"><LinksPanel id={id} canEdit={r.level >= 3} links={ctx.links} /></div></Card>

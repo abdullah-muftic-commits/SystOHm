@@ -23,7 +23,7 @@ export function LoginForms({ next }: { next: string }) {
           <input type="hidden" name="next" value={next} />
           <Field label="Email address" htmlFor="email"><Input id="email" name="email" type="email" autoComplete="email" required placeholder="name@institution.eu" /></Field>
           <Field label="Password" htmlFor="password"><Input id="password" name="password" type="password" autoComplete="current-password" required /></Field>
-          <SubmitButton className="w-full" size="lg">Sign in <ArrowRight className="h-4 w-4" /></SubmitButton>
+          <SubmitButton className="w-full" size="lg">Sign in</SubmitButton>
         </ActionForm>
       ) : (
         <ActionForm action={requestMagicLink} className="space-y-4" refresh={false}>

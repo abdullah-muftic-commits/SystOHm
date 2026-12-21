@@ -47,9 +47,9 @@ export async function TasksView({ u, groupId, base, sp, defaultScope = 'mine' }:
             {[['mine', 'My tasks'], ['all', 'All I can see'], ['cross', 'Cross-WG']].map(([k, l]) => <Link key={k} href={qs({ scope: k })} className={cn('rounded-lg px-3 py-1 transition-colors', scope === k ? 'bg-primary-soft font-medium text-primary' : 'text-muted hover:text-ink')}>{l}</Link>)}
           </div>
         )}
-        <form action={base} className="flex flex-wrap items-center gap-2 text-sm">
+        <form action={base} className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-sm">
           <input type="hidden" name="view" value={view} />{!groupId && <input type="hidden" name="scope" value={scope} />}
-          <select name="project" aria-label="Project" defaultValue={sp.project ?? ''} className="h-8 max-w-48 rounded-lg border border-line bg-surface px-2 text-sm"><option value="">All projects</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select>
+          <select name="project" aria-label="Project" defaultValue={sp.project ?? ''} className="h-8 min-w-0 max-w-[min(12rem,100%)] rounded-lg border border-line bg-surface px-2 text-sm"><option value="">All projects</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select>
           <select name="priority" aria-label="Priority" defaultValue={sp.priority ?? ''} className="h-8 rounded-lg border border-line bg-surface px-2 text-sm"><option value="">Any priority</option>{settings.task_priorities.items.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}</select>
           <button className="h-8 rounded-lg border border-line px-2 text-xs text-muted hover:text-ink">Apply</button>
         </form>

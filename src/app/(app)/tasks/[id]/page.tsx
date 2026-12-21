@@ -69,7 +69,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         <div className="mt-3"><ResourceToolbar id={id} href={`/tasks/${id}`} title={r.title} level={r.level} canShare={r.canShare} bookmarked={ctx.bookmarked} following={ctx.following}
           pinned={r.pinned} archived={!!r.archivedAt} deleted={!!r.deletedAt} kind="task" sharing={ctx.sharing} /></div>
       </header>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <TaskEditor id={id} canEdit={canEdit} description={r.description} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items}
             values={{ status: t.taskStatus, priority: t.priority, start: t.startDate, due: t.dueDate, recurrence: t.recurrence, responsible: t.responsibleId ? { id: t.responsibleId, name: t.responsibleName ?? '' } : null,

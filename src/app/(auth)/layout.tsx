@@ -3,7 +3,7 @@ import { getSettings } from '@/lib/settings';
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const s = await getSettings();
   return (
-    <main id="main" className="relative grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+    <main id="main" className="relative grid grid-cols-1 min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       <aside className="relative hidden overflow-hidden bg-[#07080D] text-[#EEF0F5] lg:flex lg:flex-col lg:justify-between p-12">
         {/* Dotted field, the same ground the network uses inside the app. */}
         <div aria-hidden className="pointer-events-none absolute inset-0 [background-image:radial-gradient(circle_at_1px_1px,rgb(238_240_245/0.07)_1px,transparent_0)] [background-size:24px_24px]" />

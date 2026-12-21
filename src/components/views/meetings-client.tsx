@@ -197,7 +197,7 @@ export function AgendaEditor({ meetingId, items, canEdit, startsAt, tz }: { meet
         <ActionForm action={addAgendaItem.bind(null, meetingId)} resetOnSuccess onSuccess={() => setAdding(false)} className="mt-3 space-y-2 rounded-xl border border-dashed border-primary/40 p-3 animate-rise">
           <Input name="title" required autoFocus placeholder="Agenda item" />
           <Textarea name="notes" placeholder="Notes (optional)" className="min-h-12" />
-          <div className="grid gap-2 sm:grid-cols-[1fr_8rem]"><PeoplePicker name="owner_id" single placeholder="Who leads it?" /><Input name="duration_minutes" type="number" min={0} max={600} placeholder="Minutes" /></div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_8rem]"><PeoplePicker name="owner_id" single placeholder="Who leads it?" /><Input name="duration_minutes" type="number" min={0} max={600} placeholder="Minutes" /></div>
           <div className="flex justify-end gap-2"><button type="button" className={btn('ghost', 'sm')} onClick={() => setAdding(false)}>Cancel</button><SubmitButton size="sm">Add item</SubmitButton></div>
         </ActionForm>
       ) : <button onClick={() => setAdding(true)} className={cn(btn('ghost', 'sm'), 'mt-2')}><Plus className="h-4 w-4" />Add agenda item</button>)}

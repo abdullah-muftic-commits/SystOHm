@@ -79,7 +79,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
 
       {/* Who asks whom */}
       <Card className="relative mb-5 overflow-hidden p-5 animate-rise" style={{ borderLeft: `3px solid ${x.requestingColor}` }}>
-        <div className="relative grid items-center gap-4 md:grid-cols-[14rem_auto_1fr]">
+        <div className="relative grid grid-cols-1 items-center gap-4 md:grid-cols-[14rem_auto_1fr]">
           <div>
             <div className="text-[11px] font-medium text-muted">Asking</div>
             <div className="mt-1 flex items-center gap-2"><GroupTag code={x.requestingCode} color={x.requestingColor} href={`/wg/${x.requestingSlug}`} /><span className="truncate text-sm text-ink">{x.requestingName}</span></div>
@@ -112,7 +112,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         )}
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <Card className="p-6">
             {r.description && <><h2 className="mb-2 text-xs font-medium text-muted">Context</h2><div className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink"><RichText text={r.description} /></div></>}

@@ -41,7 +41,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       {tab === 'profile' && (
         <ActionForm action={updateProfile} className="space-y-6">
           <Card className="p-6">
-            <div className="grid gap-4 sm:grid-cols-[120px_1fr]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[120px_1fr]">
               <Field label="Title"><Input name="academic_title" defaultValue={p.academicTitle ?? ''} placeholder="Dr., Prof." /></Field>
               <Field label="Full name" required><Input name="full_name" defaultValue={p.fullName} required /></Field>
             </div>

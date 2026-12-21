@@ -58,7 +58,7 @@ export default async function DatabasePage({ params, searchParams }: { params: P
       <DatabaseView id={id} title={r.title} initial={{ fields: db.fields, views: db.views, version: db.version, records: db.records, lookups: db.lookups, truncated: db.truncated, relationTargets: db.relationTargets }}
         editable={editable && !u.isGuest} canSchema={editable && r.level >= 4 && !u.isGuest} me={u.id} meName={u.name} groups={d.groups} databases={d.databases}
         initialViewId={sp.view ?? null} initialRecordId={sp.record && db.records.some((x) => x.id === sp.record) ? sp.record : null} />
-      <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Card><CardHeader title="Discussion" /><div className="px-5 pb-5"><CommentsPanel resourceId={id} comments={ctx.comments} canComment={r.level >= 2} userId={u.id} canResolveAll={r.level >= 3} /></div></Card>
         <Card><CardHeader title="Recent activity" /><div className="px-2 pb-3"><ActivityFeed items={ctx.activity} tz={u.timezone} /></div></Card>
       </div>

@@ -110,7 +110,7 @@ export async function WorkplanView({ u, groupId, sp }: { u: CurrentUser; groupId
             {data.deliverables.map((d) => {
               const p = data.progress[d.id]; const days = daysUntil(d.dueDate);
               return (
-                <li key={d.id} className="grid gap-3 px-5 py-3.5 transition hover:bg-surface-2/40 md:grid-cols-[minmax(0,1fr)_14rem_9rem]">
+                <li key={d.id} className="grid grid-cols-1 gap-3 px-5 py-3.5 transition hover:bg-surface-2/40 md:grid-cols-[minmax(0,1fr)_14rem_9rem]">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5"><span className="font-mono text-xs font-medium text-muted">{d.code}</span><GroupTag code={d.groupCode} color={d.groupColor} />
                       {d.isOfficial ? <Badge tone="primary"><ShieldCheck className="h-3 w-3" />Official</Badge> : <Badge tone="ochre">Internal</Badge>}{d.periodCode && <Badge>{d.periodCode}</Badge>}

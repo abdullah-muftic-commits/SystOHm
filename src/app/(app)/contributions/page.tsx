@@ -94,7 +94,7 @@ export default async function ContributionsPage({ searchParams }: { searchParams
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[15rem_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[15rem_1fr]">
         <aside className="space-y-5">
           <nav aria-label="Contribution types" className="space-y-0.5 lg:sticky lg:top-20">
             <Link href={qs({ cat: null })} className={navCls(!cat)}><Award className="h-4 w-4" /><span className="flex-1">All types</span></Link>

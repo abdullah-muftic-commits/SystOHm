@@ -92,8 +92,8 @@ export function Card({ className, children, hover, ...p }: ComponentProps<'div'>
 
 export function CardHeader({ title, icon, action, subtitle, className }: { title: ReactNode; icon?: ReactNode; action?: ReactNode; subtitle?: ReactNode; className?: string }) {
   return (
-    <div className={cn('flex items-start justify-between gap-3 px-5 pt-5 pb-3', className)}>
-      <div className="min-w-0">
+    <div className={cn('flex flex-wrap items-start justify-between gap-x-3 gap-y-1 px-5 pt-5 pb-3', className)}>
+      <div className="min-w-0 flex-[1_1_12rem]">
         <h2 className="flex items-center gap-2 text-[14px] font-medium text-ink">
           {icon && <span className="text-muted [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}
           {title}
@@ -161,12 +161,13 @@ export function AvatarStack({ people, max = 4, size = 26 }: { people: { id: stri
   );
 }
 
-export function PageHeader({ title, subtitle, actions, eyebrow, icon, className }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; icon?: ReactNode; className?: string }) {
+export function PageHeader({ title, subtitle, actions, icon, className }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; /** Accepted for older call sites; no longer shown. */ eyebrow?: ReactNode; icon?: ReactNode; className?: string }) {
   return (
     <header className={cn('mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between animate-rise', className)}>
       <div className="min-w-0">
-        {(eyebrow || icon) && <div className="mb-2 flex items-center gap-2 text-[13px] text-muted">{icon && <span className="text-ink-2 [--node-color:var(--node)] [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}{eyebrow}</div>}
-        <h1 className="font-display text-[1.75rem] leading-[1.15] text-ink sm:text-[2rem]">
+        {/* No eyebrow line: the section's icon sits with its title, and context belongs in the subtitle. */}
+        <h1 className="flex items-center gap-3 font-display text-[1.75rem] leading-[1.15] text-ink sm:text-[2rem]">
+          {icon && <span aria-hidden className="shrink-0 text-muted [--node-color:var(--node)] [&>svg]:h-6 [&>svg]:w-6">{icon}</span>}
           <span className="min-w-0 break-words">{title}</span>
         </h1>
         {subtitle && <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-ink-2">{subtitle}</p>}

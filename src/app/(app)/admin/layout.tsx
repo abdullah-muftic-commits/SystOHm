@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div><div className="text-[11px] font-medium text-muted">Administration</div>
           <p className="text-sm text-ink-2">Change how the platform works — no code needed. Every change is recorded and can be traced.</p></div>
       </div>
-      <div className="grid gap-8 lg:grid-cols-[14rem_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[14rem_1fr]">
         <aside className="lg:sticky lg:top-20 lg:self-start"><AdminNav sections={adminSections((p) => can(u, p))} /></aside>
         <div className="min-w-0 animate-rise">{children}</div>
       </div>

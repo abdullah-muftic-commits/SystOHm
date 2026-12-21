@@ -73,7 +73,7 @@ export default async function FilePage({ params }: { params: Promise<{ id: strin
         </ResourceToolbar>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-5">
           <Card className="overflow-hidden">
             {inline && cur.mimeType.startsWith('image/') && <div className="paper flex max-h-[70vh] justify-center p-6"><img src={src} alt={r.title} className="max-h-[64vh] rounded-lg object-contain shadow-lg animate-fade-in" /></div>}

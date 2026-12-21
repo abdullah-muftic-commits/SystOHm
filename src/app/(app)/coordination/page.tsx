@@ -146,7 +146,7 @@ async function Overview({ userId, tz, expanded }: { userId: string; tz: string; 
           <Card id="overdue" className="scroll-mt-20">
             <CardHeader icon={<Clock className="text-danger" />} title="Overdue" subtitle="Past their due date and not finished." action={<Badge tone={d.deadlines.overdue.length ? 'danger' : 'success'}>{d.deadlines.overdue.length}</Badge>} />
             <DatedList items={expanded ? d.deadlines.overdue : d.deadlines.overdue.slice(0, 6)} empty="Nothing is overdue." overdue />
-            {d.deadlines.overdue.length > 6 && <Link className="block px-5 pb-4 text-sm font-medium text-primary" href={expanded ? "/coordination#overdue" : "/coordination?show=all#overdue"}>{expanded ? "Show fewer" : "View all overdue items →"}</Link>}
+            {d.deadlines.overdue.length > 6 && <Link className="block px-5 pb-4 text-sm font-medium text-primary" href={expanded ? "/coordination#overdue" : "/coordination?show=all#overdue"}>{expanded ? "Show fewer" : "View all overdue items"}</Link>}
           </Card>
           <Card>
             <CardHeader icon={<Timer className="text-ochre" />} title="Due in the next 30 days" />
@@ -373,7 +373,7 @@ async function Feed({ userId, tz, sp }: { userId: string; tz: string; sp: Record
   const active = Object.entries(f).filter(([k, v]) => v && !['limit', 'before'].includes(k)).length;
   const keep = new URLSearchParams(Object.entries(sp).filter(([k, v]) => v && k !== 'before') as [string, string][]);
   return (
-    <div className="grid gap-6 lg:grid-cols-[17rem_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[17rem_1fr]">
       <form className="space-y-3 self-start rounded-2xl border border-line bg-surface p-4 lg:sticky lg:top-20" method="get">
         <input type="hidden" name="tab" value="activity" />
         <div className="flex items-center gap-2 text-sm font-medium text-ink"><Filter className="h-4 w-4" />Filters{active > 0 && <Badge tone="accent">{active}</Badge>}</div>

@@ -21,7 +21,7 @@ function GroupForm({ g, onDone }: { g?: AdminGroup; onDone: () => void }) {
         <span className="rounded-md px-2 py-1 text-xs font-medium text-white transition-colors" style={{ background: color }}>{code || 'CODE'}</span>
         <span className="truncate text-sm font-medium text-ink">{name || 'Group name'}</span><span className="ml-auto text-xs text-muted">Preview</span>
       </div>
-      <div className="grid gap-3 sm:grid-cols-[8rem_1fr_10rem]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[8rem_1fr_10rem]">
         <Field label="Code" required><Input name="code" value={code} onChange={(e) => setCode(e.target.value)} maxLength={12} required placeholder="WG5" /></Field>
         <Field label="Name" required><Input name="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={200} /></Field>
         <Field label="Kind"><Select name="kind" defaultValue={g?.kind ?? 'wg'}><option value="wg">Working Group</option><option value="committee">Committee</option><option value="network">Network / community</option></Select></Field>

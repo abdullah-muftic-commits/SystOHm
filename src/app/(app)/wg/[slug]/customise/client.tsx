@@ -22,7 +22,7 @@ export function WorkspaceForm({ groupId, v, admin }: { groupId: string; admin: b
   return (
     <ActionForm action={saveWorkspace.bind(null, groupId)} className="space-y-6">
       {admin && (
-        <div className="grid gap-3 sm:grid-cols-[8rem_1fr]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[8rem_1fr]">
           <Field label="Code"><Input name="code" defaultValue={v.code} maxLength={12} required /></Field>
           <Field label="Name" hint="Only platform administrators can rename groups."><Input name="name" defaultValue={v.name} required /></Field>
         </div>

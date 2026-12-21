@@ -9,8 +9,13 @@
    accent for actions, selection and the live parts of the network. Coral is kept
    for things that ask for attention (counts, important notices).
    --------------------------------------------------------------------------- */
-/* Typeface pairings (Admin → Appearance). The <html data-type> attribute selects one; Geist is the default. */
-:root, [data-type="geist"] {
+/* Typeface pairings (Admin → Appearance). The <html data-type> attribute selects one; Figtree is the default.
+   Titles at 560 with the face's native spacing, as the taste-skill direction asks. */
+:root, [data-type="figtree"] {
+  --type-sans: var(--font-figtree); --type-display: var(--font-figtree); --type-mono: var(--font-geist-mono);
+  --display-weight: 560; --display-tracking: 0;
+}
+[data-type="geist"] {
   --type-sans: var(--font-geist); --type-display: var(--font-geist); --type-mono: var(--font-geist-mono);
   --display-weight: 500; --display-tracking: -0.022em;
 }
@@ -195,7 +200,7 @@
   ::selection { background: color-mix(in oklab, var(--primary) 18%, transparent); }
   /* One focus language everywhere: a 2px European-cobalt outline, offset from the element. */
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
-  h1, h2, h3 { letter-spacing: -0.01em; }
+  h1, h2, h3 { letter-spacing: 0; }
   /* One icon language: every line icon uses a 1.5 stroke, like the navigation icons. */
   svg.lucide { stroke-width: 1.5; }
   a { text-underline-offset: 3px; }

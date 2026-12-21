@@ -198,22 +198,22 @@ export function Shell({ children, user, branding, navigation, modules, archival,
       )}
 
       <div className="lg:pl-[256px]">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-bg px-3 sm:px-6 no-print">
+        <header className="sticky top-0 z-20 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-bg px-3 py-2.5 sm:px-6 no-print">
           <button onClick={() => setOpen(true)} className="grid h-9 w-9 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-surface-2 lg:hidden" aria-label="Open navigation"><IconMenu /></button>
           <button aria-keyshortcuts="Control+K" onClick={() => setPalette(true)}
-            className="flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-line bg-surface text-[13px] text-muted transition-colors duration-150 hover:border-line-strong hover:text-ink sm:w-72 sm:justify-start sm:px-2.5">
+            className="flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-line bg-surface text-[13px] text-muted transition-colors duration-150 hover:border-line-strong hover:text-ink sm:w-56 sm:justify-start sm:px-2.5 2xl:w-72">
             <IconSearch className="h-4 w-4 shrink-0" />
-            <span className="sr-only min-w-0 flex-1 truncate whitespace-nowrap text-left sm:not-sr-only">Search or jump to…</span>
+            <span className="sr-only min-w-0 flex-1 text-left sm:not-sr-only">Search</span>
             <span aria-hidden className="hidden gap-1 sm:flex"><Kbd>Ctrl</Kbd><Kbd>K</Kbd></span>
           </button>
           {/* Institutional context: Action code, official title and funding line. */}
-          <div className="hidden min-w-0 flex-1 items-center gap-2.5 md:flex">
+          <div className="hidden min-w-0 flex-1 items-center gap-2.5 xl:flex">
             <a href={ACTION.url} target="_blank" rel="noopener noreferrer" title={`COST Action ${ACTION.code}, official page`}
               className="shrink-0 rounded-md border border-line px-1.5 py-0.5 font-mono text-[11px] text-ink-2 transition-colors hover:border-line-strong hover:text-ink">{ACTION.code}</a>
-            <span className="hidden min-w-0 truncate text-[13px] text-ink-2 xl:block" title={`${ACTION.title} (${ACTION.short})`}>{ACTION.title}</span>
+            <span className="min-w-0 truncate text-[13px] text-ink-2" title={`${ACTION.title} (${ACTION.short})`}>{ACTION.title}</span>
             <span className="hidden shrink-0 text-[12px] text-muted 2xl:block" title="Funded by COST (European Cooperation in Science and Technology) under Horizon Europe">· Supported by COST · Horizon Europe</span>
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-1">
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
             <a href={ACTION.url} target="_blank" rel="noopener noreferrer" title="The Memorandum of Understanding is published on the official COST Action page"
               className="hidden h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13px] text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ink md:inline-flex">
               MoU<IconExternal className="h-3.5 w-3.5 text-muted" />
@@ -297,7 +297,7 @@ function NavItem({ href, label, icon: Icon, active, count }: { href: string; lab
   return (
     <li>
       <Link href={href} aria-current={active ? 'page' : undefined}
-        className={cn('group flex h-[34px] items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] transition-colors duration-150',
+        className={cn('group flex h-[34px] items-center gap-2.5 rounded-lg px-2.5 text-[14px] font-[480] transition-colors duration-150',
           active ? 'bg-surface-2 text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.04)] [--node-color:var(--node)]' : 'text-ink-2 hover:bg-surface-2/70 hover:text-ink')}>
         <Icon className={cn('h-[18px] w-[18px] shrink-0 transition-colors', active ? 'text-ink' : 'text-muted group-hover:text-ink-2')} />
         <span className="flex-1 truncate">{label}</span>
@@ -311,7 +311,7 @@ function GroupItem({ g, active }: { g: G; active: boolean }) {
   return (
     <li>
       <Link href={`/wg/${g.slug}`} aria-current={active ? 'page' : undefined}
-        className={cn('group flex h-[34px] items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] transition-colors duration-150', active ? 'bg-surface-2 text-ink' : 'text-ink-2 hover:bg-surface-2/70 hover:text-ink')}>
+        className={cn('group flex h-[34px] items-center gap-2.5 rounded-lg px-2.5 text-[14px] font-[480] transition-colors duration-150', active ? 'bg-surface-2 text-ink' : 'text-ink-2 hover:bg-surface-2/70 hover:text-ink')}>
         <span className="grid w-[18px] shrink-0 place-items-center"><span className="h-2 w-2 rounded-full" style={{ background: g.color }} /></span>
         <span className="w-9 shrink-0 font-mono text-[11px] text-muted">{g.kind === 'wg' ? g.code : g.code.slice(0, 4)}</span>
         <span className="min-w-0 flex-1 truncate" title={g.name}>{g.kind === 'wg' ? g.name.split(/[&,]/)[0].trim() : g.name}</span>

@@ -118,7 +118,7 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
                 })}
               </div>
             </div>
-            {(more || expanded) && <Link className="mt-4 inline-block text-sm font-medium text-primary underline" href={'/catch-up?range=' + range + (expanded ? '' : '&show=all')}>{expanded ? 'Show highlights' : 'View all documents, discussions, decisions, questions and announcements →'}</Link>}
+            {(more || expanded) && <Link className="mt-4 inline-block text-sm font-medium text-primary underline" href={'/catch-up?range=' + range + (expanded ? '' : '&show=all')}>{expanded ? 'Show highlights' : 'View all documents, discussions, decisions, questions and announcements'}</Link>}
           </Card>
 
           <div className="grid gap-5 lg:grid-cols-2">
@@ -185,7 +185,7 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
                     <Card key={k} className="overflow-hidden">
                       <div className="h-1" style={{ background: g.color ?? 'var(--color-line)' }} />
                       <CardHeader title={<span className="flex items-center gap-2">{g.color ? <GroupTag code={k} color={g.color} /> : k}<span className="text-xs font-normal text-muted">{g.items.length} update{g.items.length === 1 ? '' : 's'}</span></span>}
-                        action={slug ? <Link href={`/wg/${slug}`} className="inline-flex items-center gap-1 text-xs text-primary hover:underline">Open <ArrowRight className="h-3 w-3" /></Link> : undefined} />
+                        action={slug ? <Link href={`/wg/${slug}`} className="inline-flex items-center gap-1 text-xs text-primary hover:underline">Open</Link> : undefined} />
                       <div className="px-2 pb-3"><ActivityFeed items={g.items.slice(0, 8)} tz={u.timezone} /></div>
                     </Card>
                   );

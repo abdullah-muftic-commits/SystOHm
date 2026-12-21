@@ -26,7 +26,7 @@ export function TemplateEditor({ templates, defaults }: { templates: Record<stri
     requestAnimationFrame(() => { el.focus(); el.setSelectionRange(s + t.length, s + t.length); });
   };
   return (
-    <div className="grid gap-5 lg:grid-cols-[12rem_1fr]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[12rem_1fr]">
       <nav className="flex gap-1 overflow-x-auto lg:flex-col">{keys.map((k) => (
         <button key={k} type="button" onClick={() => setKey(k)} className={cn('whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm transition', k === key ? 'bg-accent-soft font-medium text-accent' : 'text-ink-2 hover:bg-surface-2')}>{NAMES[k] ?? k}</button>
       ))}</nav>

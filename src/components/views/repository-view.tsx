@@ -264,7 +264,7 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
         {(page > 1 || data.rows[0]?.total > pageSize) && <nav aria-label="Results pages" className="mt-4 flex items-center gap-4 text-sm">
           {page > 1 && <Link href={qs({ page: String(page - 1) })}>← Previous</Link>}
           <span>Page {page}</span>
-          {data.rows[0]?.total > page * pageSize && <Link href={qs({ page: String(page + 1) })}>Next →</Link>}
+          {data.rows[0]?.total > page * pageSize && <Link href={qs({ page: String(page + 1) })}>Next</Link>}
         </nav>}
       </section>
     </UploadZone>

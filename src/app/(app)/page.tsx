@@ -123,7 +123,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
       <li key={m.id} className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 hover:bg-surface-2">
         <IconBubble tone="info"><CalendarCheck /></IconBubble>
         <Link href={'/meetings/' + m.id} className="min-w-0 flex-[1_1_12rem] text-sm">
-          <b>{m.title}</b><span className="block text-muted">Invitation · {fmtDateTime(m.startsAt, tz, 'EEE d MMM, HH:mm')}</span>
+          <b>{m.title}</b><span className="block text-muted">Invitation · {fmtDateTime(m.startsAt, tz, 'EEE d MMM, HH:mm')} · {startsIn(m.startsAt)}</span>
         </Link>
         <RsvpButtons id={m.id} current="invited" />
       </li>
@@ -134,14 +134,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   const followup = data.deadlines?.overdue ?? [];
   const widgets: Record<string, React.ReactNode> = {
     followup: <Card key="followup">
-      <CardHeader title="Needs follow-up" icon={<Flag />} action={<Link className="text-sm text-primary" href="/coordination">Coordination centre →</Link>} />
+      <CardHeader title="Needs follow-up" icon={<Flag />} action={<Link className="text-sm text-primary" href="/coordination">Coordination centre</Link>} />
       <ul className="px-2 pb-3">{followup.slice(0, 5).map(x => <AttentionRow key={x.id} icon={<Clock />} tone="danger" href={resourceHref(x.kind, x.id)}
         title={x.title} meta={[x.groupCode, x.who || 'Unassigned', 'Overdue ' + fmtDateTime(x.date, tz, 'd MMM')].filter(Boolean).join(' · ')} />)}
         {!followup.length && <li className="px-3 text-sm text-muted">No overdue work in your groups.</li>}</ul>
-      {followup.length > 5 && <Link className="block px-5 pb-4 text-sm" href="/coordination?show=all#overdue">Review all {followup.length} overdue items →</Link>}
+      {followup.length > 5 && <Link className="block px-5 pb-4 text-sm" href="/coordination?show=all#overdue">Review all {followup.length} overdue items</Link>}
     </Card>,
     leadership: <Card key="leadership">
-      <CardHeader title="Group reviews and requests" icon={<Users />} action={<Link className="text-sm" href="/hub">Open Hub →</Link>} />
+      <CardHeader title="Group reviews and requests" icon={<Users />} action={<Link className="text-sm" href="/hub">Open Hub</Link>} />
       <ul className="px-2 pb-3">
         {data.leadership.map(x => <AttentionRow key={x.id + x.code} icon={<Waypoints />} tone="accent" href={'/hub/requests/' + x.id}
           title={x.title} meta={x.code + ' · ' + x.owner + ' · ' + (x.due ? 'Due ' + x.due : 'No deadline')} />)}
@@ -151,7 +151,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
       </ul>
     </Card>,
     questions: <Card key="questions">
-      <CardHeader title="Open group questions" icon={<CircleQuestionMark />} action={<Link href="/messages" className="text-sm">Messages →</Link>} />
+      <CardHeader title="Open group questions" icon={<CircleQuestionMark />} action={<Link href="/messages" className="text-sm">Messages</Link>} />
       <ul className="px-2 pb-3">
               {data.questions.map((q) => (
                 <AttentionRow key={q.id} icon={<CircleQuestionMark />} tone="ochre" href={`/messages/${q.channelId}?m=${q.id}`} title={<>Unanswered question in <b>#{q.channel}</b></>} meta={<>{q.authorName}: “{truncate(q.body.replace(/@\[([^\]]+)\]\([^)]+\)/g, '@$1'), 80)}”</>} />
@@ -175,19 +175,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     ),
     tasks: (
       <Card key="tasks">
-        <CardHeader title="My tasks" icon={<ListChecks />} action={<Link href="/tasks" className="text-xs text-primary hover:underline">All tasks →</Link>} />
+        <CardHeader title="My tasks" icon={<ListChecks />} action={<Link href="/tasks" className="text-xs text-primary hover:underline">All tasks</Link>} />
         <div className="px-2 pb-3">{data.tasks.length ? data.tasks.map((t) => <TaskItem interactive key={t.id} t={t} />) : <EmptyState className="mx-3 mb-2" title="No open tasks">Tasks assigned to you appear here.</EmptyState>}</div>
       </Card>
     ),
     meetings: (
       <Card key="meetings">
-        <CardHeader title="Confirmed meetings" icon={<CalendarDays />} subtitle={`Shown in your time zone (${tz})`} action={<Link href="/calendar" className="text-xs text-primary hover:underline">Calendar →</Link>} />
+        <CardHeader title="Confirmed meetings" icon={<CalendarDays />} subtitle={`Shown in your time zone (${tz})`} action={<Link href="/calendar" className="text-xs text-primary hover:underline">Calendar</Link>} />
         <div className="px-2 pb-3">{data.meetings.length ? data.meetings.map((m) => <MeetingItem key={m.id} m={m} tz={tz} />) : <p className="px-3 pb-2 text-sm text-muted">No confirmed meetings in the next three weeks. <Link href="/calendar?view=list" className="underline">Browse group events</Link></p>}</div>
       </Card>
     ),
     announcements: (
       <Card key="announcements">
-        <CardHeader title="Announcements" icon={<Megaphone />} action={<Link href="/announcements" className="text-xs text-primary hover:underline">All →</Link>} />
+        <CardHeader title="Announcements" icon={<Megaphone />} action={<Link href="/announcements" className="text-xs text-primary hover:underline">All</Link>} />
         <div className="space-y-2 px-4 pb-4">
           {data.announcements.length === 0 && <p className="text-sm text-muted">No announcements.</p>}
           {data.announcements.map((a) => (
@@ -206,13 +206,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     ),
     requests: (
       <Card key="requests">
-        <CardHeader title="Collaboration requests" icon={<Waypoints />} action={<Link href="/hub" className="text-xs text-primary hover:underline">Hub →</Link>} />
+        <CardHeader title="Collaboration requests" icon={<Waypoints />} action={<Link href="/hub" className="text-xs text-primary hover:underline">Hub</Link>} />
         <div className="px-2 pb-3">
           {data.requests.length === 0 && <p className="px-3 pb-2 text-sm text-muted">No open requests involving your groups.</p>}
           {data.requests.map((r) => (
-            <Link key={r.id} href={`/hub/requests/${r.id}`} className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-surface-2">
+            <Link key={r.id} href={`/hub/requests/${r.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-3 py-2 hover:bg-surface-2">
               <span className="flex items-center gap-1"><GroupTag code={r.requestingCode} color={r.requestingColor} /><ArrowRight className="h-3 w-3 text-muted" />{r.targets.map((t) => <GroupTag key={t.code} code={t.code} color={t.color} />)}</span>
-              <span className="min-w-0 flex-1 truncate text-sm text-ink">{r.title}</span>
+              <span className="min-w-0 flex-[1_1_10rem] truncate text-sm text-ink">{r.title}</span>
               <StatusBadge status={r.requestStatus} map={REQUEST_STATUS} />
             </Link>
           ))}
@@ -221,7 +221,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     ),
     documents: (
       <Card key="documents">
-        <CardHeader title="Recently modified" icon={<FileText />} action={<Link href="/repository" className="text-xs text-primary hover:underline">Repository →</Link>} />
+        <CardHeader title="Recently modified" icon={<FileText />} action={<Link href="/repository" className="text-xs text-primary hover:underline">Repository</Link>} />
         <div className="px-2 pb-3">{data.docs.map((d) => <ResourceItem key={d.id} r={d} compact />)}</div>
       </Card>
     ),
@@ -275,13 +275,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
           <p className="mt-1 text-sm text-ink-2">Three quick steps: <Link href="/settings" className="underline">complete your profile</Link> so colleagues can find your expertise, open your <Link href={user.groups[0] ? `/wg/${user.groups[0].slug}` : '/people'} className="underline">Working Group</Link>, and read the <Link href="/help" className="underline">short guide</Link>.</p>
         </div>
       )}
-      <header className="card mb-6 grid overflow-hidden lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] animate-rise">
+      <header className="card mb-6 grid grid-cols-1 overflow-hidden lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] animate-rise">
         <div className="flex flex-col justify-between gap-5 p-5 sm:gap-8 sm:p-8">
           <div>
-            <p className="font-mono text-[12px] text-muted">{fmtDateTime(new Date(), tz, 'EEEE d MMMM yyyy')} · {user.name}</p>
-            <h1 className="mt-2 font-display text-[1.75rem] leading-[1.08] text-ink sm:mt-3 sm:text-[2.75rem]">The Action this week</h1>
+            <h1 className="font-display text-[1.75rem] leading-[1.08] text-ink sm:mt-3 sm:text-[2.75rem]">The Action this week</h1>
             <p className="mt-3 max-w-[34rem] text-[15px] leading-relaxed text-ink-2">
-              {attentionCount > 0 ? <>You have <b className="font-medium text-ink">{attentionCount} item{attentionCount === 1 ? '' : 's'}</b> waiting for you</> : 'No personal replies are due'}
+              {fmtDateTime(new Date(), tz, 'EEEE d MMMM')}. {attentionCount > 0 ? <>You have <b className="font-medium text-ink">{attentionCount} item{attentionCount === 1 ? '' : 's'}</b> waiting for you</> : 'No personal replies are due'}
               {data.meetings[0] ? <>, and your next confirmed meeting is <Link className="underline-grow font-medium text-ink" href={`/meetings/${data.meetings[0].id}`}>{data.meetings[0].title}</Link> on {fmtDateTime(data.meetings[0].startsAt, tz, 'EEEE d MMM, HH:mm')}.</> : '.'}
             </p>
           </div>
@@ -311,6 +310,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   );
 }
 
+/** How soon an invited meeting starts, so the cost of not answering is visible. */
+function startsIn(d: Date) {
+  const days = Math.ceil((new Date(d).getTime() - Date.now()) / 86400_000);
+  return days <= 0 ? 'starts today' : days === 1 ? 'starts tomorrow' : `starts in ${days} days`;
+}
+
 /** Icons take the text colour; urgency is carried by the item's own wording, not by a coloured tile. */
 function IconBubble({ children }: { tone?: string; children: React.ReactNode }) {
   return <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-2 text-ink-2 [&>svg]:h-4 [&>svg]:w-4">{children}</span>;
@@ -325,7 +330,6 @@ function AttentionRow({ icon, tone, href, title, meta }: { icon: React.ReactNode
           <span className="line-clamp-2 text-sm text-ink [&_b]:font-medium">{title}</span>
           {meta && <span className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted">{meta}</span>}
         </span>
-        <ArrowRight className="h-4 w-4 text-muted" />
       </Link>
     </li>
   );

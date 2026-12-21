@@ -19,7 +19,7 @@ export function NewRequestButton({ myGroups, allGroups, openInitially, defaultTa
       trigger={<button className={btn('primary', 'sm')}><Plus className="h-4 w-4" />New request</button>}>
       <ActionForm action={createRequest} className="space-y-4">
         <Field label="What do you need?" required><Input name="title" required autoFocus placeholder="e.g. Review of our interview guide by WG3" /></Field>
-        <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_2fr]">
           <Field label="Asking on behalf of"><Select name="requesting_group_id" value={from} onChange={(e) => { setFrom(e.target.value); setTargets((t) => t.filter((x) => x !== e.target.value)); }}>
             {myGroups.map((g) => <option key={g.id} value={g.id}>{g.code} · {g.name}</option>)}</Select></Field>
           <Field label="Ask" hint="Pick one or more groups.">

@@ -117,7 +117,6 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
                     {canDownload
                       ? <a className={iconBtn} href={`/api/files/${r.id}/download`} download aria-label={`Download ${r.title}`} title="Download"><Download className="h-4 w-4" /></a>
                       : <span className="hidden w-8 2xl:block" aria-hidden />}
-                    <ArrowRight aria-hidden className="row-arrow ml-1 hidden h-4 w-4 text-muted 2xl:block" />
                   </>}
                 </div>
               </li>
@@ -200,7 +199,7 @@ function PreviewDrawer({ row, onClose }: { row: IndexRow | null; onClose: () => 
                   ? <a href={`/api/files/${row.id}/download`} download className={btn('primary', 'lg', 'w-full')}><Download className="h-4 w-4" />Download{row.size ? <span className="font-mono text-xs opacity-80">{formatOf(row)} • {formatBytes(Number(row.size))}</span> : null}</a>
                   : <Link href={row.href} className={btn('primary', 'lg', 'w-full')}>{row.kind === 'folder' ? <><FolderOpen className="h-4 w-4" />Open folder</> : <><FileText className="h-4 w-4" />Open document</>}</Link>}
                 <div className="flex items-center justify-between text-sm">
-                  {row.kind === 'file' ? <Link href={row.href} className="inline-flex items-center gap-1 text-ink-2 hover:text-ink">Open full record<ArrowRight className="h-3.5 w-3.5" /></Link> : <span />}
+                  {row.kind === 'file' ? <Link href={row.href} className="inline-flex items-center gap-1 text-ink-2 hover:text-ink">Open full record</Link> : <span />}
                   <button type="button" className="inline-flex items-center gap-1.5 text-ink-2 hover:text-ink" onClick={() => copy('link', origin + row.href, 'Link copied to clipboard')}>
                     {done === 'link' ? <Check className="h-3.5 w-3.5 text-primary" /> : <Link2 className="h-3.5 w-3.5" />}Copy link
                   </button>

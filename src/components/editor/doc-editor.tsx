@@ -42,7 +42,7 @@ export function DocEditor(p: DocEditorProps) {
     setCollab({ ydoc, provider });
     return () => { provider.destroy(); ydoc.destroy(); };
   }, [p.wsUrl, p.docName, p.token]);
-  if (!collab) return <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]"><article className="paper rounded-2xl border border-line bg-surface px-5 py-8 sm:px-12 sm:py-12"><div className="prose-sc" dangerouslySetInnerHTML={{ __html: p.snapshotHtml }} /></article></div>;
+  if (!collab) return <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]"><article className="paper rounded-2xl border border-line bg-surface px-5 py-8 sm:px-12 sm:py-12"><div className="prose-sc" dangerouslySetInnerHTML={{ __html: p.snapshotHtml }} /></article></div>;
   return <DocEditorInner {...p} ydoc={collab.ydoc} provider={collab.provider} />;
 }
 
@@ -140,7 +140,7 @@ function DocEditorInner({ ydoc, provider, ...p }: DocEditorProps & { ydoc: Y.Doc
   const saveState = !synced ? 'Connecting…' : status !== 'connected' ? 'Offline — changes kept locally' : unsynced > 0 ? 'Saving…' : 'All changes saved';
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0">
         <div className="sticky top-14 z-20 -mx-1 mb-3 rounded-2xl border border-line bg-surface/90 px-2 py-1.5 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-surface/75">
           <div className="flex flex-wrap items-center gap-1">

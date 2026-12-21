@@ -52,7 +52,7 @@ function EntryForm({ v, groups, onDone }: { v?: EntryValues; groups: { groupId: 
   const [roles, setRoles] = useState<string[]>(v?.creditRoles ?? []);
   return (
     <ActionForm action={saveEntry.bind(null, v?.id ?? null)} onSuccess={onDone} className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_10rem]">
         <Field label="Type of contribution" required>
           <Select name="category" defaultValue={v?.category ?? 'training'}>
             {CATEGORY_KEYS.map((k) => <option key={k} value={k}>{CONTRIBUTION_CATEGORIES[k].label}</option>)}

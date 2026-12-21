@@ -62,7 +62,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         <Card className="p-4"><p className="text-xs text-muted">Team</p><p className="mt-1 text-sm font-medium text-ink">{d.members.length} people · lead {p.leadName ?? '—'}</p>
           <div className="mt-2 flex -space-x-2">{d.members.slice(0, 8).map((m) => <Avatar key={m.userId} id={m.userId} name={m.name} size={28} ring />)}</div></Card>
       </div>
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <Card className="p-4">
             <div className="mb-3 flex items-center gap-2"><ListChecks className="h-4 w-4 text-primary" /><h2 className="font-medium text-ink">Tasks</h2>

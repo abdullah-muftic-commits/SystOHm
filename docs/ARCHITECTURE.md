@@ -110,8 +110,8 @@ e2e/                Playwright acceptance tests
 Tokens are CSS variables in `src/app/globals.css` ("Field station": an ink-tinted neutral ramp, hairline
 borders, a teal accent for actions and selection, coral for items that ask for attention). The dark theme is
 the default; members can switch to light or follow their device from the account menu. Tailwind v4 maps the
-tokens to utilities. Typeface pairings are selectable in Administration → Appearance (default: Geist and
-Geist Mono; alternatives Newsreader with Source Sans, IBM Plex, Source, Inter, Newsreader with Plus Jakarta
+tokens to utilities. Typeface pairings are selectable in Administration → Appearance (default: Figtree with
+Geist Mono; alternatives Geist, Newsreader with Source Sans, IBM Plex, Source, Inter, Newsreader with Plus Jakarta
 Sans). Colours meet WCAG 2.1 AA contrast in both themes; group and option colours chosen by administrators are
 mixed towards the text colour when used for text.
 

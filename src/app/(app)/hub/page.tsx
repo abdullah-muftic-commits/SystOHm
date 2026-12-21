@@ -68,23 +68,21 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
         subtitle="Ask another Working Group for input, expertise or a review — and see what others need from yours. Every request has an owner, a deadline and a discussion."
         actions={canRequest ? <NewRequestButton myGroups={myGroups} allGroups={groups} openInitially={sp.new === '1'} defaultTarget={sp.to} /> : undefined} />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="card mb-6 grid grid-cols-2 overflow-hidden lg:grid-cols-4 [&>a]:border-line [&>a:nth-child(odd)]:border-r lg:[&>a]:border-r lg:[&>a:last-child]:border-r-0 [&>a:nth-child(-n+2)]:border-b lg:[&>a:nth-child(-n+2)]:border-b-0">
         {[
           { label: 'Waiting for your groups', value: awaiting.length, icon: Hourglass, tone: 'from-accent/25', href: '/hub?tab=incoming' },
           { label: 'Asked of your groups', value: incoming.length, icon: Inbox, tone: 'from-ochre/25', href: '/hub?tab=incoming' },
           { label: 'Asked by your groups', value: outgoing.length, icon: Send, tone: 'from-primary/20', href: '/hub?tab=outgoing' },
           { label: 'Completed collaborations', value: requests.filter((r) => r.requestStatus === 'completed').length, icon: CircleCheck, tone: 'from-success/20', href: '/hub?tab=closed' },
         ].map((s, i) => (
-          <Link key={s.label} href={s.href}>
-            <Card hover className="relative overflow-hidden p-4">
-              <div className="text-xs text-muted">{s.label}</div>
-              <div className="mt-2 font-mono text-3xl leading-none tabular-nums text-ink">{s.value}</div>
-            </Card>
+          <Link key={s.label} href={s.href} className="block px-5 py-4 transition-colors hover:bg-surface-2">
+            <div className="text-[13px] text-muted">{s.label}</div>
+            <div className="mt-2 font-mono text-[28px] leading-8 tabular-nums text-ink">{s.value}</div>
           </Link>
         ))}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4">
           <Tabs active={tab} items={[
             { key: 'incoming', href: '/hub?tab=incoming', label: 'Asked of us', count: incoming.length },
@@ -106,11 +104,11 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
             <Link href={`/messages/${data.lounge.id}`} className="block animate-rise">
               <Card hover className="relative overflow-hidden p-5">
                 <div className="relative flex items-start gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent"><MessagesSquare className="h-5 w-5" /></span>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-surface-2 text-ink-2"><MessagesSquare className="h-5 w-5" /></span>
                   <div className="min-w-0">
                     <div className="font-medium text-ink">{data.lounge.title}</div>
                     <p className="mt-0.5 line-clamp-2 text-xs text-muted">{data.lounge.topic ?? 'Open conversation across all Working Groups.'}</p>
-                    <p className="mt-2 text-xs font-medium text-accent">{data.lounge.messages} message{data.lounge.messages === 1 ? '' : 's'} this week <ArrowRight className="inline h-3 w-3" /></p>
+                    <p className="mt-2 text-xs text-ink-2">{data.lounge.messages} message{data.lounge.messages === 1 ? '' : 's'} this week</p>
                   </div>
                 </div>
               </Card>

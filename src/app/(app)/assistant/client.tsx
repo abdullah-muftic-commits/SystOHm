@@ -38,7 +38,7 @@ function Answer({ text, sources }: { text: string; sources: AssistantReply['sour
 
 function Result({ r }: { r: AssistantReply }) {
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div>
         {r.answer ? (
           <article className="border border-line bg-surface p-5" aria-live="polite">

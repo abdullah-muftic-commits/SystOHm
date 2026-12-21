@@ -86,7 +86,7 @@ export default async function DecisionPage({ params }: { params: Promise<{ id: s
         )}
       </header>
       {x.supersededById && <Notice tone="warning" className="mb-4" title="Superseded">This decision was replaced by <Link href={`/decisions/${x.supersededById}`} className="font-medium underline">{x.supersededByTitle}</Link>.</Notice>}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <Card className="p-6">
             <h2 className="mb-2 flex items-center gap-2 text-xs font-medium text-muted"><Gavel className="h-3.5 w-3.5" />Decision</h2>

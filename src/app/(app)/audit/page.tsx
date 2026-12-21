@@ -97,7 +97,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
               </li>
             ))}
           </ul>
-          {rows.length === 100 && <div className="border-t border-line p-3 text-center"><Link href={qs({ before: String(rows[rows.length - 1].id), verify: undefined })} className="text-sm font-medium text-primary hover:underline">Older entries →</Link></div>}
+          {rows.length === 100 && <div className="border-t border-line p-3 text-center"><Link href={qs({ before: String(rows[rows.length - 1].id), verify: undefined })} className="text-sm font-medium text-primary hover:underline">Older entries</Link></div>}
         </Card>
       )}
     </div>

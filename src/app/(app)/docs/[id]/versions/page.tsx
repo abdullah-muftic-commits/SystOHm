@@ -38,7 +38,7 @@ export default async function Versions({ params, searchParams }: { params: Promi
     <div className="mx-auto max-w-6xl">
       <nav className="mb-3 flex items-center gap-1 text-xs text-muted"><Link href={`/docs/${id}`} className="hover:text-ink">{r.title}</Link><ChevronRight className="h-3 w-3" />Versions</nav>
       <PageHeader title="Version history" subtitle="Every save is kept. Compare any two versions or restore an earlier one — restoring is itself recorded and can be undone." icon={<GitCompareArrows />} />
-      <div className="grid gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <Card className="max-h-[75vh] overflow-y-auto p-2">
           <ol className="space-y-1">
             {versions.map((v) => (

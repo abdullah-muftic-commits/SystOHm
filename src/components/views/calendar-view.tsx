@@ -65,7 +65,7 @@ export async function CalendarView({ u, groupId, base, sp, defaultView = 'month'
       {data.planning.length > 0 && (
         <Card className="border-ochre/40 bg-ochre/5 p-4">
           <p className="mb-2 text-sm font-medium text-ink">Finding a time</p>
-          <div className="flex flex-wrap gap-2">{data.planning.map((m) => <Link key={m.id} href={`/meetings/${m.id}`} className="rounded-lg border border-ochre/40 bg-surface px-3 py-1.5 text-sm hover:shadow-sm">{m.title}<span className="ml-2 text-xs text-ochre">Give your availability →</span></Link>)}</div>
+          <div className="flex flex-wrap gap-2">{data.planning.map((m) => <Link key={m.id} href={`/meetings/${m.id}`} className="rounded-lg border border-ochre/40 bg-surface px-3 py-1.5 text-sm hover:shadow-sm">{m.title}<span className="ml-2 text-xs text-ochre">Give your availability</span></Link>)}</div>
         </Card>
       )}
 

@@ -86,7 +86,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       </form>
 
       {tab === 'network' && data.net ? (
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
           <Card className="overflow-hidden p-2"><NetworkGraph nodes={data.net.nodes} edges={data.net.edges} /></Card>
           <aside className="space-y-4 text-sm">
             <Card className="p-4">
@@ -117,7 +117,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       ) : data.people.length === 0 ? (
         <EmptyState icon={<Users />} title="Nobody matches">Try a broader search or clear the filters.</EmptyState>
       ) : (
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_16rem]">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_16rem]">
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {data.people.map((p, i) => (
               <li key={p.id} className="animate-rise">

@@ -23,7 +23,7 @@ export async function DiscussionsView({ u, groupId }: { u: CurrentUser; groupId:
     return { channels, latest: new Map(latest.map((l) => [l.channelId, l])) };
   });
   const visible = data.channels.filter((c) => c.channelType !== 'dm' && c.channelType !== 'group_dm');
-  if (!visible.length) return <EmptyState icon={<MessagesSquare />} title="No channels yet" action={<Link href="/messages?new=channel" className="text-sm font-medium text-primary">Create a channel →</Link>}>Channels keep group discussions searchable and out of email.</EmptyState>;
+  if (!visible.length) return <EmptyState icon={<MessagesSquare />} title="No channels yet" action={<Link href="/messages?new=channel" className="text-sm font-medium text-primary">Create a channel</Link>}>Channels keep group discussions searchable and out of email.</EmptyState>;
   return (
     <div className="grid gap-3 md:grid-cols-2">
       {visible.map((c, i) => {

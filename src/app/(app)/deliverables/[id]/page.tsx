@@ -69,7 +69,7 @@ export default async function DeliverablePage({ params }: { params: Promise<{ id
           pinned={r.pinned} archived={!!r.archivedAt} deleted={!!r.deletedAt} kind="deliverable" sharing={ctx.sharing} /></div>
       </header>
       {x.isOfficial && x.officialSource && <Notice className="mb-4" title="Official source">{x.officialSource}</Notice>}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <Card className="p-6">
             <div className="flex flex-wrap items-end gap-6">
