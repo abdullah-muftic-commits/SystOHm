@@ -32,9 +32,9 @@ export default async function MilestonePage({ params }: { params: Promise<{ id: 
     <div className="mx-auto max-w-4xl space-y-5">
       <nav className="text-xs text-muted"><Link href="/deliverables" className="hover:text-ink">Work plan</Link></nav>
       <Card className="relative overflow-hidden p-6 animate-rise">
-        <div className="flex flex-wrap items-center gap-2 text-xs">{m.code && <span className="font-mono font-semibold text-muted">{m.code}</span>}<GroupTag code={r.groupCode} color={r.groupColor} />
+        <div className="flex flex-wrap items-center gap-2 text-xs">{m.code && <span className="font-mono font-medium text-muted">{m.code}</span>}<GroupTag code={r.groupCode} color={r.groupColor} />
           {m.achievedAt ? <Badge tone="success"><CircleCheck className="h-3 w-3" />Achieved {fmtDay(m.achievedAt)}</Badge> : <Badge tone={days !== null && days < 0 ? 'danger' : 'info'}>{days !== null && days < 0 ? `${-days} days overdue` : `Due in ${days} days`}</Badge>}</div>
-        <h1 className="mt-2 flex items-center gap-3 font-display text-2xl font-semibold text-ink"><MilestoneIcon className="h-6 w-6 text-accent" />{r.title}</h1>
+        <h1 className="mt-2 flex items-center gap-3 font-display text-2xl text-ink"><MilestoneIcon className="h-6 w-6 text-accent" />{r.title}</h1>
         {r.description && <p className="mt-2 text-ink-2">{r.description}</p>}
         <div className="mt-4"><DefList items={[['Date', fmtDay(m.dueDate)], ['Grant period', m.periodName ?? '—'], ['Deliverable', m.deliverableId ? <Link key="d" href={`/deliverables/${m.deliverableId}`} className="text-primary hover:underline">{m.deliverableTitle}</Link> : '—']]} /></div>
         {r.level >= 3 && <div className="mt-4"><ActionButton action={setMilestoneAchieved.bind(null, id, !m.achievedAt)} variant={m.achievedAt ? 'secondary' : 'primary'}>{m.achievedAt ? 'Reopen' : 'Mark as achieved'}</ActionButton></div>}

@@ -21,7 +21,7 @@ export default async function AdminTemplates() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="font-display text-3xl font-semibold text-ink">Templates</h1>
+        <div><h1 className="font-display text-3xl text-ink">Templates</h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-2">Templates are visible to every member. Archiving a template hides it from “new” menus; items already created from it keep their content.</p></div>
         <NewTemplateButton />
       </div>

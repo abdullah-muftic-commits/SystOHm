@@ -42,7 +42,7 @@ function Result({ r }: { r: AssistantReply }) {
       <div>
         {r.answer ? (
           <article className="border border-line bg-surface p-5" aria-live="polite">
-            <div className="mb-3 flex items-center gap-2 border-b border-line pb-3 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+            <div className="mb-3 flex items-center gap-2 border-b border-line pb-3 font-mono text-[11px] tracking-[0.08em] text-muted">
               <Bot className="h-3.5 w-3.5" />AI-generated draft · check the cited sources
             </div>
             <Answer text={r.answer} sources={r.sources} />
@@ -60,7 +60,7 @@ function Result({ r }: { r: AssistantReply }) {
             {r.sources.map((s) => (
               <li key={s.n} id={`src-${s.n}`} className="row-archival flex gap-3 px-3 py-2 text-sm target:bg-primary-soft">
                 <span className="font-mono text-[11px] text-muted">{s.n}</span>
-                <Link href={s.href} className="min-w-0 flex-1 text-ink hover:underline">{s.title}<span className="block font-mono text-[10px] uppercase tracking-[0.06em] text-muted">{s.kind.replace(/_/g, ' ')}{s.group ? ` · ${s.group}` : ''}</span></Link>
+                <Link href={s.href} className="min-w-0 flex-1 text-ink hover:underline">{s.title}<span className="block font-mono text-[10px] tracking-[0.06em] text-muted">{s.kind.replace(/_/g, ' ')}{s.group ? ` · ${s.group}` : ''}</span></Link>
               </li>
             ))}
           </ol>

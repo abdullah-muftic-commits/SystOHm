@@ -106,19 +106,18 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
         <>
           <Card className="relative mb-6 overflow-hidden p-6 animate-rise">
             <div className="relative">
-              <h2 className="font-display text-xl font-semibold text-ink">In short</h2>
+              <h2 className="font-display text-xl text-ink">In short</h2>
               <p className="mt-1 max-w-3xl text-[15px] leading-relaxed text-ink-2">{parts.length ? `${parts.join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : 'A few small changes.'}
                 {d.tasks.assigned > 0 && <> <Link href="/tasks" className="font-medium text-accent hover:underline">{d.tasks.assigned} new task{d.tasks.assigned === 1 ? ' was' : 's were'} assigned to you.</Link></>}
                 {total(d.questions) > 0 && <> {total(d.questions)} question{total(d.questions) === 1 ? ' is' : 's are'} still waiting for an answer.</>}
               </p>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
-                {[[FileText, total(d.changed), 'documents & files'], [Gavel, total(d.decisions), 'decisions'], [Megaphone, total(d.announcements), 'announcements'], [MessagesSquare, msgCount, 'messages'], [ListChecks, d.tasks.done, 'tasks done']].map(([Icon, n, l], i) => {
-                  const I = Icon as typeof FileText;
-                  return <div key={i} className="rounded-xl bg-surface/70 p-3 backdrop-blur animate-rise" style={{ animationDelay: `${80 + i * 50}ms` }}><I className="h-4 w-4 text-accent" /><div className="mt-1 font-display text-2xl font-semibold tabular-nums text-ink">{n as number}</div><div className="text-[11px] text-muted">{l as string}</div></div>;
+                {[[FileText, total(d.changed), 'Documents and files'], [Gavel, total(d.decisions), 'Decisions'], [Megaphone, total(d.announcements), 'Announcements'], [MessagesSquare, msgCount, 'Messages'], [ListChecks, d.tasks.done, 'Tasks done']].map(([, n, l], i) => {
+                  return <div key={i} className="rounded-xl border border-line bg-surface p-3"><div className="text-xs text-muted">{l as string}</div><div className="mt-2 font-mono text-2xl leading-none tabular-nums text-ink">{n as number}</div></div>;
                 })}
               </div>
             </div>
-            {(more || expanded) && <Link className="mt-4 inline-block text-sm font-semibold text-primary underline" href={'/catch-up?range=' + range + (expanded ? '' : '&show=all')}>{expanded ? 'Show highlights' : 'View all documents, discussions, decisions, questions and announcements →'}</Link>}
+            {(more || expanded) && <Link className="mt-4 inline-block text-sm font-medium text-primary underline" href={'/catch-up?range=' + range + (expanded ? '' : '&show=all')}>{expanded ? 'Show highlights' : 'View all documents, discussions, decisions, questions and announcements →'}</Link>}
           </Card>
 
           <div className="grid gap-5 lg:grid-cols-2">
@@ -176,7 +175,7 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
 
           {groupOrder.length > 0 && (
             <section className="mt-8">
-              <h2 className="mb-3 font-display text-lg font-semibold text-ink">By group</h2>
+              <h2 className="mb-3 font-display text-lg text-ink">By group</h2>
               <div className="grid gap-5 lg:grid-cols-2">
                 {groupOrder.map((k) => {
                   const g = byGroup.get(k)!;

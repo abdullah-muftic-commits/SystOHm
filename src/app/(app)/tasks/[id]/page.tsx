@@ -57,7 +57,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
       <header className="mb-6 animate-rise">
         <div className="flex items-start gap-3">
           <span className="mt-2"><TaskStatusDot id={id} status={t.taskStatus} color={status?.color ?? '#999'} canEdit={canEdit} /></span>
-          <h1 className={`font-display text-2xl font-semibold leading-tight sm:text-3xl ${t.taskStatus === 'completed' ? 'text-muted line-through decoration-2' : 'text-ink'}`}>{r.title}</h1>
+          <h1 className={`font-display text-2xl font-medium leading-tight sm:text-3xl ${t.taskStatus === 'completed' ? 'text-muted line-through decoration-2' : 'text-ink'}`}>{r.title}</h1>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
           <GroupTag code={r.groupCode} color={r.groupColor} />

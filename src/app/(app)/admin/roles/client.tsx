@@ -31,10 +31,10 @@ export function PermissionMatrix({ roles, perms, editable }: { roles: Role[]; pe
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-line">
-              <th className="sticky left-0 z-10 min-w-64 bg-surface px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted">Permission</th>
+              <th className="sticky left-0 z-10 min-w-64 bg-surface px-4 py-3 text-left text-xs font-medium text-muted">Permission</th>
               {roles.map((r) => (
                 <th key={r.id} className={cn('min-w-24 px-2 py-3 text-center align-bottom', dirty.includes(r) && 'bg-ochre-soft/60')}>
-                  <div className="text-xs font-semibold text-ink [writing-mode:vertical-rl] rotate-180 mx-auto max-h-40">{r.name}</div>
+                  <div className="text-xs font-medium text-ink [writing-mode:vertical-rl] rotate-180 mx-auto max-h-40">{r.name}</div>
                   <div className="mt-1 text-[10px] font-normal text-muted">{r.holders} {r.holders === 1 ? 'person' : 'people'}</div>
                 </th>
               ))}
@@ -43,7 +43,7 @@ export function PermissionMatrix({ roles, perms, editable }: { roles: Role[]; pe
           <tbody>
             {groups.map((g) => (
               <Fragment key={g}>
-                {g && <tr className="bg-surface-2/60"><td colSpan={roles.length + 1} className="sticky left-0 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{g}</td></tr>}
+                {g && <tr className="bg-surface-2/60"><td colSpan={roles.length + 1} className="sticky left-0 px-4 py-1.5 text-[11px] font-medium text-muted">{g}</td></tr>}
                 {perms.filter((p) => (p.group ?? '') === g).map((p) => (
                   <tr key={p.key} className="group border-b border-line/60 last:border-0 hover:bg-accent-soft/20">
                     <td className="sticky left-0 z-10 bg-surface px-4 py-2 group-hover:bg-[color-mix(in_oklab,var(--accent-soft)_20%,var(--surface))]">
@@ -56,7 +56,7 @@ export function PermissionMatrix({ roles, perms, editable }: { roles: Role[]; pe
                       return (
                         <td key={r.id} className={cn('px-2 py-2 text-center', dirty.includes(r) && 'bg-ochre-soft/30')}>
                           <button type="button" role="checkbox" aria-checked={on} aria-label={`${r.name}: ${p.label}`} disabled={!editable} onClick={() => toggle(r.id, p.key)}
-                            className={cn('mx-auto grid h-6 w-6 place-items-center rounded-md border transition-all duration-150 disabled:cursor-not-allowed',
+                            className={cn('mx-auto grid h-6 w-6 place-items-center rounded-md border transition-colors duration-150 disabled:cursor-not-allowed',
                               on ? 'border-primary bg-primary text-primary-fg shadow-sm' : 'border-line-strong bg-surface hover:border-primary/60',
                               changed && 'ring-2 ring-ochre ring-offset-1 ring-offset-surface')}>
                             {on && <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 animate-pop" aria-hidden><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
@@ -72,7 +72,7 @@ export function PermissionMatrix({ roles, perms, editable }: { roles: Role[]; pe
         </table>
       </div>
       {editable && (
-        <div className={cn('sticky bottom-4 z-20 mt-4 flex items-center gap-3 rounded-2xl border border-ochre/40 bg-surface/95 px-4 py-3 shadow-lift backdrop-blur transition-all duration-300', dirty.length ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0')}>
+        <div className={cn('sticky bottom-4 z-20 mt-4 flex items-center gap-3 rounded-2xl border border-ochre/40 bg-surface/95 px-4 py-3 shadow-lift backdrop-blur transition-[opacity,transform] duration-300', dirty.length ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0')}>
           <span className="text-sm text-ink">Unsaved changes in <strong>{dirty.map((r) => r.name).join(', ')}</strong>. Changes take effect for everyone holding these roles.</span>
           <button className={btn('ghost', 'sm', 'ml-auto')} onClick={() => setState(initial)}><Undo2 className="h-3.5 w-3.5" />Discard</button>
           <button className={btn('primary', 'sm')} onClick={save} disabled={pending}><Save className="h-3.5 w-3.5" />{pending ? 'Saving…' : 'Save changes'}</button>

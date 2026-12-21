@@ -67,8 +67,8 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
         <div className="flex flex-col gap-5 md:flex-row md:items-start">
           {m.startsAt && (
             <div className="flex w-20 shrink-0 flex-col items-center overflow-hidden rounded-2xl border border-line bg-bg text-center shadow-sm">
-              <span className="w-full py-1 text-[11px] font-bold uppercase tracking-wider text-white" style={{ background: r.groupColor ? `color-mix(in oklab, ${r.groupColor} 70%, black)` : 'var(--accent)' }}>{fmtDateTime(m.startsAt, tz, 'MMM')}</span>
-              <span className="pt-1 font-display text-3xl font-semibold text-ink">{fmtDateTime(m.startsAt, tz, 'd')}</span>
+              <span className="w-full py-1 text-[11px] font-medium text-white" style={{ background: r.groupColor ? `color-mix(in oklab, ${r.groupColor} 70%, black)` : 'var(--accent)' }}>{fmtDateTime(m.startsAt, tz, 'MMM')}</span>
+              <span className="pt-1 font-display text-3xl text-ink">{fmtDateTime(m.startsAt, tz, 'd')}</span>
               <span className="pb-1.5 text-[11px] text-muted">{fmtDateTime(m.startsAt, tz, 'EEE')}</span>
             </div>
           )}
@@ -79,7 +79,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
               {m.meetingStatus === 'cancelled' && <Badge tone="danger">Cancelled</Badge>}
               {m.meetingStatus === 'held' && <Badge tone="success">Held</Badge>}
             </div>
-            <h1 className={cn('mt-2 font-display text-2xl font-semibold leading-tight text-ink sm:text-3xl', m.meetingStatus === 'cancelled' && 'line-through decoration-2 opacity-70')}>{r.title}</h1>
+            <h1 className={cn('mt-2 font-display text-2xl leading-tight text-ink sm:text-3xl', m.meetingStatus === 'cancelled' && 'line-through decoration-2 opacity-70')}>{r.title}</h1>
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-ink-2">
               {m.startsAt ? <span className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-muted" />{m.allDay ? fmtDay(m.startsAt) : `${fmtDateTime(m.startsAt, tz, 'EEEE d MMMM, HH:mm')}${m.endsAt ? '–' + fmtDateTime(m.endsAt, tz, 'HH:mm') : ''}`} <span className="text-xs text-muted">({tz.replace('_', ' ')}{tz !== m.timezone && ` · organised in ${m.timezone.replace('_', ' ')}`})</span></span>
                 : <span className="flex items-center gap-1.5 text-ochre"><Clock className="h-4 w-4" />Time not decided yet</span>}

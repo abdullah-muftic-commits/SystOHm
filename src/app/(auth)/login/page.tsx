@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     : [];
   return (
     <div>
-      <h1 className="font-display text-3xl font-semibold">Welcome back</h1>
+      <h1 className="font-display text-3xl">Welcome back</h1>
       <p className="mt-2 text-sm text-muted">Sign in to {s.branding.platformName}. Membership is by invitation.</p>
       {sp.error && <p className="mt-4 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{sp.error === 'link' ? 'That sign-in link is invalid or has expired. Request a new one below.' : 'Please sign in again.'}</p>}
       <LoginForms next={sp.next ?? '/'} />

@@ -77,7 +77,7 @@ const FrameNode = memo(function FrameNode({ data, selected }: NodeProps<Node<Map
     <>
       <NodeResizer isVisible={selected} minWidth={160} minHeight={100} color={c} />
       <div className="h-full w-full rounded-2xl border-2 border-dashed p-3" style={{ borderColor: `color-mix(in oklab, ${c} 55%, transparent)`, background: `color-mix(in oklab, ${c} 7%, transparent)` }}>
-        <div className="text-[13px] font-semibold" style={{ color: c }}>{data.label}</div>
+        <div className="text-[13px] font-medium" style={{ color: c }}>{data.label}</div>
       </div>
     </>
   );
@@ -321,7 +321,7 @@ function Inner({ ydoc, provider, ...p }: Props & { ydoc: Y.Doc; provider: Hocusp
         )}
         {(selNode || selEdge) && (
           <aside className="absolute right-3 top-3 z-10 w-72 rounded-2xl border border-line bg-surface/95 p-4 shadow-xl backdrop-blur animate-[slide-in-right_0.2s_ease-out]" aria-label="Selected item">
-            <div className="mb-3 flex items-center justify-between"><span className="text-xs font-semibold uppercase tracking-wider text-muted">{selNode ? selNode.type : 'Link'}</span>
+            <div className="mb-3 flex items-center justify-between"><span className="text-xs font-medium text-muted">{selNode ? selNode.type : 'Link'}</span>
               <button onClick={() => setSel(null)} className="rounded p-1 text-muted hover:bg-surface-2" aria-label="Close"><X className="h-4 w-4" /></button></div>
             {selNode && <NodeInspector key={selNode.id} node={selNode} editable={editable} onChange={(d) => patchNode(selNode.id, { data: d } as Partial<MapNode>)} onDelete={() => { tx(() => { yNodes.delete(selNode.id); for (const [eid, e] of yEdges) if (e.source === selNode.id || e.target === selNode.id) yEdges.delete(eid); }); setSel(null); }} />}
             {selEdge && <EdgeInspector key={selEdge.id} edge={selEdge} editable={editable} onChange={(d) => patchEdge(selEdge.id, d)} onReverse={() => patchEdge(selEdge.id, {}, { source: selEdge.target, target: selEdge.source, sourceHandle: selEdge.targetHandle, targetHandle: selEdge.sourceHandle })} onDelete={() => { tx(() => yEdges.delete(selEdge.id)); setSel(null); }} />}

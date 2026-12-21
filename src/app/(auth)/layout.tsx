@@ -13,7 +13,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <span className="ml-auto border border-white/25 px-1.5 py-0.5 font-mono text-[11px] tracking-[0.08em] text-white/80">CA25122</span>
         </div>
         <div className="relative max-w-md animate-rise">
-          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-white/55">COST Action · One Health</p>
+          <p className="font-mono text-[11px] text-white/55">COST Action · One Health</p>
           <p className="mt-3 font-display text-4xl leading-tight">Humans, animals and environments are connected. So is our work.</p>
           <p className="mt-5 leading-relaxed text-white/70">The shared workspace of {s.branding.actionName}: discussions, documents, decisions and deliverables — in one calm place, for the four years of the Action and beyond.</p>
           <ul className="mt-6 flex flex-wrap gap-1.5 text-xs" aria-label="One Health domains">

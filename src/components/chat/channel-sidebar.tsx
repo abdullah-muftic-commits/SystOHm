@@ -32,7 +32,7 @@ export function ChannelSidebar({ channels, groups, openNew }: { channels: Sideba
   return (
     <nav className="flex h-full min-h-0 flex-col" aria-label="Conversations">
       <div className="flex items-center gap-2 px-3 pb-2 pt-3">
-        <h1 className="font-display text-lg font-semibold text-ink">Messages</h1>
+        <h1 className="font-display text-lg text-ink">Messages</h1>
         <div className="ml-auto flex gap-1">
           <NewDirect initialOpen={openNew === 'dm'} />
           <NewChannel groups={groups} initialOpen={openNew === 'channel'} />
@@ -61,7 +61,7 @@ export function ChannelSidebar({ channels, groups, openNew }: { channels: Sideba
 }
 
 function Section({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
-  return <div className="mt-3"><div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">{title}</div><ul className="space-y-px">{children}</ul></div>;
+  return <div className="mt-3"><div className="px-2 pb-1 text-[11px] font-medium text-muted">{title}</div><ul className="space-y-px">{children}</ul></div>;
 }
 
 function Row({ c, active }: { c: SidebarChannel; active: boolean }) {
@@ -73,12 +73,12 @@ function Row({ c, active }: { c: SidebarChannel; active: boolean }) {
     <li>
       <Link href={`/messages/${c.id}`} aria-current={active ? 'page' : undefined}
         className={cn('group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors', active ? 'bg-primary-soft text-ink' : 'text-ink-2 hover:bg-surface-2', c.archived && 'opacity-60')}>
-        {isDm ? (c.dmPeople?.length === 1 ? <Avatar id={c.dmPeople[0].id} name={c.dmPeople[0].name} size={20} /> : <span className="grid h-5 w-5 place-items-center rounded-md bg-surface-3 text-[10px] font-semibold text-muted">{(c.dmPeople?.length ?? 0) + 1}</span>)
+        {isDm ? (c.dmPeople?.length === 1 ? <Avatar id={c.dmPeople[0].id} name={c.dmPeople[0].name} size={20} /> : <span className="grid h-5 w-5 place-items-center rounded-md bg-surface-3 text-[10px] font-medium text-muted">{(c.dmPeople?.length ?? 0) + 1}</span>)
           : <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-primary' : 'text-muted')} />}
-        <span className={cn('min-w-0 flex-1 truncate', bold && 'font-semibold text-ink')}>{label}</span>
+        <span className={cn('min-w-0 flex-1 truncate', bold && 'font-medium text-ink')}>{label}</span>
         {c.muted && <BellOff className="h-3 w-3 text-muted" aria-label="Muted" />}
-        {c.mentions > 0 ? <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-white animate-pop" aria-label={`${c.mentions} mentions`}>@{c.mentions}</span>
-          : bold ? <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-fg" aria-label={`${c.unread} unread`}>{c.unread > 99 ? '99+' : c.unread}</span> : null}
+        {c.mentions > 0 ? <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-medium text-white animate-pop" aria-label={`${c.mentions} mentions`}>@{c.mentions}</span>
+          : bold ? <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-fg" aria-label={`${c.unread} unread`}>{c.unread > 99 ? '99+' : c.unread}</span> : null}
       </Link>
     </li>
   );

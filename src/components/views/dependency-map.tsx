@@ -116,7 +116,7 @@ export function DependencyMap({ groups, items, links, requests }: { groups: DMGr
             ))}
           </defs>
           {(['Working groups', 'Projects', 'Deliverables'] as const).map((t, i) => (
-            <text key={t} x={[LANE_X.group, LANE_X.project, LANE_X.deliverable][i]} y={30} className="fill-[var(--muted)] text-[11px] font-semibold uppercase tracking-[0.12em]">{t}</text>
+            <text key={t} x={[LANE_X.group, LANE_X.project, LANE_X.deliverable][i]} y={30} className="fill-[var(--muted)] text-[11px] font-medium">{t}</text>
           ))}
           <g>
             {visible.map((e, i) => {

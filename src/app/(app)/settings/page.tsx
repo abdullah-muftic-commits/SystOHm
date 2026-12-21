@@ -62,7 +62,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
             </div>
           </Card>
           <Card className="p-6">
-            <h2 className="font-semibold">Optional details and who can see them</h2>
+            <h2 className="font-medium">Optional details and who can see them</h2>
             <p className="mt-1 text-sm text-muted">Guests and external collaborators never see the member directory.</p>
             <div className="mt-4 space-y-4">
               <div className="flex flex-wrap items-end gap-3"><Field label="Email address" className="flex-1"><Input value={u.email} disabled /></Field><VisSel f="email" /></div>

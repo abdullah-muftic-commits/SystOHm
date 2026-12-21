@@ -45,15 +45,15 @@ export default async function WgOverview({ params }: { params: Promise<{ slug: s
   const hiddenSet = new Set((g.settings as { hiddenSections?: string[] }).hiddenSections ?? []);
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      <div className="min-w-0 space-y-5 stagger">
+      <div className="min-w-0 space-y-5">
         {(g.settings as { welcome?: string | null }).welcome && (
           <Card className="relative overflow-hidden p-5" style={{ borderLeft: `3px solid ${g.color}` }}>
-            <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: `color-mix(in oklab, ${g.color} 45%, var(--text))` }}>From the group leaders</div>
+            <div className="text-[11px] font-medium" style={{ color: `color-mix(in oklab, ${g.color} 45%, var(--text))` }}>From the group leaders</div>
             <p className="mt-1.5 whitespace-pre-wrap text-[15px] leading-relaxed text-ink">{(g.settings as { welcome?: string }).welcome}</p>
           </Card>
         )}
         <Card className="p-6">
-          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.12em] text-muted"><Target className="h-4 w-4" />Purpose</h2>
+          <h2 className="flex items-center gap-2 text-sm font-medium text-muted"><Target className="h-4 w-4" />Purpose</h2>
           <p className="mt-3 font-display text-lg leading-relaxed text-ink">{g.description ?? 'No description yet.'}</p>
           {g.objectives && <div className="mt-4 rounded-xl bg-surface-2/60 p-4 text-sm leading-relaxed text-ink-2 whitespace-pre-wrap"><b className="text-ink">Objectives. </b>{g.objectives}</div>}
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -97,7 +97,7 @@ export default async function WgOverview({ params }: { params: Promise<{ slug: s
           <div className="px-2 pb-3"><ActivityFeed items={d.activity} tz={u.timezone} /></div>
         </Card>)}
       </div>
-      <div className="min-w-0 space-y-5 stagger">
+      <div className="min-w-0 space-y-5">
         <Card>
           <CardHeader title="Leadership" icon={<Users />} action={<Link href={`/wg/${g.slug}/members`} className="text-xs text-primary hover:underline">Members →</Link>} />
           <ul className="space-y-1 px-3 pb-3">

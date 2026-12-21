@@ -47,7 +47,7 @@ export default async function AdminHistory({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="font-display text-3xl font-semibold text-ink">Change history</h1>
+        <div><h1 className="font-display text-3xl text-ink">Change history</h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-2">Every configuration change with who made it, when, and the previous value. Restoring saves the chosen value again, so the restore is itself recorded and can be undone. Changes to content (documents, tasks, groups, roles) are in the <Link href="/audit" className="text-primary hover:underline">audit trail</Link>.</p></div>
         <form className="flex gap-2">
           <Select name="key" defaultValue={key ?? ''} aria-label="Setting" className="w-auto"><option value="">All settings</option>{Object.keys(SETTING_DEFAULTS).map((k) => <option key={k} value={k}>{LABEL[k] ?? k}</option>)}</Select>
@@ -59,7 +59,7 @@ export default async function AdminHistory({ searchParams }: { searchParams: Pro
           {list.map((h, i) => {
             const changes = h.newValue === null ? [{ path: '(value)', from: 'custom value', to: 'default' }] : diff(h.oldValue ?? (SETTING_DEFAULTS as Record<string, unknown>)[h.key], h.newValue);
             return (
-              <li key={h.id} className="relative flex gap-3 animate-rise" style={{ animationDelay: `${Math.min(i, 10) * 30}ms` }}>
+              <li key={h.id} className="relative flex gap-3">
                 <div className="relative z-10 mt-3"><Avatar name={h.byName ?? "System"} id={h.byId ?? undefined} size={38} ring /></div>
                 <Card className="min-w-0 flex-1 p-4">
                   <div className="flex flex-wrap items-center gap-2">

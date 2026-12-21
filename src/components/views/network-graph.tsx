@@ -146,9 +146,9 @@ export function NetworkGraph({ nodes, edges, height = 620 }: { nodes: NetNode[];
                 onPointerDown={(e) => { e.stopPropagation(); drag.current = { id: n.id, sx: e.clientX, sy: e.clientY, moved: false }; p.fixed = true; (svgRef.current as Element).setPointerCapture(e.pointerId); }}>
                 {n.type === 'group' ? (
                   <>
-                    <circle r={r + 6} fill={n.color} opacity={hover === n.id ? 0.25 : 0.12} className="transition-all" />
+                    <circle r={r + 6} fill={n.color} opacity={hover === n.id ? 0.25 : 0.12} className="transition-opacity" />
                     <circle r={r} fill={n.color} filter="url(#nshadow)" />
-                    <text textAnchor="middle" dy="0.35em" className="pointer-events-none fill-white text-[13px] font-semibold">{n.label}</text>
+                    <text textAnchor="middle" dy="0.35em" className="pointer-events-none fill-white text-[13px] font-medium">{n.label}</text>
                   </>
                 ) : (
                   <>

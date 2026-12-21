@@ -46,7 +46,7 @@ export default async function MapsPage({ searchParams }: { searchParams: Promise
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {maps.map((m, i) => (
-            <li key={m.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 12) * 35}ms` }}>
+            <li key={m.id} className="animate-rise">
               <Link href={`/maps/${m.id}`} className="group block h-full">
                 <Card hover className="flex h-full flex-col overflow-hidden">
                   <div className="relative h-44 overflow-hidden border-b border-line bg-surface-2">

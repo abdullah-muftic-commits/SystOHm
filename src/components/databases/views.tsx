@@ -137,7 +137,7 @@ export function TableView({ ctx, records, groups }: { ctx: DbCtx; records: DbRec
       {shown.map((f) => {
         if (f.type !== 'number' || f.numberFormat === 'raw') return <div role="cell" key={f.id} style={{ width: w(f) }} className="shrink-0" />;
         const nums = list.map((r) => r.values[f.id]).filter((v): v is number => typeof v === 'number');
-        return <div role="cell" key={f.id} style={{ width: w(f) }} className="shrink-0 px-2 py-1.5 text-right tabular-nums">{nums.length ? <><span className="mr-1 text-[10px] uppercase tracking-wide">Sum</span>{nums.reduce((a, b) => a + b, 0).toLocaleString('en-GB', { maximumFractionDigits: 2 })}</> : null}</div>;
+        return <div role="cell" key={f.id} style={{ width: w(f) }} className="shrink-0 px-2 py-1.5 text-right tabular-nums">{nums.length ? <><span className="mr-1 text-[10px]">Sum</span>{nums.reduce((a, b) => a + b, 0).toLocaleString('en-GB', { maximumFractionDigits: 2 })}</> : null}</div>;
       })}
     </div>
   );
@@ -234,14 +234,14 @@ export function CalendarView({ ctx, records, dateField }: { ctx: DbCtx; records:
   return (
     <div className="rounded-xl border border-line bg-surface">
       <div className="flex items-center gap-2 border-b border-line px-3 py-2">
-        <h3 className="font-display text-base font-semibold text-ink">{label}</h3>
+        <h3 className="font-display text-base text-ink">{label}</h3>
         <div className="ml-auto flex items-center gap-1">
           <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => go(-1)} aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></button>
           <button type="button" className={btn('secondary', 'xs')} onClick={() => { const d = new Date(); setMonth({ y: d.getFullYear(), m: d.getMonth() }); }}>Today</button>
           <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => go(1)} aria-label="Next month"><ChevronRight className="h-4 w-4" /></button>
         </div>
       </div>
-      <div className="grid grid-cols-7 border-b border-line text-center text-[11px] font-medium uppercase tracking-wide text-muted">{WEEKDAYS.map((d) => <div key={d} className="py-1.5">{d}</div>)}</div>
+      <div className="grid grid-cols-7 border-b border-line text-center text-[11px] font-medium text-muted">{WEEKDAYS.map((d) => <div key={d} className="py-1.5">{d}</div>)}</div>
       <div className="grid grid-cols-7" role="grid" aria-label={`${label} calendar`}>
         {days.map((n) => {
           const list = onDay(n); const inMonth = new Date(n * DAY).getUTCMonth() === month.m; const max = expanded === n ? 99 : 3;
@@ -255,7 +255,7 @@ export function CalendarView({ ctx, records, dateField }: { ctx: DbCtx; records:
               }}
               className={cn('group/day relative min-h-28 border-b border-r border-line/70 p-1.5 [&:nth-child(7n)]:border-r-0', !inMonth && 'bg-surface-2/40', overDay === n && 'bg-primary/5')}>
               <div className="flex items-center justify-between">
-                <span className={cn('grid h-6 min-w-6 place-items-center rounded-full px-1 text-xs tabular-nums', n === t ? 'bg-primary font-semibold text-primary-fg' : inMonth ? 'text-ink-2' : 'text-muted/70')}>{new Date(n * DAY).getUTCDate()}</span>
+                <span className={cn('grid h-6 min-w-6 place-items-center rounded-full px-1 text-xs tabular-nums', n === t ? 'bg-primary font-medium text-primary-fg' : inMonth ? 'text-ink-2' : 'text-muted/70')}>{new Date(n * DAY).getUTCDate()}</span>
                 {ctx.editable && <button type="button" onClick={() => ctx.create({ [dateField.id]: { start: dayStr(n) } })} aria-label={`New record on ${dayStr(n)}`} className="rounded p-0.5 text-muted opacity-0 hover:bg-surface-2 hover:text-ink focus:opacity-100 group-hover/day:opacity-100"><Plus className="h-3.5 w-3.5" /></button>}
               </div>
               <ul className="mt-1 space-y-1">
@@ -300,11 +300,11 @@ export function GalleryView({ ctx, records }: { ctx: DbCtx; records: DbRecord[] 
               {fileId
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={`/api/files/${fileId}/download?inline=1`} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500" />
-                : <span className="absolute bottom-2 left-3 font-display text-3xl font-semibold text-ink/25">{titleOf(r).slice(0, 1).toUpperCase()}</span>}
+                : <span className="absolute bottom-2 left-3 font-display text-3xl text-ink/25">{titleOf(r).slice(0, 1).toUpperCase()}</span>}
               {sel && <span className="absolute right-2 top-2"><Chip label={sel.label} color={sel.color} /></span>}
             </div>
             <div className="p-3">
-              <div className="line-clamp-2 text-sm font-semibold text-ink">{titleOf(r)}</div>
+              <div className="line-clamp-2 text-sm font-medium text-ink">{titleOf(r)}</div>
               <div className="mt-2 flex flex-col gap-1.5 text-xs">
                 {others.slice(0, 5).map((f) => { const v = valueOf(f, r, ctx.fields); if (v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)) return null; return <div key={f.id} className="flex min-w-0 items-center gap-1.5 overflow-hidden"><span className="shrink-0 text-muted">{f.name}</span><span className="min-w-0 truncate"><ValueView f={f} r={r} fields={ctx.fields} lk={ctx.lk} compact inert /></span></div>; })}
               </div>

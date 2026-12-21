@@ -48,12 +48,12 @@ export async function CalendarView({ u, groupId, base, sp, defaultView = 'month'
           {[['month', 'Month'], ['list', 'Upcoming']].map(([k, l]) => <ViewLink section="calendar" value={k} userId={u.id} key={k} href={qs({ view: k })} className={cn('rounded-lg px-3 py-1', view === k ? 'bg-primary-soft font-medium text-primary' : 'text-muted hover:text-ink')}>{l}</ViewLink>)}
         </div>
         {!groupId && <div className="flex flex-wrap rounded-xl border border-line bg-surface p-1 text-sm">
-          {[['', 'Everything I can see'], ['mine', 'Only mine']].map(([k, l]) => <Link key={k} href={qs({ scope: k || undefined })} className={cn('rounded-lg px-3 py-1', (sp.scope ?? '') === k ? 'bg-accent-soft font-medium text-accent' : 'text-muted hover:text-ink')}>{l}</Link>)}
+          {[['', 'Everything I can see'], ['mine', 'Only mine']].map(([k, l]) => <Link key={k} href={qs({ scope: k || undefined })} className={cn('rounded-lg px-3 py-1', (sp.scope ?? '') === k ? 'bg-primary-soft font-medium text-primary' : 'text-muted hover:text-ink')}>{l}</Link>)}
         </div>}
         {view === 'month' && (
           <div className="flex items-center gap-1">
             <Link href={qs({ month: ym(prev) })} className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></Link>
-            <h2 className="min-w-36 text-center font-display text-lg font-semibold text-ink">{m0.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</h2>
+            <h2 className="min-w-36 text-center font-display text-lg text-ink">{m0.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</h2>
             <Link href={qs({ month: ym(next) })} className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Next month"><ChevronRight className="h-4 w-4" /></Link>
             <Link href={qs({ month: undefined })} className="ml-1 rounded-lg border border-line px-2 py-1 text-xs text-muted hover:text-ink">Today</Link>
           </div>
@@ -71,7 +71,7 @@ export async function CalendarView({ u, groupId, base, sp, defaultView = 'month'
 
       {view === 'month' ? (
         <Card className="overflow-hidden">
-          <div className="grid grid-cols-7 border-b border-line bg-surface-2/60 text-center text-[11px] font-medium uppercase tracking-wider text-muted">
+          <div className="grid grid-cols-7 border-b border-line bg-surface-2/60 text-center text-[11px] font-medium text-muted">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d} className="py-2">{d}</div>)}
           </div>
           <div className="grid grid-cols-7">
@@ -83,7 +83,7 @@ export async function CalendarView({ u, groupId, base, sp, defaultView = 'month'
               return (
                 <div key={k} className={cn('group relative min-h-28 border-b border-r border-line p-1.5 [&:nth-child(7n)]:border-r-0', !inMonth && 'bg-surface-2/40', k === today && 'bg-primary-soft/40')}>
                   <div className="mb-1 flex items-center justify-between">
-                    <span className={cn('grid h-6 w-6 place-items-center rounded-full text-xs', k === today ? 'bg-accent font-semibold text-white' : inMonth ? 'text-ink' : 'text-muted')}>{d.getUTCDate()}</span>
+                    <span className={cn('grid h-6 w-6 place-items-center rounded-full text-xs', k === today ? 'bg-accent font-medium text-white' : inMonth ? 'text-ink' : 'text-muted')}>{d.getUTCDate()}</span>
                     {groups.length > 0 && <Link href={qs({ new: '1', date: k })} className="hidden rounded px-1 text-xs text-muted hover:text-primary group-hover:block" aria-label={`New meeting on ${k}`}>+</Link>}
                   </div>
                   <ul className="space-y-0.5">

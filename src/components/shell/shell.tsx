@@ -152,7 +152,7 @@ export function Shell({ children, user, branding, navigation, modules, archival,
             )}
             {more.length > 0 && (
               <details className="group/more mt-5 border-t border-line pt-3" open={more.some(n => isActive(n.href)) || counts.requests > 0}>
-                <summary className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-2 text-sm font-semibold hover:bg-surface-2">
+                <summary className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-2 text-sm font-medium hover:bg-surface-2">
                   More tools <ChevronDown className="h-4 w-4 group-open/more:rotate-180" />
                 </summary>
                 <ul>{more.map(navItem)}</ul>
@@ -208,11 +208,11 @@ export function Shell({ children, user, branding, navigation, modules, archival,
               </span>
             </div>
           </div>
-          <button aria-label="Search or jump to" onClick={() => setPalette(true)}
+          <button aria-keyshortcuts="Control+K" onClick={() => setPalette(true)}
             className="group flex h-9 w-9 rounded-lg shrink-0 items-center justify-center gap-2 border border-line bg-surface text-sm text-muted transition-colors duration-200 hover:border-line-strong hover:text-ink sm:w-56 sm:justify-start sm:px-2.5">
-            <Search className="h-4 w-4" />
-            <span className="hidden min-w-0 flex-1 truncate whitespace-nowrap text-left sm:inline">Search<span className="hidden 2xl:inline"> or jump to</span>…</span>
-            <span className="hidden gap-1 sm:flex"><Kbd>Ctrl</Kbd><Kbd>K</Kbd></span>
+            <Search className="h-4 w-4" aria-hidden />
+            <span className="sr-only min-w-0 flex-1 truncate whitespace-nowrap text-left sm:not-sr-only">Search<span className="hidden 2xl:inline"> or jump to</span>…</span>
+            <span aria-hidden className="hidden gap-1 sm:flex"><Kbd>Ctrl</Kbd><Kbd>K</Kbd></span>
           </button>
           <div className="flex shrink-0 items-center gap-1.5">
             <a href={ACTION.url} target="_blank" rel="noopener noreferrer" title="The Memorandum of Understanding is published on the official COST Action page"
@@ -237,12 +237,12 @@ export function Shell({ children, user, branding, navigation, modules, archival,
             )}
             <Link href="/inbox" className="relative p-2 text-ink-2 transition-colors hover:bg-surface-2">
               <Bell className="h-[18px] w-[18px]" aria-hidden /><span className="sr-only">Notifications</span>
-              {counts.notifications > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center bg-accent px-1 font-mono text-[10px] font-semibold text-white animate-pop">{counts.notifications > 99 ? '99+' : counts.notifications}<span className="sr-only"> unread</span></span>}
+              {counts.notifications > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center bg-accent px-1 font-mono text-[10px] font-medium text-white animate-pop">{counts.notifications > 99 ? '99+' : counts.notifications}<span className="sr-only"> unread</span></span>}
             </Link>
             {demoMode && user.isDemo && <DemoSwitcher currentId={user.id} />}
             <Menu trigger={<button className="rounded-full p-0.5 transition hover:ring-2 hover:ring-line" aria-label={`Account menu, ${user.name}`}><Avatar id={user.id} name={user.name} size={30} decorative /></button>}>
               <div className="px-2.5 pb-2 pt-1.5">
-                <div className="text-sm font-semibold text-ink">{user.name}</div>
+                <div className="text-sm font-medium text-ink">{user.name}</div>
                 <div className="truncate text-xs text-muted">{user.email}</div>
               </div>
               <MenuSeparator />
@@ -295,7 +295,7 @@ function NavItem({ href, label, icon: Icon, active, count }: { href: string; lab
         <span aria-hidden className={cn('absolute inset-y-1 left-0 w-[3px] bg-primary transition-transform duration-200', active ? 'scale-y-100' : 'scale-y-0')} />
         <Icon className={cn('h-4 w-4 shrink-0 transition-colors', active ? 'text-primary' : 'text-muted group-hover:text-ink-2')} />
         <span className="flex-1 truncate">{label}</span>
-        {count ? <span className="bg-accent px-1.5 font-mono text-[10px] font-semibold leading-4 text-white">{count}</span> : null}
+        {count ? <span className="bg-accent px-1.5 font-mono text-[10px] font-medium leading-4 text-white">{count}</span> : null}
       </Link>
     </li>
   );

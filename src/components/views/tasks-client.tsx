@@ -50,14 +50,14 @@ export function TaskBoard({ tasks, statuses }: { tasks: TaskRow[]; statuses: Sta
             onDrop={(e) => { e.preventDefault(); drop(s.key, null); }}>
             <header className="flex items-center gap-2 px-3 pb-2 pt-3">
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />
-              <h3 className="text-sm font-semibold text-ink">{s.label}</h3>
+              <h3 className="text-sm font-medium text-ink">{s.label}</h3>
               <span className="ml-auto rounded-full bg-surface px-2 text-xs text-muted">{col.length}</span>
             </header>
             <div className="flex min-h-24 flex-1 flex-col gap-2 px-2 pb-2">
               {col.map((t) => (
                 <article key={t.id} draggable={t.level >= 3} onDragStart={(e) => { setDragId(t.id); e.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => { setDragId(null); setOver(null); }}
                   onDragOver={(e) => { if (dragId && dragId !== t.id) e.preventDefault(); }} onDrop={(e) => { e.preventDefault(); e.stopPropagation(); drop(s.key, t.id); }}
-                  className={cn('group rounded-xl border border-line bg-surface p-3 shadow-[0_1px_0_rgb(0_0_0/0.03)] transition-all duration-200 hover:shadow-md animate-fade-in', dragId === t.id && 'rotate-1 opacity-50')}
+                  className={cn('group rounded-xl border border-line bg-surface p-3 shadow-[0_1px_0_rgb(0_0_0/0.03)] transition-colors duration-150 hover:border-line-strong', dragId === t.id && 'rotate-1 opacity-50')}
                   style={{ borderLeft: `3px solid ${s.color}` }}>
                   <div className="flex items-start gap-1.5">
                     {t.level >= 3 && <GripVertical className="mt-0.5 h-3.5 w-3.5 shrink-0 cursor-grab text-muted/50 opacity-0 transition group-hover:opacity-100" aria-hidden />}
@@ -100,7 +100,7 @@ export function TaskStatusDot({ id, status, color, canEdit }: { id: string; stat
   return (
     <button type="button" disabled={!canEdit} aria-label={done ? 'Mark as not completed' : 'Mark as completed'}
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); const nd = !done; setDone(nd); start(async () => { const r = await setTaskStatus(id, nd ? 'completed' : 'in_progress'); if (!r.ok) { setDone(!nd); toast('error', r.error); } router.refresh(); }); }}
-      className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all', done ? 'scale-105 border-success bg-success text-white' : 'hover:bg-surface-2')}
+      className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-[background-color,border-color,transform]', done ? 'scale-105 border-success bg-success text-white' : 'hover:bg-surface-2')}
       style={done ? undefined : { borderColor: color }}>
       {done && <Check className="h-3 w-3 animate-pop" strokeWidth={3} />}
     </button>

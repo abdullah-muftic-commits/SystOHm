@@ -13,12 +13,12 @@ export function DocTitle({ id, title, canEdit }: { id: string; title: string; ca
   const [, start] = useTransition();
   const toast = useToast();
   const router = useRouter();
-  if (!canEdit) return <h1 className="font-display text-2xl font-semibold leading-tight text-ink sm:text-3xl">{title}</h1>;
+  if (!canEdit) return <h1 className="font-display text-2xl leading-tight text-ink sm:text-3xl">{title}</h1>;
   return (
     <input value={v} onChange={(e) => setV(e.target.value)} aria-label="Document title"
       onBlur={() => { if (v.trim() && v !== title) start(async () => { const r = await renameResource(id, v); if (!r.ok) { toast('error', r.error); setV(title); } else router.refresh(); }); }}
       onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
-      className="w-full rounded-lg bg-transparent font-display text-2xl font-semibold leading-tight text-ink outline-none transition hover:bg-surface-2/60 focus:bg-surface focus:ring-3 focus:ring-primary/15 sm:text-3xl" />
+      className="w-full rounded-lg bg-transparent font-display text-2xl leading-tight text-ink outline-none transition hover:bg-surface-2/60 focus:bg-surface focus:ring-3 focus:ring-primary/15 sm:text-3xl" />
   );
 }
 

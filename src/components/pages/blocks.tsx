@@ -26,7 +26,7 @@ export function spanClass(w: number) {
 function Panel({ icon, title, action, children, className }: { icon: React.ReactNode; title: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section className={cn('flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-soft', className)}>
-      <header className="flex items-center gap-2 px-4 pb-1 pt-3.5 text-sm font-semibold text-ink"><span className="text-muted [&_svg]:h-4 [&_svg]:w-4">{icon}</span>{title}<span className="ml-auto text-xs font-normal">{action}</span></header>
+      <header className="flex items-center gap-2 px-4 pb-1 pt-3.5 text-sm font-medium text-ink"><span className="text-muted [&_svg]:h-4 [&_svg]:w-4">{icon}</span>{title}<span className="ml-auto text-xs font-normal">{action}</span></header>
       <div className="min-h-0 flex-1 px-2 pb-3">{children}</div>
     </section>
   );
@@ -40,7 +40,7 @@ export async function PageBlock({ b, u, pageId, groupId, groups }: { b: Block; u
     case 'heading': {
       const p = P as BlockProps['heading'];
       const Tag = (`h${p.level + 1}`) as 'h2' | 'h3' | 'h4';
-      return <Tag className={cn('font-display font-semibold text-ink', p.level === 1 ? 'mt-4 text-3xl' : p.level === 2 ? 'mt-3 text-2xl' : 'mt-2 text-lg')} style={style}>{p.text}</Tag>;
+      return <Tag className={cn('font-display text-ink', p.level === 1 ? 'mt-4 text-3xl' : p.level === 2 ? 'mt-3 text-2xl' : 'mt-2 text-lg')} style={style}>{p.text}</Tag>;
     }
     case 'text': {
       const p = P as BlockProps['text'];
@@ -62,7 +62,7 @@ export async function PageBlock({ b, u, pageId, groupId, groups }: { b: Block; u
       return (
         <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-soft" style={style}>
           <table className="w-full text-sm">
-            {head && <thead className="bg-surface-2/70 text-left"><tr>{head.map((c, i) => <th key={i} className="px-3 py-2 font-semibold text-ink">{c}</th>)}</tr></thead>}
+            {head && <thead className="bg-surface-2/70 text-left"><tr>{head.map((c, i) => <th key={i} className="px-3 py-2 font-medium text-ink">{c}</th>)}</tr></thead>}
             <tbody className="divide-y divide-line">{rest.map((row, i) => <tr key={i}>{(row ?? []).map((c, j) => <td key={j} className="px-3 py-2 align-top text-ink-2">{c}</td>)}</tr>)}</tbody>
           </table>
         </div>
@@ -128,7 +128,7 @@ export async function PageBlock({ b, u, pageId, groupId, groups }: { b: Block; u
             <ul>{rows.map((m) => (
               <li key={m.id}><Link href={`/meetings/${m.id}`} className="flex items-center gap-3 rounded-lg px-2 py-1.5 transition hover:bg-surface-2">
                 <span className="grid w-11 shrink-0 place-items-center rounded-lg border border-line bg-surface-2/60 py-1 text-center leading-none">
-                  <span className="text-[10px] uppercase text-muted">{fmtDateTime(m.startsAt, u.timezone, 'MMM')}</span><span className="font-display text-base font-semibold text-ink">{fmtDateTime(m.startsAt, u.timezone, 'd')}</span></span>
+                  <span className="text-[10px] text-muted">{fmtDateTime(m.startsAt, u.timezone, 'MMM')}</span><span className="font-display text-base text-ink">{fmtDateTime(m.startsAt, u.timezone, 'd')}</span></span>
                 <span className="min-w-0 flex-1"><span className="block truncate text-sm text-ink">{m.title}</span><span className="text-xs text-muted">{m.allDay ? 'All day' : fmtDateTime(m.startsAt, u.timezone, 'EEE HH:mm')}{m.location ? ` · ${m.location}` : ''}</span></span>
                 {!g && <GroupTag code={m.groupCode} color={m.groupColor} />}
               </Link></li>
@@ -190,7 +190,7 @@ export async function PageBlocks({ blocks, u, pageId, groupId }: { blocks: Block
   return (
     <div className="grid grid-cols-12 gap-x-5 gap-y-5">
       {blocks.map((b, i) => (
-        <div key={b.id} className={cn(spanClass(b.w), 'min-w-0 animate-rise')} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
+        <div key={b.id} className={cn(spanClass(b.w), 'min-w-0')}>
           <PageBlock b={b} u={u} pageId={pageId} groupId={groupId} groups={groups} />
         </div>
       ))}

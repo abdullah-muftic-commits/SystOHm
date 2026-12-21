@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Folder, FolderOpen, FileText, File as FileIcon, FileImage, FileSpreadsheet, FileArchive, FileVideo, FileCode2, ChevronRight, Trash, HardDrive, LayoutGrid, List, Search } from 'lucide-react';
+import { Folder, FolderOpen, FileText, File as FileIcon, FileImage, FileSpreadsheet, FileArchive, FileVideo, FileCode2, ChevronRight, ChevronDown, SlidersHorizontal, Trash, HardDrive, LayoutGrid, List, Search } from 'lucide-react';
 import type { CurrentUser } from '@/lib/auth';
 import { asUser, sys } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
@@ -205,7 +205,9 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
               <Link className={pill(!browse)} href={qs({ view: null, folder: null, q: null, wg: null, category: null, tag: null })}>All documents &amp; files</Link>
               <Link className={pill(browse)} href={qs({ view: 'folders', folder: null, q: null, wg: null, category: null, tag: null })}>Folders</Link>
               <details className="group/filter min-w-0 flex-[1_1_6rem] open:basis-full" open={!!(wg || category)}>
-                <summary className="w-fit cursor-pointer rounded-md border border-line bg-surface px-3 py-1 text-xs font-semibold">Filters</summary>
+                <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-line-strong [&::-webkit-details-marker]:hidden">
+                  <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />Filters<ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open/filter:rotate-180" aria-hidden />
+                </summary>
                 <div className="mt-2 space-y-2">
               {wgList.length > 0 && (
                 <nav aria-label="Filter by Working Group" className="flex flex-wrap items-center gap-1">
@@ -230,8 +232,8 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
 
         {trash && <p className="mb-4 border border-l-[3px] border-line border-l-ochre bg-surface px-4 py-2.5 text-sm text-muted">Items you manage that were moved to the trash. They are permanently deleted after {settings.retention.trashDays} days.</p>}
         {data.rows.length > 0 && (
-          <div className="mb-2 flex items-center justify-between font-mono text-[11px] tracking-[0.04em] text-muted">
-            <span>{data.rows[0].total.toLocaleString('en-GB')} RECORD{data.rows[0].total === 1 ? '' : 'S'}{filtering ? ' · FILTERED' : ''}</span>
+          <div className="mb-2 flex items-center justify-between text-xs text-muted">
+            <span>{data.rows[0].total.toLocaleString('en-GB')} record{data.rows[0].total === 1 ? '' : 's'}{filtering ? ' · filtered' : ''}</span>
             {filtering && <Link href={qs({ q: null, tag: null, category: null, wg: null })} className="underline-offset-2 hover:text-ink hover:underline">Reset all filters</Link>}
           </div>
         )}

@@ -27,7 +27,7 @@ export async function DatabaseBlockView({ u, databaseId, viewId, limit }: { u: C
   const editable = db.r.level >= 3 && !db.r.archivedAt && !db.r.locked && !u.isGuest;
   return (
     <section className="min-w-0 rounded-2xl border border-line bg-surface p-4 shadow-soft" aria-label={db.r.title}>
-      <h3 className="mb-2 flex items-center gap-2 font-display text-base font-semibold text-ink">
+      <h3 className="mb-2 flex items-center gap-2 font-display text-base text-ink">
         <span className="text-lg leading-none">{db.icon ?? <Database className="h-4 w-4" />}</span>
         <Link href={`/databases/${databaseId}`} className="truncate hover:underline">{db.r.title}</Link>
       </h3>

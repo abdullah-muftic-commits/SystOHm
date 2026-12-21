@@ -25,7 +25,7 @@ export default async function AdminRoles() {
     <div className="space-y-10">
       <section>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div><h1 className="font-display text-3xl font-semibold text-ink">Roles &amp; permissions</h1>
+          <div><h1 className="font-display text-3xl text-ink">Roles &amp; permissions</h1>
             <p className="mt-1 max-w-3xl text-sm text-muted">Tick a box to give everyone holding a role that permission. The database enforces these permissions for every request — hiding a button is never the only protection.</p></div>
           {full && <NewRoleButton />}
         </div>
@@ -37,18 +37,18 @@ export default async function AdminRoles() {
       </section>
       {groupRoles.length > 0 && (
         <section>
-          <h2 className="mb-1 font-display text-xl font-semibold text-ink">Group roles</h2>
+          <h2 className="mb-1 font-display text-xl text-ink">Group roles</h2>
           <p className="mb-4 text-sm text-muted">Granted within one group. Group leaders and co-leaders have all of these in their own groups automatically.</p>
           <PermissionMatrix roles={groupRoles} perms={GROUP_PERMISSIONS.map((p) => ({ key: p.key, label: p.label, help: p.help }))} editable={full} />
         </section>
       )}
       <section>
-        <h2 className="mb-1 font-display text-xl font-semibold text-ink">Coordinator access to group workspaces</h2>
+        <h2 className="mb-1 font-display text-xl text-ink">Coordinator access to group workspaces</h2>
         <p className="mb-4 max-w-3xl text-sm text-muted">The Action-wide Coordinator enters only the groups listed here — read-only or full — and internal areas only when ticked. This never allows deleting research records, changing security settings, appointing leaders or approving MC decisions.</p>
         <CoordinatorMatrix groups={groups} people={coordPeople.map((p) => ({ ...p, access: Object.fromEntries(p.access.map((a) => [a.groupId, { level: a.level, internal: a.internal }])) }))} />
       </section>
       <section>
-        <h2 className="mb-3 font-display text-xl font-semibold text-ink">All roles</h2>
+        <h2 className="mb-3 font-display text-xl text-ink">All roles</h2>
         <RoleCards roles={roles} editable={full} />
       </section>
     </div>

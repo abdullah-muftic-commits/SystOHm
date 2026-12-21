@@ -18,7 +18,7 @@ function GroupForm({ g, onDone }: { g?: AdminGroup; onDone: () => void }) {
   return (
     <ActionForm action={saveGroup.bind(null, g?.id ?? null)} onSuccess={onDone} className="space-y-4">
       <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-2/50 p-3">
-        <span className="rounded-md px-2 py-1 text-xs font-bold text-white transition-colors" style={{ background: color }}>{code || 'CODE'}</span>
+        <span className="rounded-md px-2 py-1 text-xs font-medium text-white transition-colors" style={{ background: color }}>{code || 'CODE'}</span>
         <span className="truncate text-sm font-medium text-ink">{name || 'Group name'}</span><span className="ml-auto text-xs text-muted">Preview</span>
       </div>
       <div className="grid gap-3 sm:grid-cols-[8rem_1fr_10rem]">
@@ -65,7 +65,7 @@ export function GroupList({ groups }: { groups: AdminGroup[] }) {
             <GripVertical className="h-4 w-4" /></button>
         </span>
       )}
-      <span className="w-14 shrink-0 rounded-md px-2 py-1 text-center text-xs font-bold text-white" style={{ background: `color-mix(in oklab, ${g.color} 70%, black)` }}>{g.code}</span>
+      <span className="w-14 shrink-0 rounded-md px-2 py-1 text-center text-xs font-medium text-white" style={{ background: `color-mix(in oklab, ${g.color} 70%, black)` }}>{g.code}</span>
       <div className="min-w-0 flex-1">
         <div className="truncate font-medium text-ink">{g.name}</div>
         <div className="truncate text-xs text-muted">{({ wg: 'Working Group', committee: 'Committee', network: 'Network' } as Record<string, string>)[g.kind]} · {g.members} member{g.members === 1 ? '' : 's'}{g.leaders.length ? ` · led by ${g.leaders.join(', ')}` : ' · no leader appointed'}</div>
@@ -81,7 +81,7 @@ export function GroupList({ groups }: { groups: AdminGroup[] }) {
     <>
       <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line shadow-soft">{order.map((g, i) => <Row key={g.id} g={g} i={i} />)}</ul>
       <p className="mt-2 text-xs text-muted">Drag to reorder (or focus the handle and use the arrow keys). The order is used in navigation, dashboards and reports.</p>
-      {archived.length > 0 && <><h2 className="mb-2 mt-8 text-sm font-semibold text-muted">Archived</h2><ul className="divide-y divide-line overflow-hidden rounded-2xl border border-dashed border-line">{archived.map((g) => <Row key={g.id} g={g} />)}</ul></>}
+      {archived.length > 0 && <><h2 className="mb-2 mt-8 text-sm font-medium text-muted">Archived</h2><ul className="divide-y divide-line overflow-hidden rounded-2xl border border-dashed border-line">{archived.map((g) => <Row key={g.id} g={g} />)}</ul></>}
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)} wide title={editing ? `Edit ${editing.code}` : ''}>
         {editing && <GroupForm g={editing} onDone={() => setEditing(null)} />}
       </Dialog>

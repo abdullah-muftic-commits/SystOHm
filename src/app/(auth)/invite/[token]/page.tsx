@@ -12,14 +12,14 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   const s = await getSettings();
   if (!inv) return (
     <div>
-      <h1 className="font-display text-3xl font-semibold">Invitation not valid</h1>
+      <h1 className="font-display text-3xl">Invitation not valid</h1>
       <p className="mt-3 text-sm text-muted">This invitation link is invalid, has expired or has already been used. Ask the person who invited you to send a new one.</p>
     </div>
   );
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{inv.isGuest ? 'Guest invitation' : 'Invitation'}</p>
-      <h1 className="mt-2 font-display text-3xl font-semibold">Join {s.branding.platformName}</h1>
+      <p className="text-xs font-medium text-accent">{inv.isGuest ? 'Guest invitation' : 'Invitation'}</p>
+      <h1 className="mt-2 font-display text-3xl">Join {s.branding.platformName}</h1>
       <p className="mt-2 text-sm text-ink-2 leading-relaxed">
         {inv.inviter ?? 'The Action administrators'} invited <strong>{inv.email}</strong>{inv.group ? <> to join <strong>{inv.group}</strong></> : null}.
         {inv.isGuest && ' As a guest you will only see the resources explicitly shared with you.'}

@@ -59,7 +59,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       ) : (
         <Card className="divide-y divide-line overflow-hidden">
           {results.map((r, i) => (
-            <Link key={`${r.kind}-${r.id}`} href={r.href} className="group flex gap-3 px-4 py-3 transition hover:bg-surface-2 animate-rise" style={{ animationDelay: `${Math.min(i, 15) * 20}ms` }}>
+            <Link key={`${r.kind}-${r.id}`} href={r.href} className="group flex gap-3 px-4 py-3 transition hover:bg-surface-2">
               <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-surface-2 text-muted group-hover:bg-surface-3">
                 {r.kind === 'person' ? <User className="h-4 w-4" /> : r.kind === 'message' ? <MessageSquare className="h-4 w-4" /> : <KindIcon kind={r.kind} className="h-4 w-4" />}
               </span>

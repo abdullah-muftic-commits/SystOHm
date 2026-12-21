@@ -62,7 +62,6 @@ export default async function PageView({ params, searchParams }: { params: Promi
         </div>
       )}
       <div className={cn('relative overflow-hidden rounded-3xl', cover ? 'h-36 sm:h-44' : 'h-4')} style={cover ? { background: cover.css } : undefined}>
-        {cover && <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,.35),transparent_60%)]" />}
       </div>
       <div className="flex gap-8">
         {tree.length > 1 && <aside className="sticky top-20 hidden w-56 shrink-0 self-start pt-6 xl:block no-print"><PageTree nodes={tree} current={id} groupSlug={data.slug} /></aside>}
@@ -74,7 +73,7 @@ export default async function PageView({ params, searchParams }: { params: Promi
               {crumbs.map((c) => <span key={c.id} className="flex items-center gap-1"><ChevronRight className="h-3 w-3" /><Link href={`/pages/${c.id}`} className="hover:text-ink">{c.icon ? `${c.icon} ` : ''}{c.title}</Link></span>)}
             </nav>
             <div className="flex flex-wrap items-start gap-3">
-              <h1 className="min-w-0 flex-1 font-display text-4xl font-semibold tracking-tight text-ink">{d.title}</h1>
+              <h1 className="min-w-0 flex-1 font-display text-4xl tracking-tight text-ink">{d.title}</h1>
               <div className="flex items-center gap-1 pt-1 no-print">
                 {editor && !showDraft && <LinkButton href={`/pages/${id}/edit`} size="sm"><Pencil className="h-3.5 w-3.5" />Edit page</LinkButton>}
                 <PageMenu page={{ id, title: r.title, memberEdit: (r.visibility === 'action' ? r.actionLevel : r.memberLevel) === 'edit', visibility: r.visibility }} level={r.level}

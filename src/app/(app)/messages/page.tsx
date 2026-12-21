@@ -19,7 +19,7 @@ export default async function MessagesIndex({ searchParams }: { searchParams: Pr
     <div className="flex flex-1 items-center justify-center p-8">
       <div className="max-w-sm text-center animate-rise">
         <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-sm border border-line bg-surface-2 text-primary"><MessagesSquare className="h-7 w-7" /></div>
-        <h2 className="font-display text-xl font-semibold text-ink">Pick a conversation</h2>
+        <h2 className="font-display text-xl text-ink">Pick a conversation</h2>
         <p className="mt-2 text-sm text-muted">Channels are organised by Working Group. Use threads to keep topics tidy, and turn useful discussions into tasks, decisions or knowledge pages.</p>
         {channels.length === 0 && <p className="mt-3 text-sm text-muted">You are not in any channels yet.</p>}
       </div>

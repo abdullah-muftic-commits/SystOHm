@@ -145,7 +145,7 @@ async function Overview({ userId, tz, expanded }: { userId: string; tz: string; 
           <Card id="overdue" className="scroll-mt-20">
             <CardHeader icon={<Clock className="text-danger" />} title="Overdue" subtitle="Past their due date and not finished." action={<Badge tone={d.deadlines.overdue.length ? 'danger' : 'success'}>{d.deadlines.overdue.length}</Badge>} />
             <DatedList items={expanded ? d.deadlines.overdue : d.deadlines.overdue.slice(0, 6)} empty="Nothing is overdue." overdue />
-            {d.deadlines.overdue.length > 6 && <Link className="block px-5 pb-4 text-sm font-semibold text-primary" href={expanded ? "/coordination#overdue" : "/coordination?show=all#overdue"}>{expanded ? "Show fewer" : "View all overdue items →"}</Link>}
+            {d.deadlines.overdue.length > 6 && <Link className="block px-5 pb-4 text-sm font-medium text-primary" href={expanded ? "/coordination#overdue" : "/coordination?show=all#overdue"}>{expanded ? "Show fewer" : "View all overdue items →"}</Link>}
           </Card>
           <Card>
             <CardHeader icon={<Timer className="text-ochre" />} title="Due in the next 30 days" />
@@ -215,7 +215,7 @@ async function Overview({ userId, tz, expanded }: { userId: string; tz: string; 
               <ul className="space-y-0.5 px-3 pb-3">{d.meetings.map((m) => (
                 <li key={m.id}><Link href={`/meetings/${m.id}`} className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-surface-2">
                   <span className="grid w-11 shrink-0 place-items-center rounded-lg border border-line bg-surface-2/60 py-1 text-center leading-none">
-                    <span className="text-[10px] uppercase text-muted">{fmtDateTime(m.startsAt, tz, 'MMM')}</span><span className="font-display text-base font-semibold text-ink">{fmtDateTime(m.startsAt, tz, 'd')}</span></span>
+                    <span className="text-[10px] text-muted">{fmtDateTime(m.startsAt, tz, 'MMM')}</span><span className="font-display text-base text-ink">{fmtDateTime(m.startsAt, tz, 'd')}</span></span>
                   <span className="min-w-0 flex-1"><span className="block truncate text-sm text-ink">{m.title}</span><span className="text-xs text-muted">{fmtDateTime(m.startsAt, tz, 'EEE HH:mm')}{m.location ? ` · ${m.location}` : ''}</span></span>
                   <GroupTag code={m.code} color={m.color} />
                 </Link></li>
@@ -257,13 +257,13 @@ function GroupCard({ g, max, delay, tz }: { g: GroupStatus; max: number; delay: 
   const w = 96, h = 30, n = Math.max(1, g.weekly.length - 1);
   const pts = g.weekly.map((v, i) => `${(i / n) * w},${h - 3 - (v / max) * (h - 8)}`).join(' ');
   return (
-    <Card hover className="relative overflow-hidden animate-rise" style={{ animationDelay: `${delay}ms` }}>
+    <Card hover className="relative overflow-hidden">
       <div className="absolute inset-x-0 top-0 h-1" style={{ background: g.color }} />
       <div className="p-5">
         <div className="mb-3 flex items-start justify-between gap-2">
           <Link href={`/wg/${g.slug}`} className="group min-w-0">
             <GroupTag code={g.code} color={g.color} />
-            <div className="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-primary">{g.name}</div>
+            <div className="mt-1.5 line-clamp-2 text-sm font-medium leading-snug text-ink group-hover:text-primary">{g.name}</div>
           </Link>
           <Badge tone={health} className="shrink-0">{healthLabel}</Badge>
         </div>
@@ -300,7 +300,7 @@ function GroupCard({ g, max, delay, tz }: { g: GroupStatus; max: number; delay: 
 }
 
 function Metric({ label, value, tone }: { label: string; value: number; tone?: string }) {
-  return <div className="rounded-lg bg-surface-2/60 py-2"><dd className={cn('font-display text-xl font-semibold tabular-nums text-ink', tone)}>{value}</dd><dt className="text-[10.5px] text-muted">{label}</dt></div>;
+  return <div className="rounded-lg bg-surface-2/60 py-2"><dd className={cn('font-display text-xl tabular-nums text-ink', tone)}>{value}</dd><dt className="text-[10.5px] text-muted">{label}</dt></div>;
 }
 
 function SignalRow({ s }: { s: Signal }) {
@@ -375,7 +375,7 @@ async function Feed({ userId, tz, sp }: { userId: string; tz: string; sp: Record
     <div className="grid gap-6 lg:grid-cols-[17rem_1fr]">
       <form className="space-y-3 self-start rounded-2xl border border-line bg-surface p-4 lg:sticky lg:top-20" method="get">
         <input type="hidden" name="tab" value="activity" />
-        <div className="flex items-center gap-2 text-sm font-semibold text-ink"><Filter className="h-4 w-4" />Filters{active > 0 && <Badge tone="accent">{active}</Badge>}</div>
+        <div className="flex items-center gap-2 text-sm font-medium text-ink"><Filter className="h-4 w-4" />Filters{active > 0 && <Badge tone="accent">{active}</Badge>}</div>
         <Lbl t="Working group"><Select name="group" defaultValue={f.groupId ?? ''}><option value="">All groups</option>{d.groups.map((g) => <option key={g.id} value={g.id}>{g.code} · {g.name}</option>)}</Select></Lbl>
         <Lbl t="Type"><Select name="kind" defaultValue={f.kind ?? ''}><option value="">All types</option>{KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Lbl>
         <div className="grid grid-cols-2 gap-2"><Lbl t="From"><Input type="date" name="from" defaultValue={sp.from ?? ''} /></Lbl><Lbl t="To"><Input type="date" name="to" defaultValue={sp.to ?? ''} /></Lbl></div>
@@ -389,7 +389,7 @@ async function Feed({ userId, tz, sp }: { userId: string; tz: string; sp: Record
           <div className="space-y-5">
             {[...days.entries()].map(([day, list]) => (
               <section key={day}>
-                <h3 className="sticky top-14 z-[1] mb-1 bg-[var(--bg)]/90 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted backdrop-blur">{day}</h3>
+                <h3 className="sticky top-14 z-[1] mb-1 bg-[var(--bg)]/90 py-1.5 text-xs font-medium text-muted backdrop-blur">{day}</h3>
                 <Card className="p-1.5"><ActivityFeed items={list} tz={tz} /></Card>
               </section>
             ))}
@@ -420,7 +420,7 @@ async function MapTab({ userId }: { userId: string }) {
   return (
     <div className="space-y-6">
       <Card className="p-5">
-        <div className="mb-3"><h2 className="font-display text-lg font-semibold text-ink">How the work connects</h2>
+        <div className="mb-3"><h2 className="font-display text-lg text-ink">How the work connects</h2>
           <p className="text-sm text-muted">Hover or tab to a group, project or deliverable to highlight what it is connected to. Click to open it.</p></div>
         {items.length === 0 ? <EmptyState icon={<Network className="h-8 w-8" />} title="No projects or deliverables yet" /> :
           <DependencyMap groups={d.groups} items={items} links={d.links} requests={d.requests} />}

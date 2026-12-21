@@ -70,14 +70,14 @@ export default async function DecisionPage({ params }: { params: Promise<{ id: s
           <span className="font-mono">{decisionCode(id, r.createdAt)}</span><GroupTag code={r.groupCode} color={r.groupColor} />
           <Badge tone={st.tone}>{st.label}</Badge><Badge>{DECISION_TYPES[x.decisionType]}</Badge><VisibilityBadge visibility={r.visibility} groups={ctx.sharedCodes} />
         </div>
-        <h1 className="mt-2 font-display text-2xl font-semibold leading-tight text-ink sm:text-3xl">{r.title}</h1>
+        <h1 className="mt-2 font-display text-2xl leading-tight text-ink sm:text-3xl">{r.title}</h1>
         <div className="mt-3"><ResourceToolbar id={id} href={`/decisions/${id}`} title={r.title} level={r.level} canShare={r.canShare} bookmarked={ctx.bookmarked} following={ctx.following}
           pinned={r.pinned} archived={!!r.archivedAt} deleted={!!r.deletedAt} kind="decision" sharing={ctx.sharing} /></div>
         {stepIdx >= 0 && (
           <ol className="mt-5 flex max-w-xl items-center gap-2" aria-label="Decision progress">
             {steps.map((s, i) => (
               <li key={s} className="flex flex-1 items-center gap-2">
-                <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold transition ${i <= stepIdx ? 'bg-primary text-primary-fg' : 'bg-surface-3 text-muted'}`}>{i < stepIdx ? <CircleCheck className="h-3.5 w-3.5" /> : i + 1}</span>
+                <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-medium transition ${i <= stepIdx ? 'bg-primary text-primary-fg' : 'bg-surface-3 text-muted'}`}>{i < stepIdx ? <CircleCheck className="h-3.5 w-3.5" /> : i + 1}</span>
                 <span className={`text-xs ${i === stepIdx ? 'font-medium text-ink' : 'text-muted'}`}>{DECISION_STATUS[s].label}</span>
                 {i < steps.length - 1 && <span className={`h-px flex-1 ${i < stepIdx ? 'bg-primary' : 'bg-line'}`} />}
               </li>
@@ -89,15 +89,15 @@ export default async function DecisionPage({ params }: { params: Promise<{ id: s
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <Card className="p-6">
-            <h2 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted"><Gavel className="h-3.5 w-3.5" />Decision</h2>
+            <h2 className="mb-2 flex items-center gap-2 text-xs font-medium text-muted"><Gavel className="h-3.5 w-3.5" />Decision</h2>
             <div className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink"><RichText text={x.decisionBody} /></div>
-            {x.rationale && <><h2 className="mb-2 mt-6 text-xs font-semibold uppercase tracking-wider text-muted">Rationale</h2><div className="whitespace-pre-wrap text-sm leading-relaxed text-ink-2"><RichText text={x.rationale} /></div></>}
-            {x.outcome && <><h2 className="mb-2 mt-6 text-xs font-semibold uppercase tracking-wider text-muted">Outcome</h2><div className="whitespace-pre-wrap text-sm text-ink-2">{x.outcome}</div></>}
+            {x.rationale && <><h2 className="mb-2 mt-6 text-xs font-medium text-muted">Rationale</h2><div className="whitespace-pre-wrap text-sm leading-relaxed text-ink-2"><RichText text={x.rationale} /></div></>}
+            {x.outcome && <><h2 className="mb-2 mt-6 text-xs font-medium text-muted">Outcome</h2><div className="whitespace-pre-wrap text-sm text-ink-2">{x.outcome}</div></>}
             {x.decisionType === 'mc' && <Notice className="mt-5" title="Formal procedure">{x.procedureNote ?? 'Management Committee decisions follow the applicable COST rules. This register documents the decision; it does not replace the formal procedure.'}</Notice>}
           </Card>
           {r.level >= 3 && !final && <EditDecision id={id} values={{ body: x.decisionBody, rationale: x.rationale, procedureNote: x.procedureNote, decidedOn: x.decidedOn, owner: x.ownerId ? { id: x.ownerId, name: x.ownerName ?? '' } : null }} />}
           {r.level >= 3 && flow.length > 0 && (
-            <Card className="p-5"><h2 className="mb-3 text-sm font-semibold text-ink">Next step</h2><DecisionWorkflow id={id} next={flow} decisions={d.others} />
+            <Card className="p-5"><h2 className="mb-3 text-sm font-medium text-ink">Next step</h2><DecisionWorkflow id={id} next={flow} decisions={d.others} />
               {x.decisionType === 'mc' && !u.perms.includes('decisions.approve_mc') && <p className="mt-3 text-xs text-muted">Only the Chair, Vice-Chair or authorised leadership can record the outcome of a Management Committee decision.</p>}
             </Card>
           )}

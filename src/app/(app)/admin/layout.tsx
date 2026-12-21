@@ -15,7 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="mx-auto max-w-7xl">
       <div className="mb-6 flex items-center gap-3 animate-fade-in">
         <span className="grid h-10 w-10 place-items-center rounded-sm bg-primary text-primary-fg"><Shield className="h-5 w-5" /></span>
-        <div><div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Administration</div>
+        <div><div className="text-[11px] font-medium text-muted">Administration</div>
           <p className="text-sm text-ink-2">Change how the platform works — no code needed. Every change is recorded and can be traced.</p></div>
       </div>
       <div className="grid gap-8 lg:grid-cols-[14rem_1fr]">

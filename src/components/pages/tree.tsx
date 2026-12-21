@@ -36,7 +36,7 @@ export function PageTree({ nodes, current, groupSlug }: { nodes: Node[]; current
   );
   return (
     <nav aria-label="Pages in this workspace">
-      <div className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{groupSlug ? <Link href={`/wg/${groupSlug}`} className="hover:text-ink">Workspace pages</Link> : 'Pages'}</div>
+      <div className="mb-2 px-2 text-[11px] font-medium text-muted">{groupSlug ? <Link href={`/wg/${groupSlug}`} className="hover:text-ink">Workspace pages</Link> : 'Pages'}</div>
       {render(null, 0)}
     </nav>
   );

@@ -87,13 +87,13 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         <div className="space-y-6">
           {[...groups.entries()].map(([label, items]) => (
             <section key={label} aria-labelledby={`b-${label}`}>
-              <h2 id={`b-${label}`} className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</h2>
+              <h2 id={`b-${label}`} className="mb-2 px-1 text-[11px] font-medium text-muted">{label}</h2>
               <Card className="divide-y divide-line overflow-hidden">
                 {items.map((n, i) => {
                   const t = TYPE[n.type] ?? TYPE.system;
                   const Icon = t.icon;
                   return (
-                    <div key={n.id} className={`group relative flex items-start gap-3 px-4 py-3 transition hover:bg-surface-2 animate-rise ${n.readAt ? '' : 'bg-accent-soft/40'}`} style={{ animationDelay: `${Math.min(i, 12) * 25}ms` }}>
+                    <div key={n.id} className={`group relative flex items-start gap-3 px-4 py-3 transition hover:bg-surface-2 ${n.readAt ? '' : 'bg-accent-soft/40'}`}>
                       {!n.readAt && <span className="absolute left-1.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-accent"><span className="sr-only">Unread</span></span>}
                       <div className="relative mt-0.5 shrink-0">
                         {n.actorId ? <Avatar id={n.actorId} name={n.actorName} size={34} /> : <span className="grid h-[34px] w-[34px] place-items-center rounded-full bg-surface-3 text-muted"><Icon className="h-4 w-4" /></span>}
@@ -101,7 +101,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                       </div>
                       <Link href={`/inbox/open/${n.id}`} prefetch={false} className="min-w-0 flex-1 after:absolute after:inset-0">
                         <div className={`text-sm leading-snug ${n.readAt ? 'text-ink-2' : 'font-medium text-ink'}`}>
-                          {n.title}{n.count > 1 && <span className="ml-1.5 rounded-full bg-surface-3 px-1.5 text-[10px] font-semibold text-muted">×{n.count}</span>}
+                          {n.title}{n.count > 1 && <span className="ml-1.5 rounded-full bg-surface-3 px-1.5 text-[10px] font-medium text-muted">×{n.count}</span>}
                         </div>
                         {n.body && <p className="mt-0.5 line-clamp-2 text-xs text-muted">{truncate(n.body.replace(/@\[([^\]]+)\]\([0-9a-f-]{36}\)/g, '@$1'), 220)}</p>}
                         <div className="mt-1 flex items-center gap-2 text-[11px] text-muted">

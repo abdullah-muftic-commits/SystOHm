@@ -11,7 +11,7 @@ export default async function AdminAppearance() {
   const s = await getSettings();
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl font-semibold text-ink">Appearance &amp; navigation</h1>
+      <h1 className="font-display text-3xl text-ink">Appearance &amp; navigation</h1>
       <Card><CardHeader icon={<Palette className="text-accent" />} title="Name, logo and colours" subtitle="The visual identity shown in the sidebar, sign-in pages, emails and exports." />
         <div className="px-5 pb-5"><BrandingForm b={{ ...s.branding, logoDataUrl: s.branding.logoDataUrl ?? null }} /></div></Card>
       <div className="grid items-start gap-6 xl:grid-cols-2">

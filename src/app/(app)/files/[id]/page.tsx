@@ -52,7 +52,7 @@ export default async function FilePage({ params }: { params: Promise<{ id: strin
         <div className="flex items-start gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent shadow-sm"><I className="h-7 w-7" /></span>
           <div className="min-w-0">
-            <h1 className="break-words font-display text-2xl font-semibold text-ink sm:text-3xl">{r.title}</h1>
+            <h1 className="break-words font-display text-2xl text-ink sm:text-3xl">{r.title}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
               <GroupTag code={r.groupCode} color={r.groupColor} />
               <VisibilityBadge visibility={r.visibility} groups={ctx.sharedCodes} />
@@ -81,7 +81,7 @@ export default async function FilePage({ params }: { params: Promise<{ id: strin
             {inline && cur.mimeType.startsWith('video/') && <video src={src} controls className="w-full" />}
             {inline && cur.mimeType.startsWith('audio/') && <div className="p-6"><audio src={src} controls className="w-full" /></div>}
             {!inline && d.preview && (
-              <div className="p-6"><div className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">Text preview</div>
+              <div className="p-6"><div className="mb-2 text-xs font-medium text-muted">Text preview</div>
                 <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap rounded-xl bg-surface-2/70 p-4 font-sans text-sm leading-relaxed text-ink-2">{d.preview}{d.preview.length >= 4000 ? '\n…' : ''}</pre></div>
             )}
             {!inline && !d.preview && (
@@ -97,7 +97,7 @@ export default async function FilePage({ params }: { params: Promise<{ id: strin
             <ol className="divide-y divide-line">
               {versions.map((v) => (
                 <li key={v.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
-                  <span className="flex h-7 w-9 items-center justify-center rounded-md bg-surface-2 text-xs font-semibold text-ink-2">v{v.versionNumber}</span>
+                  <span className="flex h-7 w-9 items-center justify-center rounded-md bg-surface-2 text-xs font-medium text-ink-2">v{v.versionNumber}</span>
                   <Avatar id={v.uploadedBy ?? undefined} name={v.byName} size={22} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-ink">{v.filename}{v.id === f.currentVersionId && <Badge tone="primary" className="ml-2">Current</Badge>}</span>

@@ -84,7 +84,7 @@ export default async function ContributionsPage({ searchParams }: { searchParams
       </div>
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium uppercase tracking-wider text-muted">Period</span>
+        <span className="text-xs font-medium text-muted">Period</span>
         <Link href={qs({ period: null })} className={chip(!period)}>Whole Action</Link>
         {periods.map((p) => <Link key={p.code} href={qs({ period: p.code })} className={chip(period?.code === p.code)} title={`${fmt(p.startsOn)} – ${fmt(p.endsOn)}`}>{p.code}</Link>)}
         <span className="mx-2 hidden h-5 w-px bg-line sm:block" />
@@ -111,7 +111,7 @@ export default async function ContributionsPage({ searchParams }: { searchParams
           </nav>
           {credit.size > 0 && (
             <Card className="p-4">
-              <h2 className="mb-1 text-sm font-semibold text-ink">CRediT roles</h2>
+              <h2 className="mb-1 text-sm font-medium text-ink">CRediT roles</h2>
               <p className="mb-3 text-xs text-muted">Contributor roles recorded on outputs.</p>
               <ul className="space-y-2">
                 {[...credit.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([r, outs]) => (
@@ -140,7 +140,7 @@ export default async function ContributionsPage({ searchParams }: { searchParams
               {CATEGORY_KEYS.filter((k) => byCat.get(k)!.length > 0).map((k, i) => {
                 const Icon = ICONS[k];
                 return (
-                  <Card key={k} className="overflow-hidden animate-rise" style={{ animationDelay: `${i * 45}ms` }}>
+                  <Card key={k} className="overflow-hidden">
                     <CardHeader
                       icon={<span className="grid h-8 w-8 place-items-center rounded-lg" style={{ background: `color-mix(in oklab, ${TONES[k]} 14%, transparent)` }}><Icon className="h-4 w-4" style={{ color: TONES[k] }} /></span>}
                       title={CONTRIBUTION_CATEGORIES[k].label} subtitle={CONTRIBUTION_CATEGORIES[k].help} />
@@ -167,9 +167,9 @@ function Timeline({ items, me, groups, titles }: { items: ContributionItem[]; me
   return (
     <ol className="relative space-y-6 border-l-2 border-line pl-6">
       {[...months.entries()].map(([m, list], idx) => (
-        <li key={m} className="animate-rise" style={{ animationDelay: `${idx * 40}ms` }}>
+        <li key={m} className="animate-rise">
           <span className="absolute -left-[7px] mt-1.5 h-3 w-3 rounded-full border-2 border-surface bg-accent" />
-          <h3 className="mb-2 font-display text-lg font-semibold text-ink">{m}</h3>
+          <h3 className="mb-2 font-display text-lg text-ink">{m}</h3>
           <Card className="overflow-hidden"><ul className="divide-y divide-line">{list.map((it) => <Row key={it.key} it={it} me={me} groups={groups} titles={titles} showCategory />)}</ul></Card>
         </li>
       ))}

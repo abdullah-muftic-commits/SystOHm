@@ -16,7 +16,7 @@ export default async function AdminEmail() {
   const smtp = !!process.env.SMTP_HOST;
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl font-semibold text-ink">Email &amp; notifications</h1>
+      <h1 className="font-display text-3xl text-ink">Email &amp; notifications</h1>
       {!smtp && <Notice tone="info" title="Email is captured, not sent">No SMTP server is configured (SMTP_HOST), so outgoing emails are kept in the outbox below instead of being delivered. See the deployment guide.</Notice>}
       {cfg && (
         <Card><CardHeader icon={<Mail className="text-accent" />} title="Email templates" subtitle="Wording of every automatic email. Placeholders in {{double braces}} are filled in when the email is sent." />

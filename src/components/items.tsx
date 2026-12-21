@@ -69,7 +69,7 @@ export function MeetingItem({ m, tz }: { m: MeetingRow; tz: string }) {
   return (
     <Link href={`/meetings/${m.id}`} className="row-archival group flex items-center gap-3 rounded-sm px-3 py-2.5">
       <span className="flex w-12 shrink-0 flex-col items-center rounded-sm border border-line bg-surface py-1 text-center transition-colors duration-200 group-hover:border-primary/50">
-        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-accent">{start ? fmtDateTime(start, tz, 'MMM') : '—'}</span>
+        <span className="font-mono text-[10px] font-medium tracking-[0.08em] text-accent">{start ? fmtDateTime(start, tz, 'MMM') : '—'}</span>
         <span className="font-mono text-lg leading-none tabular-nums text-ink">{start ? fmtDateTime(start, tz, 'd') : '?'}</span>
       </span>
       <span className="min-w-0 flex-1">
@@ -117,7 +117,7 @@ const VERB_TONE: Record<string, string> = { created: 'bg-primary', edited: 'bg-i
 export function ActivityFeed({ items, tz, empty = 'Nothing yet.' }: { items: ActivityRow[]; tz: string; empty?: string }) {
   if (!items.length) return <p className="px-3 py-4 text-sm text-muted">{empty}</p>;
   return (
-    <ol className="relative space-y-0.5 stagger">
+    <ol className="relative space-y-0.5">
       {items.map((a) => (
         <li key={a.id} className="relative flex gap-3 rounded-sm px-3 py-2 transition-colors duration-200 hover:bg-surface-2/60">
           <span className="relative mt-0.5">

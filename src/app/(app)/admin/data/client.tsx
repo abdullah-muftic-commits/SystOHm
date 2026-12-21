@@ -12,18 +12,18 @@ type DS = { storage: { maxUploadMb: number; quotaGb: number; blockedExtensions: 
 export function DataSettingsForm({ v }: { v: DS }) {
   return (
     <ActionForm action={saveDataSettings} className="space-y-6">
-      <fieldset className="grid gap-3 sm:grid-cols-2"><legend className="mb-2 text-sm font-semibold text-ink">Storage</legend>
+      <fieldset className="grid gap-3 sm:grid-cols-2"><legend className="mb-2 text-sm font-medium text-ink">Storage</legend>
         <Field label="Largest upload (MB)"><Input type="number" name="maxUploadMb" defaultValue={v.storage.maxUploadMb} min={1} max={2048} /></Field>
         <Field label="Total storage quota (GB)"><Input type="number" name="quotaGb" defaultValue={v.storage.quotaGb} min={1} /></Field>
         <div className="sm:col-span-2"><Field label="Blocked file extensions" hint="Comma-separated. Executable and script files are refused at upload."><Input name="blockedExtensions" defaultValue={v.storage.blockedExtensions.join(', ')} /></Field></div>
       </fieldset>
-      <fieldset className="grid gap-3 sm:grid-cols-2"><legend className="mb-2 text-sm font-semibold text-ink">Retention</legend>
+      <fieldset className="grid gap-3 sm:grid-cols-2"><legend className="mb-2 text-sm font-medium text-ink">Retention</legend>
         <Field label="Keep deleted items in the bin (days)"><Input type="number" name="trashDays" defaultValue={v.retention.trashDays} min={1} /></Field>
         <Field label="Anonymise deactivated accounts after (days)"><Input type="number" name="deactivatedAccountDays" defaultValue={v.retention.deactivatedAccountDays} min={30} /></Field>
         <Field label="Keep the audit trail (years)" hint="Audit entries are never edited; only expired entries are removed."><Input type="number" name="auditYears" defaultValue={v.retention.auditYears} min={1} max={30} /></Field>
         <Field label="Remove read notifications after (days)"><Input type="number" name="notificationDays" defaultValue={v.retention.notificationDays} min={7} /></Field>
       </fieldset>
-      <fieldset className="space-y-3"><legend className="mb-2 text-sm font-semibold text-ink">Registration</legend>
+      <fieldset className="space-y-3"><legend className="mb-2 text-sm font-medium text-ink">Registration</legend>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="requireApproval" defaultChecked={v.registration.requireApproval} className="mt-0.5 accent-[var(--primary)]" />
           <span><span className="font-medium text-ink">Administrators approve new accounts</span><span className="block text-xs text-muted">Even with a valid invitation, new members wait for approval (invitations sent by account managers are approved automatically).</span></span></label>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="institutionalEmailHint" defaultChecked={v.registration.institutionalEmailHint} className="mt-0.5 accent-[var(--primary)]" />

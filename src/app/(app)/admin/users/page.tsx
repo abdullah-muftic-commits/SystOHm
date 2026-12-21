@@ -50,7 +50,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="font-display text-3xl font-semibold text-ink">People &amp; invitations</h1>
+        <div><h1 className="font-display text-3xl text-ink">People &amp; invitations</h1>
           <p className="mt-1 text-sm text-muted">Membership is by invitation only. e-COST membership is not synchronised automatically — invite people here.</p></div>
         {invite && <InviteDialog groups={groups} roles={roles} canRoles={rolesAll} canLead={can(u, 'groups.manage') || rolesAll} />}
       </div>
@@ -71,7 +71,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
           <Card className="overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="border-b border-line bg-surface-2/60 text-left text-xs uppercase tracking-wider text-muted">
+                <thead className="border-b border-line bg-surface-2/60 text-left text-xs text-muted">
                   <tr><th className="px-4 py-2.5 font-medium">Person</th><th className="px-3 py-2.5 font-medium">Groups</th><th className="px-3 py-2.5 font-medium">Platform roles</th><th className="px-3 py-2.5 font-medium">Status</th><th className="px-3 py-2.5" /></tr>
                 </thead>
                 <tbody className="divide-y divide-line">

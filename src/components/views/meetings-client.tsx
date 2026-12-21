@@ -113,8 +113,8 @@ export function AvailabilityPoll({ meetingId, options, me, canChoose, tz }: { me
           <thead>
             <tr><th className="w-40" />{options.map((o) => (
               <th key={o.id} className={cn('min-w-24 rounded-xl px-2 py-2 text-center font-normal', score(o) === best && best > 0 ? 'bg-success/10 ring-1 ring-success/40' : 'bg-surface-2')}>
-                <div className="text-[11px] uppercase tracking-wide text-muted">{fmt(o.startsAt, { weekday: 'short' })}</div>
-                <div className="font-display text-lg font-semibold text-ink">{fmt(o.startsAt, { day: 'numeric', month: 'short' })}</div>
+                <div className="text-[11px] text-muted">{fmt(o.startsAt, { weekday: 'short' })}</div>
+                <div className="font-display text-lg text-ink">{fmt(o.startsAt, { day: 'numeric', month: 'short' })}</div>
                 <div className="text-xs text-ink-2">{fmt(o.startsAt, { hour: '2-digit', minute: '2-digit' })}–{fmt(o.endsAt, { hour: '2-digit', minute: '2-digit' })}</div>
               </th>))}</tr>
           </thead>
@@ -169,7 +169,7 @@ export function AgendaEditor({ meetingId, items, canEdit, startsAt, tz }: { meet
                 </ActionForm>
               ) : (
                 <div className="flex items-start gap-3">
-                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-semibold text-primary">{i + 1}</span>
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-medium text-primary">{i + 1}</span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-2"><span className="font-medium text-ink">{it.title}</span>
                       {it.ownerName && <span className="text-xs text-muted">· {it.ownerName}</span>}

@@ -68,7 +68,7 @@ function OutcomeFields({ id }: { id: string }) {
   }, [id]);
   const versions = items.find(i => i.id === documentId)?.versions ?? [];
   return <fieldset className="space-y-2 rounded-xl border border-line p-3">
-    <legend className="px-1 text-sm font-semibold">Evidence and deliverable (optional)</legend>
+    <legend className="px-1 text-sm font-medium">Evidence and deliverable (optional)</legend>
     <p className="text-xs text-muted">Links preserve existing access. Only include details in the summary that everyone on the request may read.</p>
     {loading ? <p>Loading references…</p> : error ? <p role="alert">{error}</p> :
     <>

@@ -15,13 +15,13 @@ export function TemplatePicker({ templates, initial }: { templates: { key: strin
     <fieldset>
       <legend className="mb-3 text-sm font-medium text-ink">Template</legend>
       <input type="hidden" name="template" value={sel} />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 stagger" role="radiogroup">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="radiogroup">
         {all.map((t) => {
           const I = ICONS[t.key] ?? File;
           const on = sel === t.key;
           return (
             <button type="button" key={t.key || 'blank'} role="radio" aria-checked={on} onClick={() => setSel(t.key)}
-              className={cn('group relative flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition-all duration-200',
+              className={cn('group relative flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition-colors duration-200',
                 on ? 'border-primary bg-primary-soft/60 shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_18%,transparent)]' : 'border-line bg-surface hover:border-line-strong hover:shadow-md')}>
               <span className={cn('flex h-9 w-9 items-center justify-center rounded-xl transition', on ? 'bg-primary text-primary-fg' : 'bg-surface-2 text-ink-2 group-hover:bg-accent-soft group-hover:text-accent')}><I className="h-4.5 w-4.5" /></span>
               <span className="text-sm font-medium text-ink">{t.name}</span>

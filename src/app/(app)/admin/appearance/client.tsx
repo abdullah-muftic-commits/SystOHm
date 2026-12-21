@@ -63,12 +63,12 @@ export function BrandingForm({ b }: { b: Branding }) {
         <div className="flex justify-end"><SubmitButton><Save className="h-4 w-4" />Save branding</SubmitButton></div>
       </ActionForm>
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <div className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">Live preview</div>
+        <div className="mb-2 text-xs font-medium text-muted">Live preview</div>
         <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-lift">
           <div className="flex items-center gap-2.5 border-b border-line p-4">
             {logo ? <img src={logo} alt="" className="h-9 w-9 rounded-xl object-cover" /> :
               <span className="grid h-9 w-9 place-items-center rounded-sm font-display text-lg font-medium text-white transition-colors" style={{ background: v.primaryColor }}>{v.logoText}</span>}
-            <span className="leading-tight"><span className="block font-display font-semibold text-ink">{v.platformName || 'Platform'}</span><span className="block text-[11px] text-muted">{v.tagline}</span></span>
+            <span className="leading-tight"><span className="block font-display text-ink">{v.platformName || 'Platform'}</span><span className="block text-[11px] text-muted">{v.tagline}</span></span>
           </div>
           <div className="space-y-3 p-4">
             <div className="rounded-lg px-3 py-2 text-sm font-medium" style={{ background: `color-mix(in oklab, ${v.accentColor} 14%, transparent)`, color: v.accentColor }}>Active menu item</div>
@@ -104,7 +104,7 @@ export function NavigationEditor({ items }: { items: string[] }) {
           const m = NAV_META[k]; const on = shown.has(k);
           return (
             <li key={k} draggable onDragStart={() => setDrag(k)} onDragEnd={() => setDrag(null)} onDragOver={(e) => { e.preventDefault(); if (drag && drag !== k) move(drag, i); }}
-              className={cn('flex items-center gap-3 rounded-xl border bg-surface px-3 py-2 transition-all', drag === k ? 'scale-[0.98] border-accent opacity-60' : 'border-line hover:border-line-strong', !on && 'opacity-55')}>
+              className={cn('flex items-center gap-3 rounded-xl border bg-surface px-3 py-2 transition-[border-color,opacity,transform]', drag === k ? 'scale-[0.98] border-accent opacity-60' : 'border-line hover:border-line-strong', !on && 'opacity-55')}>
               <button type="button" className="cursor-grab text-muted active:cursor-grabbing" aria-label={`Move ${m.label}`}
                 onKeyDown={(e) => { if (e.key === 'ArrowUp' && i > 0) { e.preventDefault(); move(k, i - 1); } if (e.key === 'ArrowDown' && i < order.length - 1) { e.preventDefault(); move(k, i + 1); } }}><GripVertical className="h-4 w-4" /></button>
               <m.icon className="h-4 w-4 text-ink-2" /><span className="flex-1 text-sm text-ink">{m.label}</span>

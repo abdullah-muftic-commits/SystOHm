@@ -20,7 +20,7 @@ export default async function AdminData() {
   const pct = Math.min(100, (st.bytes / (s.storage.quotaGb * 1024 ** 3)) * 100);
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl font-semibold text-ink">Data &amp; privacy</h1>
+      <h1 className="font-display text-3xl text-ink">Data &amp; privacy</h1>
       {cfg && (
         <>
           <Card>

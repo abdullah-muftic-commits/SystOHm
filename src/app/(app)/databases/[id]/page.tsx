@@ -45,7 +45,7 @@ export default async function DatabasePage({ params, searchParams }: { params: P
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs"><GroupTag code={r.groupCode} color={r.groupColor} /><VisibilityBadge visibility={r.visibility} groups={ctx.sharedCodes} />
               {!editable && r.level < 3 && <span className="text-muted">View only</span>}</div>
-            <h1 className="mt-1 font-display text-2xl font-semibold leading-tight text-ink">{r.title}</h1>
+            <h1 className="mt-1 font-display text-2xl leading-tight text-ink">{r.title}</h1>
             {r.description && <p className="mt-1 max-w-3xl text-sm text-muted">{r.description}</p>}
           </div>
         </div>

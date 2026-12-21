@@ -30,13 +30,13 @@ export async function DiscussionsView({ u, groupId }: { u: CurrentUser; groupId:
         const l = data.latest.get(c.id);
         const Icon = c.visibility === 'private' || c.visibility === 'project' ? Lock : c.visibility === 'action' ? Globe : Hash;
         return (
-          <Link key={c.id} href={`/messages/${c.id}`} className="group block animate-rise" style={{ animationDelay: `${i * 30}ms` }}>
+          <Link key={c.id} href={`/messages/${c.id}`} className="group block">
             <Card hover className="h-full p-4">
               <div className="flex items-center gap-2">
                 <Icon className="h-4 w-4 text-muted" />
-                <span className={cn('font-medium text-ink group-hover:text-primary', c.unread > 0 && 'font-semibold')}>{c.title}</span>
+                <span className={cn('font-medium text-ink group-hover:text-primary', c.unread > 0 && 'font-medium')}>{c.title}</span>
                 {c.channelType === 'request' && <Badge tone="accent">Request</Badge>}
-                {c.unread > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-fg">{c.unread} new</span>}
+                {c.unread > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] font-medium text-primary-fg">{c.unread} new</span>}
                 {(l?.open ?? 0) > 0 && <Badge tone="ochre"><CircleQuestionMark className="h-3 w-3" />{l!.open} open</Badge>}
                 <span className="ml-auto text-xs text-muted">{l?.total ?? 0} messages</span>
               </div>
@@ -65,10 +65,10 @@ export async function MembersView({ u, groupId }: { u: CurrentUser; groupId: str
         if (!list.length) return null;
         return (
           <section key={role}>
-            <h3 className="mb-2 text-sm font-semibold text-ink">{ROLE_LABEL[role]}{list.length > 1 && role !== 'leader' ? 's' : ''} <span className="font-normal text-muted">{list.length}</span></h3>
+            <h3 className="mb-2 text-sm font-medium text-ink">{ROLE_LABEL[role]}{list.length > 1 && role !== 'leader' ? 's' : ''} <span className="font-normal text-muted">{list.length}</span></h3>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((m, i) => (
-                <Link key={m.userId} href={`/people/${m.userId}`} className="animate-rise" style={{ animationDelay: `${i * 25}ms` }}>
+                <Link key={m.userId} href={`/people/${m.userId}`} className="block">
                   <Card hover className="flex h-full gap-3 p-4">
                     <Avatar id={m.userId} name={m.name} size={44} />
                     <div className="min-w-0 flex-1">

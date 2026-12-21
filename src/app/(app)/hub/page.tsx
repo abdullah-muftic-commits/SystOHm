@@ -74,9 +74,9 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
           { label: 'Asked by your groups', value: outgoing.length, icon: Send, tone: 'from-primary/20', href: '/hub?tab=outgoing' },
           { label: 'Completed collaborations', value: requests.filter((r) => r.requestStatus === 'completed').length, icon: CircleCheck, tone: 'from-success/20', href: '/hub?tab=closed' },
         ].map((s, i) => (
-          <Link key={s.label} href={s.href} className="animate-rise" style={{ animationDelay: `${i * 50}ms` }}>
+          <Link key={s.label} href={s.href}>
             <Card hover className="relative overflow-hidden p-4">
-              <div className="eyebrow flex items-center gap-1.5 text-[10px]"><s.icon className="h-3 w-3" aria-hidden />{s.label}</div>
+              <div className="text-xs text-muted">{s.label}</div>
               <div className="mt-2 font-mono text-3xl leading-none tabular-nums text-ink">{s.value}</div>
             </Card>
           </Link>
@@ -184,7 +184,7 @@ function RequestCard({ r, mine, i }: { r: RequestRow; mine: Set<string>; i: numb
   const st = REQUEST_STATUS[r.requestStatus];
   const waitingOnMe = r.targets.some((t) => mine.has(t.id) && t.status === 'pending');
   return (
-    <li className="animate-rise" style={{ animationDelay: `${Math.min(i, 10) * 35}ms` }}>
+    <li className="animate-rise">
       <Link href={`/hub/requests/${r.id}`} className="group block">
         <Card hover className={`relative overflow-hidden p-4 ${waitingOnMe ? 'ring-1 ring-accent/40' : ''}`}>
           <span className="absolute inset-y-0 left-0 w-1" style={{ background: r.requestingColor }} aria-hidden />

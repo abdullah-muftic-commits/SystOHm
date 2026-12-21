@@ -61,10 +61,10 @@ export default async function DeliverablePage({ params }: { params: Promise<{ id
     <div className="mx-auto max-w-6xl">
       <nav className="mb-3 text-xs text-muted"><Link href="/deliverables" className="hover:text-ink">Work plan</Link></nav>
       <header className="mb-6 animate-rise">
-        <div className="flex flex-wrap items-center gap-2 text-xs"><span className="font-mono font-semibold text-muted">{x.code}</span><GroupTag code={r.groupCode} color={r.groupColor} />
+        <div className="flex flex-wrap items-center gap-2 text-xs"><span className="font-mono font-medium text-muted">{x.code}</span><GroupTag code={r.groupCode} color={r.groupColor} />
           {x.isOfficial ? <Badge tone="primary"><ShieldCheck className="h-3 w-3" />Official deliverable</Badge> : <Badge tone="ochre">Internal output — not an official COST deliverable</Badge>}
           {x.periodCode && <Badge>{x.periodCode}</Badge>}<Badge tone={r.status === 'approved' ? 'success' : r.status === 'submitted' ? 'info' : 'neutral'}>{r.status}</Badge></div>
-        <h1 className="mt-2 flex items-start gap-3 font-display text-2xl font-semibold leading-tight text-ink sm:text-3xl"><Flag className="mt-1 h-6 w-6 shrink-0 text-accent" />{r.title}</h1>
+        <h1 className="mt-2 flex items-start gap-3 font-display text-2xl leading-tight text-ink sm:text-3xl"><Flag className="mt-1 h-6 w-6 shrink-0 text-accent" />{r.title}</h1>
         <div className="mt-3"><ResourceToolbar id={id} href={`/deliverables/${id}`} title={r.title} level={r.level} canShare={r.canShare} bookmarked={ctx.bookmarked} following={ctx.following}
           pinned={r.pinned} archived={!!r.archivedAt} deleted={!!r.deletedAt} kind="deliverable" sharing={ctx.sharing} /></div>
       </header>
@@ -73,7 +73,7 @@ export default async function DeliverablePage({ params }: { params: Promise<{ id
         <div className="min-w-0 space-y-5">
           <Card className="p-6">
             <div className="flex flex-wrap items-end gap-6">
-              <div><p className="text-xs text-muted">Progress</p><p className="font-display text-4xl font-semibold text-ink">{progress.percent}%</p></div>
+              <div><p className="text-xs text-muted">Progress</p><p className="font-display text-4xl text-ink">{progress.percent}%</p></div>
               <div className="min-w-48 flex-1"><Progress value={progress.percent} tone={progress.percent >= 100 ? 'success' : 'accent'} /><p className="mt-1.5 text-xs text-muted">Basis: {progress.basis}</p></div>
               <div className="text-right"><p className="text-xs text-muted">Due</p><p className="font-medium text-ink">{x.dueDate ? fmtDay(x.dueDate) : '—'}</p>{days !== null && r.status !== 'approved' && <p className={days < 0 ? 'text-xs text-danger' : 'text-xs text-muted'}>{days < 0 ? `${-days} days overdue` : `${days} days left`}</p>}</div>
             </div>
@@ -90,7 +90,7 @@ export default async function DeliverablePage({ params }: { params: Promise<{ id
           </Card>
           {d.outcomes.length > 0 && <Card><CardHeader title="Collaboration outcomes" />
             <ul className="divide-y divide-line px-5 pb-4">{d.outcomes.map(o => <li key={o.id} className="space-y-2 py-3 text-sm">
-              <Link href={'/hub/requests/' + o.id} className="font-semibold text-primary hover:underline">{o.title}</Link>
+              <Link href={'/hub/requests/' + o.id} className="font-medium text-primary hover:underline">{o.title}</Link>
               <p className="whitespace-pre-wrap">{o.outcome}</p>
               {o.sources.map(src => <Link key={src.id + src.relation} className="block text-primary underline"
                 href={src.version ? '/docs/' + src.id + '/versions?view=' + src.version : '/decisions/' + src.id}>

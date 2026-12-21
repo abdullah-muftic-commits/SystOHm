@@ -87,7 +87,7 @@ export function UploadZone({ target, children, className, disabled }: { target: 
         {children}
         {drag > 0 && !disabled && (
           <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center rounded-2xl border-2 border-dashed border-accent bg-accent-soft/70 backdrop-blur-[2px] animate-fade-in">
-            <div className="flex flex-col items-center gap-2 text-accent animate-pop"><CloudUpload className="h-10 w-10 animate-bounce" /><span className="font-display text-lg font-semibold">Drop to upload</span></div>
+            <div className="flex flex-col items-center gap-2 text-accent animate-pop"><CloudUpload className="h-10 w-10 animate-bounce" /><span className="font-display text-lg">Drop to upload</span></div>
           </div>
         )}
       </div>

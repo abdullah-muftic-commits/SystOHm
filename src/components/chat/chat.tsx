@@ -58,9 +58,9 @@ export function ChannelHeader({ ch, pinnedCount, openQuestions, filter }: { ch: 
         {isDm && ch.people.length ? <div className="flex -space-x-2">{ch.people.slice(0, 3).map((p) => <Avatar key={p.id} id={p.id} name={p.name} size={30} ring />)}</div>
           : <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-white shadow-sm" style={{ background: ch.groupColor ?? 'var(--primary)' }}><Icon className="h-4 w-4" /></span>}
         <div className="min-w-0">
-          <h1 className="flex items-center gap-2 truncate font-display text-lg font-semibold text-ink">
+          <h1 className="flex items-center gap-2 truncate font-display text-lg text-ink">
             {isDm ? ch.people.map((p) => p.name).join(', ') || 'Just you' : <>{ch.type !== 'request' && <span className="text-muted">#</span>}{ch.title}</>}
-            {ch.groupCode && <span className="rounded-md px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white" style={{ background: ch.groupColor ?? undefined }}>{ch.groupCode}</span>}
+            {ch.groupCode && <span className="rounded-md px-1.5 py-0.5 text-[10px] font-medium text-white" style={{ background: ch.groupColor ?? undefined }}>{ch.groupCode}</span>}
             {ch.archived && <Badge tone="danger">Archived</Badge>}
           </h1>
           {ch.topic && <p className="truncate text-xs text-muted">{ch.topic}</p>}
@@ -71,11 +71,11 @@ export function ChannelHeader({ ch, pinnedCount, openQuestions, filter }: { ch: 
         <Link href={base} className={cn('rounded-lg px-2.5 py-1.5', !filter ? 'bg-surface-2 font-medium text-ink' : 'text-muted hover:text-ink')}>Messages</Link>
         <Link href={`${base}?filter=pinned`} className={cn('flex items-center gap-1 rounded-lg px-2.5 py-1.5', filter === 'pinned' ? 'bg-surface-2 font-medium text-ink' : 'text-muted hover:text-ink')}><Pin className="h-3.5 w-3.5" />Pinned{pinnedCount > 0 && <span className="text-muted">{pinnedCount}</span>}</Link>
         <Link href={`${base}?filter=questions`} className={cn('flex items-center gap-1 rounded-lg px-2.5 py-1.5', filter === 'questions' ? 'bg-surface-2 font-medium text-ink' : 'text-muted hover:text-ink')}>
-          <CircleQuestionMark className="h-3.5 w-3.5" /><span className="whitespace-nowrap">Questions</span>{openQuestions > 0 && <span className="grid h-4 min-w-4 place-items-center rounded-full bg-ochre px-1 text-[10px] font-semibold text-white">{openQuestions}</span>}
+          <CircleQuestionMark className="h-3.5 w-3.5" /><span className="whitespace-nowrap">Questions</span>{openQuestions > 0 && <span className="grid h-4 min-w-4 place-items-center rounded-full bg-ochre px-1 text-[10px] font-medium text-white">{openQuestions}</span>}
         </Link>
         <form action={base} className="relative ml-1 hidden xl:block">
           <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
-          <input name="q" placeholder="Search here" className="h-8 w-36 rounded-lg border border-line bg-surface pl-7 pr-2 text-xs outline-none transition-all focus:w-52 focus:border-primary" />
+          <input name="q" placeholder="Search here" className="h-8 w-36 rounded-lg border border-line bg-surface pl-7 pr-2 text-xs outline-none transition-[width,border-color] focus:w-52 focus:border-primary" />
         </form>
         <Tip content={ch.muted ? 'Unmute notifications' : 'Mute notifications'}>
           <button className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label={ch.muted ? 'Unmute' : 'Mute'} onClick={() => start(async () => { await setMuted(ch.id, !ch.muted); router.refresh(); })}>
@@ -136,7 +136,7 @@ export function ChatView({ ch, messages, me, draft, task, filter, highlightQuery
     const d = new Date(m.createdAt);
     if (!prev || dayKey(prev.createdAt, me.timezone) !== dayKey(d, me.timezone))
       items.push(<div key={`d-${m.id}`} className="sticky top-0 z-10 my-3 flex justify-center"><span className="rounded-full border border-line bg-surface/90 px-3 py-0.5 text-[11px] font-medium text-muted shadow-sm backdrop-blur">{dayLabel(d, me.timezone)}</span></div>);
-    if (m.id === firstUnread) items.push(<div key="unread" className="my-2 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-accent"><span className="h-px flex-1 bg-accent/40" />New<span className="h-px flex-1 bg-accent/40" /></div>);
+    if (m.id === firstUnread) items.push(<div key="unread" className="my-2 flex items-center gap-3 text-[11px] font-medium text-accent"><span className="h-px flex-1 bg-accent/40" />New<span className="h-px flex-1 bg-accent/40" /></div>);
     const compact = !!prev && !filter && prev.authorId === m.authorId && !prev.deletedAt && d.getTime() - new Date(prev.createdAt).getTime() < 5 * 60_000
       && dayKey(prev.createdAt, me.timezone) === dayKey(d, me.timezone) && !prev.poll && m.id !== firstUnread;
     items.push(<MessageItem key={m.id} m={m} me={me} ch={ch} compact={compact} task={task} highlight={highlightQuery} />);
@@ -150,7 +150,7 @@ export function ChatView({ ch, messages, me, draft, task, filter, highlightQuery
         {messages.length === 0 && pending.length === 0 && (
           <div className="mx-auto mt-16 max-w-sm text-center animate-rise">
             <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-sm border border-line bg-surface-2 text-primary"><Hash className="h-6 w-6" /></div>
-            <h2 className="font-display text-lg font-semibold text-ink">{filter === 'pinned' ? 'Nothing pinned yet' : filter === 'questions' ? 'No open questions' : highlightQuery ? 'No messages match' : 'Start the conversation'}</h2>
+            <h2 className="font-display text-lg text-ink">{filter === 'pinned' ? 'Nothing pinned yet' : filter === 'questions' ? 'No open questions' : highlightQuery ? 'No messages match' : 'Start the conversation'}</h2>
             <p className="mt-1 text-sm text-muted">{filter ? 'Pin important messages so they are easy to find later.' : 'Messages here are visible to everyone who can see this channel.'}</p>
           </div>
         )}
@@ -202,7 +202,7 @@ function MessageItem({ m, me, ch, compact, task, inThread, highlight }: { m: Msg
       <div className="min-w-0 flex-1">
         {!compact && (
           <div className="flex flex-wrap items-baseline gap-x-2">
-            <Link href={`/people/${m.authorId}`} className="text-sm font-semibold text-ink hover:underline">{m.authorName}</Link>
+            <Link href={`/people/${m.authorId}`} className="text-sm font-medium text-ink hover:underline">{m.authorName}</Link>
             <time className="text-[11px] text-muted" dateTime={m.createdAt} title={fmtDateTime(m.createdAt, me.timezone)}>{fmtTime(m.createdAt, me.timezone)}</time>
             {m.pinned && <span className="flex items-center gap-0.5 text-[11px] font-medium text-ochre"><Pin className="h-3 w-3" />Pinned</span>}
           </div>
@@ -496,7 +496,7 @@ export function ThreadPane({ ch, root, replies, me, draft, task }: { ch: Channel
     <aside className="flex min-h-0 w-full flex-col border-l border-line bg-surface/60 animate-[slide-in-right_0.22s_ease-out] lg:w-[26rem]" aria-label="Thread">
       <div className="flex items-center gap-2 border-b border-line px-4 py-3">
         <MessageSquareReply className="h-4 w-4 text-primary" />
-        <h2 className="font-display font-semibold text-ink">Thread</h2>
+        <h2 className="font-display text-ink">Thread</h2>
         <span className="truncate text-xs text-muted">in {ch.type === 'dm' || ch.type === 'group_dm' ? 'direct message' : `#${ch.title}`}</span>
         <Link href={`/messages/${ch.id}`} scroll={false} className="ml-auto rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Close thread"><X className="h-4 w-4" /></Link>
       </div>

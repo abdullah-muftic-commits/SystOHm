@@ -68,18 +68,18 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
         {([['Tasks completed', totals.done, CheckCircle2, 'text-success'], ['New tasks', totals.created, CheckCircle2, 'text-ink-2'], ['Overdue now', totals.overdue, AlertTriangle, totals.overdue ? 'text-danger' : 'text-ink-2'],
           ['Meetings', totals.meetings, CalendarDays, 'text-primary'], ['Decisions approved', totals.decisions, Gavel, 'text-success'], ['Versions approved', totals.approvals, FileCheck2, 'text-primary'],
           ['Requests opened / closed', `${totals.req} / ${totals.reqClosed}`, GitPullRequestArrow, 'text-accent'], ['Messages', totals.msgs, MessageSquare, 'text-ochre']] as const).map(([l, v, I, c], i) => (
-          <Card key={l} className="print-break p-3 animate-rise" style={{ animationDelay: `${i * 35}ms` }}>
-            <I className={cn('mb-1.5 h-4 w-4', c)} /><div className="font-display text-2xl font-semibold tabular-nums text-ink">{v}</div><div className="text-[11px] leading-tight text-muted">{l}</div>
+          <Card key={l} className="print-break p-3">
+            <I className={cn('mb-1.5 h-4 w-4', c)} /><div className="font-display text-2xl tabular-nums text-ink">{v}</div><div className="text-[11px] leading-tight text-muted">{l}</div>
           </Card>
         ))}
       </section>
 
-      <h2 className="mb-3 font-display text-xl font-semibold text-ink">By Working Group</h2>
+      <h2 className="mb-3 font-display text-xl text-ink">By Working Group</h2>
       <div className="mb-8 space-y-4">
         {d.groups.map((g) => (
           <Card key={g.id} className="print-break overflow-hidden">
             <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3" style={{ background: `color-mix(in oklab, ${g.color} 7%, var(--surface))` }}>
-              <GroupTag code={g.code} color={g.color} /><h3 className="font-semibold text-ink">{g.name}</h3>
+              <GroupTag code={g.code} color={g.color} /><h3 className="font-medium text-ink">{g.name}</h3>
               <span className="ml-auto flex flex-wrap gap-x-4 text-xs text-muted">
                 <span><strong className="text-ink">{g.tasksCompleted.length}</strong> done</span><span><strong className="text-ink">{g.tasksCreated}</strong> new</span>
                 <span className={g.overdue ? 'text-danger' : ''}><strong>{g.overdue}</strong> overdue</span><span><strong className="text-ink">{g.messages}</strong> messages</span>
@@ -93,7 +93,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
               <Block title="Approved document versions" empty="None in this period">{g.docsApproved.map((x) => <li key={x.id}><Link href={`/docs/${x.id}`} className="hover:text-primary">{x.title}</Link></li>)}</Block>
               {g.deliverables.length > 0 && (
                 <div className="sm:col-span-2">
-                  <div className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">Deliverables</div>
+                  <div className="mb-1.5 text-xs font-medium text-muted">Deliverables</div>
                   <ul className="space-y-2">{g.deliverables.map((x) => (
                     <li key={x.id} className="grid grid-cols-[1fr_9rem] items-center gap-3">
                       <span><Link href={`/deliverables/${x.id}`} className="hover:text-primary">{x.code} · {x.title}</Link><span className="block text-xs text-muted">{x.due ? `Due ${new Date(x.due).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : 'No due date'} · {x.progress?.basis ?? ''}</span></span>
@@ -109,7 +109,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="print-break">
-          <h2 className="mb-3 font-display text-xl font-semibold text-ink">Issues to follow up</h2>
+          <h2 className="mb-3 font-display text-xl text-ink">Issues to follow up</h2>
           <Card>
             {d.signals.length === 0 ? <p className="p-5 text-sm text-muted">No open issues.</p> : (
               <ul className="divide-y divide-line">{d.signals.map((s) => (
@@ -122,7 +122,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
           </Card>
         </section>
         <section className="print-break">
-          <h2 className="mb-3 font-display text-xl font-semibold text-ink">Activity in this period</h2>
+          <h2 className="mb-3 font-display text-xl text-ink">Activity in this period</h2>
           <Card className="max-h-[36rem] overflow-y-auto p-1.5 print:max-h-none">
             <ActivityFeed items={d.feed} tz={u.timezone} empty="No recorded activity in this period." />
           </Card>
@@ -138,7 +138,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
 function Block({ title, empty, children }: { title: string; empty: string; children: React.ReactNode[] }) {
   return (
     <div>
-      <div className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">{title}</div>
+      <div className="mb-1.5 text-xs font-medium text-muted">{title}</div>
       {children.length ? <ul className="list-inside list-disc space-y-1 text-ink-2 marker:text-line-strong">{children}</ul> : <p className="text-xs text-muted">{empty}</p>}
     </div>
   );

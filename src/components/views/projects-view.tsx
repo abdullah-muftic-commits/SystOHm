@@ -25,13 +25,13 @@ export async function ProjectsView({ u, groupId, sp }: { u: CurrentUser; groupId
       {rows.length === 0 ? <EmptyState icon={<FolderKanban />} title="No projects yet">Projects bring together a small team, its tasks and its documents — including temporary teams across Working Groups.</EmptyState> : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((p, i) => (
-            <Link key={p.id} href={`/projects/${p.id}`} className="animate-rise" style={{ animationDelay: `${i * 35}ms` }}>
+            <Link key={p.id} href={`/projects/${p.id}`} className="animate-rise">
               <Card hover className="flex h-full flex-col p-5">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <GroupTag code={p.groupCode} color={p.groupColor} />{p.shared.map((c) => <Badge key={c}>{c}</Badge>)}
                   {p.isCrossGroup && <Badge tone="accent">Cross-WG</Badge>}{p.visibility === 'project' && <Badge><Lock className="h-3 w-3" />Team only</Badge>}{p.archived && <Badge>Archived</Badge>}
                 </div>
-                <h3 className="mt-2 font-display text-lg font-semibold leading-snug text-ink">{p.title}</h3>
+                <h3 className="mt-2 font-display text-lg leading-snug text-ink">{p.title}</h3>
                 {p.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{p.description}</p>}
                 <div className="mt-auto pt-4">
                   <div className="mb-1 flex justify-between text-xs text-muted"><span>{p.done}/{p.total} tasks done</span><span>{p.endsOn ? `ends ${fmtDay(p.endsOn)}` : ''}</span></div>

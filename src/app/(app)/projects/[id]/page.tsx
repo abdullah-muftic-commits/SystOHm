@@ -50,13 +50,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           <GroupTag code={r.groupCode} color={r.groupColor} />{ctx.sharedCodes.map((c) => <Badge key={c}>{c}</Badge>)}
           {p.isCrossGroup && <Badge tone="accent">Intergroup project</Badge>}<VisibilityBadge visibility={r.visibility} groups={ctx.sharedCodes} />
         </div>
-        <h1 className="mt-2 flex items-center gap-3 font-display text-2xl font-semibold text-ink sm:text-3xl"><FolderKanban className="h-7 w-7 text-accent" />{r.title}</h1>
+        <h1 className="mt-2 flex items-center gap-3 font-display text-2xl text-ink sm:text-3xl"><FolderKanban className="h-7 w-7 text-accent" />{r.title}</h1>
         {r.description && <p className="mt-2 max-w-3xl text-ink-2">{r.description}</p>}
         <div className="mt-3"><ResourceToolbar id={id} href={`/projects/${id}`} title={r.title} level={r.level} canShare={r.canShare} bookmarked={ctx.bookmarked} following={ctx.following}
           pinned={r.pinned} archived={!!r.archivedAt} deleted={!!r.deletedAt} kind="project" sharing={ctx.sharing} /></div>
       </header>
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
-        <Card className="p-4"><p className="text-xs text-muted">Progress</p><p className="mt-1 font-display text-2xl font-semibold text-ink">{pct}%</p><Progress value={pct} tone="accent" className="mt-2" /><p className="mt-1 text-xs text-muted">{done} of {total} tasks completed</p></Card>
+        <Card className="p-4"><p className="text-xs text-muted">Progress</p><p className="mt-1 font-display text-2xl text-ink">{pct}%</p><Progress value={pct} tone="accent" className="mt-2" /><p className="mt-1 text-xs text-muted">{done} of {total} tasks completed</p></Card>
         <Card className="p-4"><p className="text-xs text-muted">Timeline</p><p className="mt-1 text-sm font-medium text-ink">{p.startsOn ? fmtDay(p.startsOn) : 'No start'} → {p.endsOn ? fmtDay(p.endsOn) : 'open-ended'}</p>
           {elapsed !== null && <><Progress value={elapsed} className="mt-3" tone={elapsed > pct + 25 ? 'ochre' : 'primary'} /><p className="mt-1 text-xs text-muted">{Math.round(elapsed)}% of the time elapsed{elapsed > pct + 25 ? ' — work is behind schedule' : ''}</p></>}</Card>
         <Card className="p-4"><p className="text-xs text-muted">Team</p><p className="mt-1 text-sm font-medium text-ink">{d.members.length} people · lead {p.leadName ?? '—'}</p>
@@ -65,7 +65,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <Card className="p-4">
-            <div className="mb-3 flex items-center gap-2"><ListChecks className="h-4 w-4 text-primary" /><h2 className="font-semibold text-ink">Tasks</h2>
+            <div className="mb-3 flex items-center gap-2"><ListChecks className="h-4 w-4 text-primary" /><h2 className="font-medium text-ink">Tasks</h2>
               <div className="ml-auto">{r.level >= 2 && !u.isGuest && <NewTaskButton groups={groups} defaultGroup={r.ownerGroupId} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items} projects={[{ id, title: r.title }]} defaults={{ projectId: id }} />}</div></div>
             <TaskBoard tasks={d.tasks} statuses={settings.task_statuses.items} />
           </Card>

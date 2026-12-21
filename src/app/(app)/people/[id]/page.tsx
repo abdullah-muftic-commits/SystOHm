@@ -52,7 +52,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
           <div className="-mt-12 flex flex-wrap items-end gap-4">
             <Avatar id={p.id} name={name} size={96} ring className="animate-pop" />
             <div className="min-w-0 flex-1 basis-full pt-1 sm:basis-auto sm:pt-14">
-              <h1 className="font-display text-2xl font-semibold text-ink sm:text-3xl">{name}</h1>
+              <h1 className="font-display text-2xl text-ink sm:text-3xl">{name}</h1>
               <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
                 {p.institution && <span className="flex items-center gap-1"><Building2 className="h-4 w-4" />{p.institution}</span>}
                 {p.country && <span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{p.country}</span>}
@@ -80,10 +80,10 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         <div className="min-w-0 space-y-5">
           {(p.bio || p.researchInterests.length > 0 || p.expertise.length > 0) && (
             <Card className="space-y-5 p-6">
-              {p.bio && <div><h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">About</h2><p className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink">{p.bio}</p></div>}
-              {p.expertise.length > 0 && <div><h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">Expertise</h2><div className="flex flex-wrap gap-1.5">{p.expertise.map((e) => <Link key={e} href={`/people?q=${encodeURIComponent(e)}`}><Badge tone="accent">{e}</Badge></Link>)}</div></div>}
-              {p.researchInterests.length > 0 && <div><h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">Research interests</h2><div className="flex flex-wrap gap-1.5">{p.researchInterests.map((e) => <Badge key={e}>{e}</Badge>)}</div></div>}
-              {p.skills.length > 0 && <div><h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">Methods & skills</h2><div className="flex flex-wrap gap-1.5">{p.skills.map((e) => <Badge key={e}>{e}</Badge>)}</div></div>}
+              {p.bio && <div><h2 className="mb-1.5 text-xs font-medium text-muted">About</h2><p className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink">{p.bio}</p></div>}
+              {p.expertise.length > 0 && <div><h2 className="mb-1.5 text-xs font-medium text-muted">Expertise</h2><div className="flex flex-wrap gap-1.5">{p.expertise.map((e) => <Link key={e} href={`/people?q=${encodeURIComponent(e)}`}><Badge tone="accent">{e}</Badge></Link>)}</div></div>}
+              {p.researchInterests.length > 0 && <div><h2 className="mb-1.5 text-xs font-medium text-muted">Research interests</h2><div className="flex flex-wrap gap-1.5">{p.researchInterests.map((e) => <Badge key={e}>{e}</Badge>)}</div></div>}
+              {p.skills.length > 0 && <div><h2 className="mb-1.5 text-xs font-medium text-muted">Methods & skills</h2><div className="flex flex-wrap gap-1.5">{p.skills.map((e) => <Badge key={e}>{e}</Badge>)}</div></div>}
             </Card>
           )}
           <Card>

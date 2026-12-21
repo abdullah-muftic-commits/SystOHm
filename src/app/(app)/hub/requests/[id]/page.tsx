@@ -72,7 +72,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
           {x.dueDate && <DueLabel date={x.dueDate} done={closed} />}
           <VisibilityBadge visibility={r.visibility} groups={ctx.sharedCodes} />
         </div>
-        <h1 className="mt-2 font-display text-2xl font-semibold leading-tight text-ink sm:text-3xl">{r.title}</h1>
+        <h1 className="mt-2 font-display text-2xl leading-tight text-ink sm:text-3xl">{r.title}</h1>
         <div className="mt-3"><ResourceToolbar id={id} href={`/hub/requests/${id}`} title={r.title} level={r.level} canShare={r.canShare} bookmarked={ctx.bookmarked} following={ctx.following}
           pinned={r.pinned} archived={!!r.archivedAt} deleted={!!r.deletedAt} kind="collab_request" sharing={ctx.sharing} /></div>
       </header>
@@ -81,7 +81,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
       <Card className="relative mb-5 overflow-hidden p-5 animate-rise" style={{ borderLeft: `3px solid ${x.requestingColor}` }}>
         <div className="relative grid items-center gap-4 md:grid-cols-[14rem_auto_1fr]">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">Asking</div>
+            <div className="text-[11px] font-medium text-muted">Asking</div>
             <div className="mt-1 flex items-center gap-2"><GroupTag code={x.requestingCode} color={x.requestingColor} href={`/wg/${x.requestingSlug}`} /><span className="truncate text-sm text-ink">{x.requestingName}</span></div>
           </div>
           <ArrowRight className="hidden h-6 w-6 text-muted md:block" aria-hidden />
@@ -103,7 +103,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
           <ol className="relative mt-5 flex items-center gap-2" aria-label="Request progress">
             {steps.map((s, i) => (
               <li key={s} className="flex flex-1 items-center gap-2">
-                <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-semibold transition ${i <= stepIdx ? 'bg-primary text-primary-fg' : 'bg-surface-3 text-muted'}`}>{i + 1}</span>
+                <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-medium transition ${i <= stepIdx ? 'bg-primary text-primary-fg' : 'bg-surface-3 text-muted'}`}>{i + 1}</span>
                 <span className={`hidden text-xs sm:inline ${i === stepIdx ? 'font-medium text-ink' : 'text-muted'}`}>{REQUEST_STATUS[s].label}</span>
                 {i < steps.length - 1 && <span className={`h-px flex-1 origin-left animate-[grow-x_0.6s_ease-out] ${i < stepIdx ? 'bg-primary' : 'bg-line'}`} />}
               </li>
@@ -115,13 +115,13 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <Card className="p-6">
-            {r.description && <><h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Context</h2><div className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink"><RichText text={r.description} /></div></>}
-            <h2 className={`mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted ${r.description ? 'mt-6' : ''}`}><Target className="h-3.5 w-3.5" />Expected contribution</h2>
+            {r.description && <><h2 className="mb-2 text-xs font-medium text-muted">Context</h2><div className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink"><RichText text={r.description} /></div></>}
+            <h2 className={`mb-2 flex items-center gap-1.5 text-xs font-medium text-muted ${r.description ? 'mt-6' : ''}`}><Target className="h-3.5 w-3.5" />Expected contribution</h2>
             <div className="whitespace-pre-wrap text-sm leading-relaxed text-ink-2">{x.expectedContribution ? <RichText text={x.expectedContribution} /> : <span className="text-muted">Not specified.</span>}</div>
-            {x.outcome && <div className="mt-6 rounded-xl bg-success-soft p-4"><h2 className="mb-1 text-xs font-semibold uppercase tracking-wider text-success">Outcome</h2><div className="whitespace-pre-wrap text-sm text-ink"><RichText text={x.outcome} /></div></div>}
+            {x.outcome && <div className="mt-6 rounded-xl bg-success-soft p-4"><h2 className="mb-1 text-xs font-medium text-success">Outcome</h2><div className="whitespace-pre-wrap text-sm text-ink"><RichText text={x.outcome} /></div></div>}
           </Card>
 
-          {next.length > 0 && <Card className="p-5"><h2 className="mb-3 text-sm font-semibold text-ink">Next step</h2><RequestWorkflow id={id} next={next} />
+          {next.length > 0 && <Card className="p-5"><h2 className="mb-3 text-sm font-medium text-ink">Next step</h2><RequestWorkflow id={id} next={next} />
             {!requesterSide && <p className="mt-3 text-xs text-muted">Only the requesting group or a coordinator can close or cancel this request.</p>}</Card>}
 
           {x.channelId && x.channelVisible && (

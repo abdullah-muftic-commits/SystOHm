@@ -12,7 +12,7 @@ export default async function AdminContent() {
   const usage = Object.fromEntries((await sys<{ k: string; n: number }[]>`select task_status as k, count(*)::int as n from tasks group by 1`).map((r) => [r.k, r.n]));
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl font-semibold text-ink">Content &amp; workflows</h1>
+      <h1 className="font-display text-3xl text-ink">Content &amp; workflows</h1>
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <Card><CardHeader icon={<FolderTree className="text-accent" />} title="Repository categories" subtitle="Used to file and filter documents and files." /><div className="px-5 pb-5"><CategoriesForm items={s.repository_categories.items} /></div></Card>
         <Card><CardHeader icon={<Tags className="text-ochre" />} title="Custom metadata fields" subtitle="Extra details recorded for files and documents." /><div className="px-5 pb-5"><MetadataFieldsEditor fields={s.metadata_fields.items} /></div></Card>

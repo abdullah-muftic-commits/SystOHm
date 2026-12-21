@@ -28,7 +28,7 @@ function S({ id, title, icon: Icon, children }: { id: string; title: string; ico
   return (
     <section id={id} className="scroll-mt-20">
       <Card className="p-6">
-        <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-ink"><span className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent"><Icon className="h-4 w-4" /></span>{title}</h2>
+        <h2 className="flex items-center gap-2 font-display text-xl text-ink"><span className="grid h-8 w-8 place-items-center rounded-lg bg-accent-soft text-accent"><Icon className="h-4 w-4" /></span>{title}</h2>
         <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-2 [&_b]:font-medium [&_b]:text-ink [&_li]:ml-5 [&_li]:list-disc [&_a]:text-primary [&_a:hover]:underline">{children}</div>
       </Card>
     </section>

@@ -38,7 +38,7 @@ export default async function GuestPage() {
           <CardHeader title="Shared with you" subtitle="Only these items are visible to you. Internal discussions, the member directory and other content are not." />
           {d.items.length === 0 ? <div className="px-5 pb-5"><EmptyState icon={<DoorOpen />} title="Nothing shared yet">When a member shares a document or file with you, it appears here.</EmptyState></div> : (
             <ul className="divide-y divide-line">{d.items.map((r, i) => (
-              <li key={r.id} className="animate-rise" style={{ animationDelay: `${i * 30}ms` }}><Link href={resourceHref(r.kind, r.id)} className="flex items-center gap-3 px-5 py-3 transition hover:bg-surface-2">
+              <li key={r.id} className="animate-rise"><Link href={resourceHref(r.kind, r.id)} className="flex items-center gap-3 px-5 py-3 transition hover:bg-surface-2">
                 <span className="grid h-9 w-9 place-items-center rounded-lg bg-surface-2"><KindIcon kind={r.kind} className="h-4 w-4 text-muted" /></span>
                 <span className="min-w-0 flex-1"><span className="block truncate font-medium text-ink">{r.title}</span><span className="text-xs text-muted"><KindLabel kind={r.kind} /> · shared by {r.grantedByName ?? '—'}{r.expiresAt && ` · until ${fmtDay(r.expiresAt)}`}</span></span>
                 <Badge tone={r.level === 'view' ? 'neutral' : 'info'}>{LEVEL[r.level]}</Badge>

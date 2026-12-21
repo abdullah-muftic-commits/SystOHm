@@ -36,7 +36,7 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3 animate-rise">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-xs"><Badge tone="accent">{MAP_TYPES[m.mapType]?.label ?? m.mapType}</Badge><GroupTag code={r.groupCode} color={r.groupColor} /><VisibilityBadge visibility={r.visibility} groups={ctx.sharedCodes} /></div>
-          <h1 className="mt-1.5 font-display text-2xl font-semibold leading-tight text-ink">{r.title}</h1>
+          <h1 className="mt-1.5 font-display text-2xl leading-tight text-ink">{r.title}</h1>
           {r.description && <p className="mt-1 max-w-3xl text-sm text-muted">{r.description}</p>}
         </div>
         <ResourceToolbar id={id} href={`/maps/${id}`} title={r.title} level={r.level} canShare={r.canShare} bookmarked={ctx.bookmarked} following={ctx.following}

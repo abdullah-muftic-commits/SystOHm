@@ -162,7 +162,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
           ) : (
             <><ul className="space-y-1">
               {sp.all === 'attention' ? actions : actions.slice(0, 5)}
-            </ul>{attentionCount > 5 && <Link className="block px-3 pt-3 text-sm font-semibold text-primary" href={sp.all === 'attention' ? '/' : '/?all=attention'}>{sp.all === 'attention' ? "Show fewer" : "View all " + attentionCount}</Link>}</>
+            </ul>{attentionCount > 5 && <Link className="block px-3 pt-3 text-sm font-medium text-primary" href={sp.all === 'attention' ? '/' : '/?all=attention'}>{sp.all === 'attention' ? "Show fewer" : "View all " + attentionCount}</Link>}</>
           )}
         </div>
       </Card>
@@ -262,14 +262,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     <div>
       {sp.welcome && (
         <div className="mb-6 rounded-2xl border border-accent/30 bg-accent-soft/60 p-5 animate-rise">
-          <p className="font-display text-xl font-semibold text-ink">Getting started</p>
+          <p className="font-display text-xl text-ink">Getting started</p>
           <p className="mt-1 text-sm text-ink-2">Three quick steps: <Link href="/settings" className="underline">complete your profile</Link> so colleagues can find your expertise, open your <Link href={user.groups[0] ? `/wg/${user.groups[0].slug}` : '/people'} className="underline">Working Group</Link>, and read the <Link href="/help" className="underline">short guide</Link>.</p>
         </div>
       )}
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-line bg-gradient-to-br from-primary-soft/70 to-surface p-5 sm:p-7 animate-rise [&>div:first-child]:flex-[1_1_24rem]">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5 animate-rise [&>div:first-child]:flex-[1_1_24rem]">
         <div>
-          <p className="text-sm text-muted">{fmtDateTime(new Date(), tz, 'EEEE d MMMM yyyy')}</p>
-          <h1 className="mt-1 font-display text-[1.9rem] leading-tight font-medium text-ink sm:text-[2.8rem]">Welcome to SystOHm Connect</h1>
+          <p className="text-sm text-muted">Home · {user.name}</p>
+          <h1 className="mt-1 font-display text-[1.9rem] leading-tight font-medium text-ink sm:text-[2.5rem]">{fmtDateTime(new Date(), tz, 'EEEE d MMMM')}</h1>
           <p className="mt-1.5 text-ink-2">
             {attentionCount > 0 ? <>You have <b className="text-accent">{attentionCount} item{attentionCount === 1 ? '' : 's'}</b> waiting for you</> : 'No personal replies are due'}
             {data.meetings[0] ? <>, and your next confirmed meeting is <Link className="underline-grow font-medium text-ink" href={`/meetings/${data.meetings[0].id}`}>{data.meetings[0].title}</Link> on {fmtDateTime(data.meetings[0].startsAt, tz, 'EEEE d MMM, HH:mm')}.</> : '.'}
@@ -291,12 +291,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   );
 }
 
-const TONES: Record<string, string> = {
-  accent: 'bg-accent-soft text-accent', ochre: 'bg-ochre-soft text-ochre', primary: 'bg-primary-soft text-primary',
-  info: 'bg-info-soft text-info', danger: 'bg-danger-soft text-danger', success: 'bg-success-soft text-success',
-};
-function IconBubble({ tone, children }: { tone: string; children: React.ReactNode }) {
-  return <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg [&>svg]:h-4 [&>svg]:w-4 ${TONES[tone] ?? TONES.primary}`}>{children}</span>;
+/** Icons take the text colour; urgency is carried by the item's own wording, not by a coloured tile. */
+function IconBubble({ children }: { tone?: string; children: React.ReactNode }) {
+  return <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-2 text-ink-2 [&>svg]:h-4 [&>svg]:w-4">{children}</span>;
 }
 
 function AttentionRow({ icon, tone, href, title, meta }: { icon: React.ReactNode; tone: string; href: string; title: React.ReactNode; meta?: React.ReactNode }) {
@@ -305,7 +302,7 @@ function AttentionRow({ icon, tone, href, title, meta }: { icon: React.ReactNode
       <Link href={href} className="flex items-center gap-3 rounded-xl px-3 py-2 transition hover:bg-surface-2">
         <IconBubble tone={tone}>{icon}</IconBubble>
         <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 text-sm text-ink [&_b]:font-semibold">{title}</span>
+          <span className="line-clamp-2 text-sm text-ink [&_b]:font-medium">{title}</span>
           {meta && <span className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted">{meta}</span>}
         </span>
         <ArrowRight className="h-4 w-4 text-muted" />

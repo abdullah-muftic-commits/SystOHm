@@ -44,8 +44,8 @@ export function RecordDrawer({ ctx, record, onClose, onStep, onDelete, index, co
                 <D.Title asChild>
                   {ctx.editable
                     ? <textarea value={title} onChange={(e) => setTitle(e.target.value)} onBlur={saveTitle} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLElement).blur(); } }}
-                        rows={1} placeholder="Untitled" aria-label={ctx.fields[0]?.name ?? 'Title'} className="field-sizing-content w-full resize-none bg-transparent font-display text-2xl font-semibold leading-tight text-ink outline-none placeholder:text-muted/60" />
-                    : <h2 className="font-display text-2xl font-semibold leading-tight text-ink">{title || 'Untitled'}</h2>}
+                        rows={1} placeholder="Untitled" aria-label={ctx.fields[0]?.name ?? 'Title'} className="field-sizing-content w-full resize-none bg-transparent font-display text-2xl leading-tight text-ink outline-none placeholder:text-muted/60" />
+                    : <h2 className="font-display text-2xl leading-tight text-ink">{title || 'Untitled'}</h2>}
                 </D.Title>
                 <dl className="mt-5 space-y-1">
                   {ctx.fields.filter((f) => f.id !== TITLE_FIELD).map((f) => {

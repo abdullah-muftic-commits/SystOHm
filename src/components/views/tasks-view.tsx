@@ -44,7 +44,7 @@ export async function TasksView({ u, groupId, base, sp, defaultScope = 'mine' }:
         </div>
         {!groupId && (
           <div className="flex flex-wrap rounded-xl border border-line bg-surface p-1 text-sm">
-            {[['mine', 'My tasks'], ['all', 'All I can see'], ['cross', 'Cross-WG']].map(([k, l]) => <Link key={k} href={qs({ scope: k })} className={cn('rounded-lg px-3 py-1 transition', scope === k ? 'bg-accent-soft font-medium text-accent' : 'text-muted hover:text-ink')}>{l}</Link>)}
+            {[['mine', 'My tasks'], ['all', 'All I can see'], ['cross', 'Cross-WG']].map(([k, l]) => <Link key={k} href={qs({ scope: k })} className={cn('rounded-lg px-3 py-1 transition-colors', scope === k ? 'bg-primary-soft font-medium text-primary' : 'text-muted hover:text-ink')}>{l}</Link>)}
           </div>
         )}
         <form action={base} className="flex flex-wrap items-center gap-2 text-sm">
@@ -68,7 +68,7 @@ export async function TasksView({ u, groupId, base, sp, defaultScope = 'mine' }:
             if (!items.length) return null;
             return (
               <section key={s.key} className="animate-fade-in">
-                <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />{s.label}<span className="font-normal text-muted">{items.length}</span></h3>
+                <h3 className="mb-2 flex items-center gap-2 text-sm font-medium text-ink"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />{s.label}<span className="font-normal text-muted">{items.length}</span></h3>
                 <Card className="divide-y divide-line overflow-hidden">{items.map((t) => <TaskLine key={t.id} t={t} color={s.color} />)}</Card>
               </section>
             );
@@ -111,7 +111,7 @@ function TaskCalendar({ tasks, month, qs, statusMeta }: { tasks: TaskRow[]; mont
     <Card className="overflow-hidden">
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <Link href={qs({ month: format(addMonths(base, -1), 'yyyy-MM') })} className="rounded-lg p-1 hover:bg-surface-2" aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></Link>
-        <h3 className="font-display text-lg font-semibold">{format(base, 'MMMM yyyy')}</h3>
+        <h3 className="font-display text-lg">{format(base, 'MMMM yyyy')}</h3>
         <Link href={qs({ month: format(addMonths(base, 1), 'yyyy-MM') })} className="rounded-lg p-1 hover:bg-surface-2" aria-label="Next month"><ChevronRight className="h-4 w-4" /></Link>
       </div>
       <div className="grid grid-cols-7 border-b border-line bg-surface-2/50 text-center text-xs font-medium text-muted">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d} className="py-2">{d}</div>)}</div>
@@ -120,7 +120,7 @@ function TaskCalendar({ tasks, month, qs, statusMeta }: { tasks: TaskRow[]; mont
           const key = format(d, 'yyyy-MM-dd'); const items = byDay.get(key) ?? [];
           return (
             <div key={key} className={cn('min-h-24 border-b border-r border-line p-1.5 text-xs', !isSameMonth(d, base) && 'bg-surface-2/40 text-muted')}>
-              <div className={cn('mb-1 flex h-6 w-6 items-center justify-center rounded-full', isToday(d) ? 'bg-accent font-semibold text-white' : 'text-muted')}>{format(d, 'd')}</div>
+              <div className={cn('mb-1 flex h-6 w-6 items-center justify-center rounded-full', isToday(d) ? 'bg-accent font-medium text-white' : 'text-muted')}>{format(d, 'd')}</div>
               <div className="space-y-1">
                 {items.slice(0, 4).map((t) => (
                   <Link key={t.id} href={`/tasks/${t.id}`} className="block truncate rounded-md px-1.5 py-0.5 text-[11px] font-medium transition hover:brightness-95" title={t.title}

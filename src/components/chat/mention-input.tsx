@@ -57,7 +57,7 @@ export const MentionTextarea = forwardRef<HTMLTextAreaElement, Omit<React.Compon
         />
         {q !== null && people.length > 0 && (
           <ul role="listbox" className="absolute bottom-full left-0 z-30 mb-2 w-72 overflow-hidden rounded-xl border border-line bg-surface p-1 shadow-xl animate-pop">
-            <li className="px-2 py-1 text-[11px] font-medium uppercase tracking-wider text-muted">Mention someone</li>
+            <li className="px-2 py-1 text-[11px] font-medium text-muted">Mention someone</li>
             {people.map((x, i) => (
               <li key={x.id} role="option" aria-selected={i === sel}>
                 <button type="button" onMouseDown={(e) => { e.preventDefault(); pick(x); }} onMouseEnter={() => setSel(i)}

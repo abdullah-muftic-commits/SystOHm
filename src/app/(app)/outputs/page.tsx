@@ -62,7 +62,7 @@ export default async function OutputsPage() {
                   <div className="flex flex-wrap items-center gap-2"><Badge tone={STATUS[d.status].tone}>{STATUS[d.status].label}</Badge>
                     <span className="truncate font-medium text-ink">{d.metadata.title}</span></div>
                   <div className="mt-1 font-mono text-[11px] text-muted">
-                    {d.metadata.creators.length} AUTHOR{d.metadata.creators.length === 1 ? '' : 'S'} · {d.metadata.licence.toUpperCase()} · {d.updatedAt.toISOString().slice(0, 10)} · {d.by}
+                    {d.metadata.creators.length} author{d.metadata.creators.length === 1 ? '' : 's'} · {d.metadata.licence.toUpperCase()} · {d.updatedAt.toISOString().slice(0, 10)} · {d.by}
                     {d.doi && <> · <a className="text-cobalt underline-offset-2 hover:underline" href={`https://doi.org/${d.doi}`} target="_blank" rel="noopener noreferrer">{d.doi}</a></>}
                   </div>
                 </div>
@@ -99,14 +99,14 @@ export default async function OutputsPage() {
               };
               return (
                 <li key={o.id} className="row-archival grid gap-2 px-4 py-3 md:grid-cols-[6rem_minmax(0,1fr)_auto] md:items-center">
-                  <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">{o.kind === 'document' ? 'Document' : 'File'}{o.deliverable ? <div>{o.deliverable}</div> : null}</div>
+                  <div className="font-mono text-[11px] tracking-[0.06em] text-muted">{o.kind === 'document' ? 'Document' : 'File'}{o.deliverable ? <div>{o.deliverable}</div> : null}</div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">{o.groupCode && <GroupTag code={o.groupCode} color={o.groupColor} />}
                       <Link href={resourceHref(o.kind, o.id)} className="truncate font-medium text-ink hover:underline">{o.title}</Link></div>
-                    <div className="mt-1 font-mono text-[11px] text-muted">{o.status === 'approved' ? 'APPROVED' : 'FINAL OUTPUT'} · {o.updatedAt.toISOString().slice(0, 10)}{o.doi ? ` · DOI ${o.doi}` : ''}</div>
+                    <div className="mt-1 font-mono text-[11px] text-muted">{o.status === 'approved' ? 'Approved' : 'Final output'} · {o.updatedAt.toISOString().slice(0, 10)}{o.doi ? ` · DOI ${o.doi}` : ''}</div>
                   </div>
                   <div>
-                    {active.has(o.id) ? <span className="text-xs text-muted">Deposit in progress</span> : published.has(o.id) ? <span className="font-mono text-[11px] text-success">DEPOSITED · {published.get(o.id)}</span> : o.doi ? <span className="text-xs text-muted">Already has a DOI</span> : (
+                    {active.has(o.id) ? <span className="text-xs text-muted">Deposit in progress</span> : published.has(o.id) ? <span className="font-mono text-[11px] text-success">Deposited · {published.get(o.id)}</span> : o.doi ? <span className="text-xs text-muted">Already has a DOI</span> : (
                       <DepositForm resourceId={o.id} initial={initial} licences={LICENCES} uploadTypes={UPLOAD_TYPES} suggested={suggested}
                         trigger={<button className={btn('outline', 'sm')}><Upload className="h-3.5 w-3.5" />Prepare deposit</button>} />
                     )}

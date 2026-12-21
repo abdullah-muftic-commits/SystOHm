@@ -50,13 +50,13 @@ export default async function AdminOverview() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl font-semibold text-ink">Overview</h1>
+      <h1 className="font-display text-3xl text-ink">Overview</h1>
       {k.archival && <Notice tone="warning" title="Read-only archival mode is on">Members can read and export, but nothing can be changed. Turn it off under Data &amp; privacy.</Notice>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {tiles.map((t, i) => (
-          <Link key={t.label} href={t.href} className="group rounded-2xl border border-line bg-surface p-4 shadow-soft transition hover:border-line-strong hover:shadow-lift animate-rise" style={{ animationDelay: `${i * 40}ms` }}>
+          <Link key={t.label} href={t.href} className="group rounded-2xl border border-line bg-surface p-4 shadow-soft transition hover:border-line-strong hover:shadow-lift">
             <t.icon className={cn('mb-2 h-5 w-5 transition', t.tone)} />
-            <div className="font-display text-2xl font-semibold tabular-nums text-ink">{t.value}</div>
+            <div className="font-display text-2xl tabular-nums text-ink">{t.value}</div>
             <div className="text-xs text-muted">{t.label}</div>
             {t.sub && <div className="mt-1 text-[11px] text-accent">{t.sub}</div>}
           </Link>
@@ -101,10 +101,10 @@ export default async function AdminOverview() {
       )}
 
       <section>
-        <h2 className="mb-3 font-display text-xl font-semibold text-ink">What you can change</h2>
+        <h2 className="mb-3 font-display text-xl text-ink">What you can change</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {sections.map((s, i) => (
-            <Link key={s.key} href={s.href} className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40 hover:bg-accent-soft/40 animate-rise" style={{ animationDelay: `${i * 30}ms` }}>
+            <Link key={s.key} href={s.href} className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40 hover:bg-accent-soft/40">
               <div className="min-w-0 flex-1"><div className="font-medium text-ink">{s.label}</div><div className="text-xs text-muted">{s.hint}</div></div>
               <ArrowRight className="h-4 w-4 text-muted transition group-hover:translate-x-1 group-hover:text-accent" />
             </Link>

@@ -46,10 +46,10 @@ export default async function PagesIndex({ searchParams }: { searchParams: Promi
         <div className="space-y-8">
           {[...sections.entries()].map(([k, s]) => (
             <section key={k}>
-              <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink-2">{s.label}<span className="text-xs font-normal text-muted">{s.items.length} page{s.items.length === 1 ? '' : 's'}</span></h2>
+              <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-ink-2">{s.label}<span className="text-xs font-normal text-muted">{s.items.length} page{s.items.length === 1 ? '' : 's'}</span></h2>
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {s.items.map((p, i) => (
-                  <li key={p.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 12) * 35}ms` }}>
+                  <li key={p.id} className="animate-rise">
                     <Link href={`/pages/${p.id}`} className="group block h-full overflow-hidden rounded-2xl border border-line bg-surface shadow-soft transition hover:border-line-strong hover:shadow-lift">
                       <div className="h-16 transition-[height] duration-300 group-hover:h-20" style={{ background: p.cover ? COVERS[p.cover]?.css : 'var(--surface-2)' }} />
                       <div className="-mt-6 px-4 pb-4">

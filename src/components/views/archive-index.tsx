@@ -27,8 +27,8 @@ const MIME: [RegExp, string][] = [
   [/markdown/, 'MD'], [/text\/plain/, 'TXT'], [/png/, 'PNG'], [/jpe?g/, 'JPG'], [/svg/, 'SVG'], [/webp/, 'WEBP'], [/zip|compressed/, 'ZIP'], [/json/, 'JSON'], [/xml/, 'XML'],
 ];
 export function formatOf(r: { kind: string; mime: string | null; title: string }) {
-  if (r.kind === 'folder') return 'FOLDER';
-  if (r.kind === 'document') return 'ONLINE DOC';
+  if (r.kind === 'folder') return 'Folder';
+  if (r.kind === 'document') return 'Online doc';
   const hit = r.mime && MIME.find(([re]) => re.test(r.mime!));
   if (hit) return hit[1];
   const ext = r.title.match(/\.([a-z0-9]{1,5})$/i)?.[1];
@@ -81,7 +81,7 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
                 <div className="min-w-0">
                   <div className="flex min-w-0 items-center gap-2">
                     {r.pinned && <Pin className="h-3 w-3 shrink-0 text-accent" aria-label="Pinned" />}
-                    <Link href={r.href} className={cn('line-clamp-2 break-words text-[0.95rem] font-medium text-ink outline-none after:absolute after:inset-0 after:content-[""] focus-visible:outline-none', r.kind === 'folder' && 'font-semibold')}>
+                    <Link href={r.href} className={cn('line-clamp-2 break-words text-[0.95rem] font-medium text-ink outline-none after:absolute after:inset-0 after:content-[""] focus-visible:outline-none', r.kind === 'folder' && 'font-medium')}>
                       {r.title}
                     </Link>
                     <span className="shrink-0 md:hidden"><GroupTag code={r.groupCode} color={r.groupColor} /></span>
@@ -103,7 +103,7 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
                   <div className="mt-1 truncate font-mono text-[11px] tabular-nums text-muted" title={`${trash ? 'Deleted' : 'Updated'}${r.updatedByName && !trash ? ` by ${r.updatedByName}` : ''}`}>
                     <time dateTime={trash ? r.deletedAt ?? undefined : r.updatedAt}>{isoDay(trash ? r.deletedAt : r.updatedAt)}</time>
                     <span className="mx-1.5 text-line-strong">•</span>{fmt}
-                    {r.kind === 'folder' ? <><span className="mx-1.5 text-line-strong">•</span>{r.children ?? 0} {(r.children ?? 0) === 1 ? 'ITEM' : 'ITEMS'}</> : r.size ? <><span className="mx-1.5 text-line-strong">•</span>{formatBytes(Number(r.size))}</> : null}
+                    {r.kind === 'folder' ? <><span className="mx-1.5 text-line-strong">•</span>{r.children ?? 0} {(r.children ?? 0) === 1 ? 'item' : 'items'}</> : r.size ? <><span className="mx-1.5 text-line-strong">•</span>{formatBytes(Number(r.size))}</> : null}
                   </div>
                 </div>
                 {/* 4 · actions */}

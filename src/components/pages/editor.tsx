@@ -242,12 +242,12 @@ export function PageEditor({ pageId, version: v0, initial, hasDraft, draftNote, 
       <div className="flex items-start gap-6">
         {/* Canvas */}
         <div className={cn('mx-auto w-full min-w-0', WIDTH[draft.width])} onClick={(e) => { if (e.target === e.currentTarget) setSel(null); }}>
-          <div className={cn('relative overflow-hidden rounded-3xl transition-all duration-300', cover ? 'h-32 sm:h-40' : 'h-3')} style={cover ? { background: cover.css } : undefined} />
+          <div className={cn('relative overflow-hidden rounded-3xl transition-[height] duration-300', cover ? 'h-32 sm:h-40' : 'h-3')} style={cover ? { background: cover.css } : undefined} />
           <div className={cn('relative', cover ? '-mt-9 px-2 sm:px-6' : 'mt-2')}>
             <button type="button" onClick={() => { setTab('page'); setPanelOpen(true); }} title="Change icon"
               className={cn('mb-2 grid h-16 w-16 place-items-center rounded-2xl border border-line bg-surface text-3xl shadow-lift transition', !draft.icon && 'border-dashed text-base text-muted')}>{draft.icon ?? 'Icon'}</button>
             <input value={draft.title} onChange={(e) => commit((d) => ({ ...d, title: e.target.value }), 'title')} aria-label="Page title" placeholder="Untitled page" maxLength={300}
-              className="w-full bg-transparent font-display text-4xl font-semibold tracking-tight text-ink outline-none placeholder:text-muted/60" />
+              className="w-full bg-transparent font-display text-4xl tracking-tight text-ink outline-none placeholder:text-muted/60" />
             <p className="mt-1 text-xs text-muted">{context.groupCode ? `Page in ${context.groupCode}` : context.visibility === 'private' ? 'Private page' : 'Action-wide page'} · Drag the handle to move a block, the right edge to resize it. Press <kbd className="rounded border border-line px-1 font-mono">/</kbd> to add a block.</p>
           </div>
 
@@ -363,7 +363,7 @@ function Palette({ onPick, onClose }: { onPick: (t: BlockType) => void; onClose:
             if (!list.length) return null;
             return (
               <div key={g} className="mb-1">
-                <div className="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{g}</div>
+                <div className="px-2 pb-1 pt-2 text-[11px] font-medium text-muted">{g}</div>
                 <div className="grid gap-1 sm:grid-cols-2">{list.map((t) => {
                   const Icon = ICONS[t]; const active = items[i] === t;
                   return (
@@ -435,7 +435,7 @@ function BlockEditor({ b, selected, setP, ctx, groups, databases }: { b: Block; 
     case 'heading': {
       const lv = p.level as number;
       return <AutoText value={p.text as string} onChange={(v) => setP({ text: v }, `t:${b.id}`)} label="Heading" placeholder="Heading" autoFocus
-        className={cn('font-display font-semibold text-ink', lv === 1 ? 'text-3xl' : lv === 2 ? 'text-2xl' : 'text-lg')} />;
+        className={cn('font-display text-ink', lv === 1 ? 'text-3xl' : lv === 2 ? 'text-2xl' : 'text-lg')} />;
     }
     case 'text': return <MdEditor value={p.md as string} onChange={(v) => setP({ md: v }, `t:${b.id}`)} selected={selected} placeholder="Write something… (Markdown: **bold**, _italic_, - lists, [links](https://…))" />;
     case 'callout': return (
@@ -459,7 +459,7 @@ function BlockEditor({ b, selected, setP, ctx, groups, databases }: { b: Block; 
       return (
         <div className="flex h-full min-h-28 items-center gap-4 rounded-2xl border border-line bg-[repeating-linear-gradient(135deg,transparent_0_10px,rgba(200,100,59,.035)_10px_20px)] bg-surface px-5 py-4 shadow-soft">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"><Icon className="h-5 w-5" /></span>
-          <span className="min-w-0"><span className="block text-sm font-semibold text-ink">{BLOCK_TYPES[b.type].label}</span>
+          <span className="min-w-0"><span className="block text-sm font-medium text-ink">{BLOCK_TYPES[b.type].label}</span>
             <span className="block text-xs text-muted">{summary}</span>
             <span className="mt-1 block text-[11px] text-muted/80">Live content — each visitor sees only what they are allowed to see. Use Preview to check it.</span></span>
         </div>
@@ -475,7 +475,7 @@ function TableEditor({ rows, header, onChange, id }: { rows: string[][]; header:
     <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-soft">
       <table className="w-full text-sm">
         <tbody className="divide-y divide-line">{rows.map((r, i) => (
-          <tr key={i} className={cn('group/r', header && i === 0 && 'bg-surface-2/70 font-semibold')}>
+          <tr key={i} className={cn('group/r', header && i === 0 && 'bg-surface-2/70 font-medium')}>
             {Array.from({ length: cols }, (_, j) => (
               <td key={j} className="border-r border-line p-0 last:border-r-0"><input value={r[j] ?? ''} onChange={(e) => set(i, j, e.target.value)} aria-label={`Row ${i + 1}, column ${j + 1}`} className="w-full min-w-24 bg-transparent px-3 py-2 outline-none focus:bg-primary/5" /></td>
             ))}
@@ -495,7 +495,7 @@ function TableEditor({ rows, header, onChange, id }: { rows: string[][]; header:
 function LinksEditor({ items, onChange, id }: { items: { label: string; url: string }[]; onChange: (items: { label: string; url: string }[], key?: string | null) => void; id: string }) {
   return (
     <div className="space-y-2 rounded-2xl border border-line bg-surface p-3 shadow-soft">
-      <div className="flex items-center gap-2 text-sm font-semibold text-ink"><Link2 className="h-4 w-4 text-muted" />Links</div>
+      <div className="flex items-center gap-2 text-sm font-medium text-ink"><Link2 className="h-4 w-4 text-muted" />Links</div>
       {items.map((it, i) => {
         const bad = it.url && !/^(https?:\/\/|mailto:|\/(?!\/))/i.test(it.url);
         return (
@@ -566,7 +566,7 @@ function ImageEditor({ p, setP, ctx, id }: { p: BlockProps['image']; setP: SetP;
 }
 
 /* ================================================================ Settings panels */
-function Label({ children }: { children: React.ReactNode }) { return <div className="mb-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted">{children}</div>; }
+function Label({ children }: { children: React.ReactNode }) { return <div className="mb-1.5 text-xs font-medium text-muted">{children}</div>; }
 
 function PageSettings({ d, commit }: { d: PageDraft; commit: (fn: (d: PageDraft) => PageDraft, key?: string | null) => void }) {
   return (
@@ -623,7 +623,7 @@ function BlockSettings({ b, upd, setP, groups, databases, projects, folders, ctx
         <div className="mt-2 flex items-center justify-between text-xs text-muted"><span>Minimum height: {b.h ? `${b.h}px` : 'automatic'}</span>{b.h && <button type="button" className="text-primary hover:underline" onClick={() => upd((x) => ({ ...x, h: null }))}>Reset</button>}</div>
       </div>
       {b.type === 'heading' && <div><Label>Size</Label><div className="grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1">{[1, 2, 3].map((l) => (
-        <button key={l} type="button" onClick={() => setP({ level: l })} aria-pressed={p.level === l} className={cn('rounded-lg py-1.5 text-sm transition', p.level === l ? 'bg-surface font-semibold text-ink shadow-sm' : 'text-muted')}>{['Large', 'Medium', 'Small'][l - 1]}</button>))}</div></div>}
+        <button key={l} type="button" onClick={() => setP({ level: l })} aria-pressed={p.level === l} className={cn('rounded-lg py-1.5 text-sm transition', p.level === l ? 'bg-surface font-medium text-ink shadow-sm' : 'text-muted')}>{['Large', 'Medium', 'Small'][l - 1]}</button>))}</div></div>}
       {b.type === 'callout' && <>
         <div><Label>Colour</Label><div className="grid grid-cols-4 gap-1">{['info', 'success', 'warning', 'accent'].map((t) => (
           <button key={t} type="button" onClick={() => setP({ tone: t })} aria-pressed={p.tone === t} className={cn('h-9 rounded-lg border text-xs capitalize', TONE_BG[t], p.tone === t && 'ring-2 ring-primary/50')}>{t}</button>))}</div></div>

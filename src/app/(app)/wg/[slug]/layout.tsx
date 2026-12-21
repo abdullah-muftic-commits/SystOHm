@@ -44,7 +44,7 @@ export default async function WgLayout({ children, params }: { children: React.R
               {!role && !coord && <Badge>Not a member — you see what is shared with the Action</Badge>}
               {g.archivedAt && <Badge tone="danger">Archived</Badge>}
             </div>
-            <h1 className="mt-2 font-display text-2xl font-semibold leading-tight text-ink sm:text-[1.9rem]">{g.name}</h1>
+            <h1 className="mt-2 font-display text-2xl leading-tight text-ink sm:text-[1.9rem]">{g.name}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted">
               <span className="flex items-center gap-2"><AvatarStack people={leaders} size={24} />{leaders.map((l) => l.name).join(', ') || 'No leaders assigned'}</span>
               <span>· {n} member{n === 1 ? '' : 's'}</span>

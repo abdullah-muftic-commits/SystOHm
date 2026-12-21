@@ -94,7 +94,7 @@ export function CardHeader({ title, icon, action, subtitle, className }: { title
   return (
     <div className={cn('flex items-start justify-between gap-3 px-5 pt-4 pb-3', className)}>
       <div className="min-w-0">
-        <h2 className="flex items-center gap-2 text-[0.9rem] font-semibold tracking-[0.005em] text-ink">
+        <h2 className="flex items-center gap-2 text-[0.9rem] font-medium text-ink">
           {icon && <span className="text-muted [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}
           {title}
         </h2>
@@ -143,7 +143,7 @@ export function Avatar({ name, id, size = 32, src, className, ring, decorative }
   const color = avatarColor(id ?? name ?? '?');
   return (
     <span title={decorative ? undefined : name ?? undefined} aria-hidden={decorative || undefined} data-initials={decorative && !src ? initials(name) : undefined}
-      className={cn('relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold text-white select-none', decorative && 'before:content-[attr(data-initials)]', ring && 'ring-2 ring-surface', className)}
+      className={cn('relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-medium text-white select-none', decorative && 'before:content-[attr(data-initials)]', ring && 'ring-2 ring-surface', className)}
       style={{ width: size, height: size, fontSize: Math.max(10, size * 0.38), background: color }}>
       {src ? <img src={src} alt="" className="h-full w-full object-cover" /> : decorative ? null : initials(name)}
     </span>
@@ -156,7 +156,7 @@ export function AvatarStack({ people, max = 4, size = 26 }: { people: { id: stri
     <span className="flex -space-x-2">
       {shown.map((p) => <Avatar key={p.id} id={p.id} name={p.name} size={size} ring />)}
       {people.length > max && (
-        <span className="inline-flex items-center justify-center rounded-full bg-surface-3 font-mono text-[10px] font-semibold text-ink-2 ring-2 ring-surface" style={{ width: size, height: size }}>+{people.length - max}</span>
+        <span className="inline-flex items-center justify-center rounded-full bg-surface-3 font-mono text-[10px] font-medium text-ink-2 ring-2 ring-surface" style={{ width: size, height: size }}>+{people.length - max}</span>
       )}
     </span>
   );
@@ -209,8 +209,9 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
   return (
     <div className="rounded-sm border border-line bg-surface px-4 py-3">
       <div className="eyebrow">{label}</div>
-      <div className={cn('mt-1.5 font-mono text-2xl font-medium tabular-nums', tone === 'danger' ? 'text-danger' : tone === 'accent' ? 'text-accent' : 'text-ink')}>{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-muted">{hint}</div>}
+      <div className="mt-1.5 font-mono text-2xl font-medium tabular-nums text-ink">{value}</div>
+      {/* The figure stays neutral; a warning lives in the hint line, where it says what it means. */}
+      {hint && <div className={cn('mt-0.5 text-xs', tone === 'danger' ? 'text-danger' : 'text-muted')}>{hint}</div>}
     </div>
   );
 }
@@ -228,7 +229,7 @@ export function Notice({ tone = 'info', title, children, className }: { tone?: '
   const t = { info: 'border-info/30 bg-info-soft text-info', warning: 'border-ochre/30 bg-ochre-soft text-ochre', danger: 'border-danger/30 bg-danger-soft text-danger', success: 'border-success/30 bg-success-soft text-success' }[tone];
   return (
     <div className={cn('rounded-sm border border-l-[3px] px-4 py-3 text-sm', t, className)}>
-      {title && <div className="font-semibold">{title}</div>}
+      {title && <div className="font-medium">{title}</div>}
       <div className="text-ink-2 leading-relaxed [&_a]:underline">{children}</div>
     </div>
   );
@@ -254,7 +255,7 @@ export function DefList({ items }: { items: [ReactNode, ReactNode][] }) {
     <dl className="grid grid-cols-[minmax(110px,auto)_1fr] gap-x-4 gap-y-2 text-sm">
       {items.map(([k, v], i) => (
         <div key={i} className="contents">
-          <dt className="text-xs uppercase tracking-[0.06em] text-muted">{k}</dt>
+          <dt className="text-xs text-muted">{k}</dt>
           <dd className="min-w-0 break-words text-ink">{v ?? '—'}</dd>
         </div>
       ))}

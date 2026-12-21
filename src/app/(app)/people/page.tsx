@@ -119,7 +119,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_16rem]">
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {data.people.map((p, i) => (
-              <li key={p.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 18) * 20}ms` }}>
+              <li key={p.id} className="animate-rise">
                 <Link href={`/people/${p.id}`} className="group block h-full">
                   <Card hover className="flex h-full gap-3 p-4">
                     <Avatar id={p.id} name={p.name} size={44} className="transition" />

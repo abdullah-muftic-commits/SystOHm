@@ -44,10 +44,10 @@ export default async function DatabasesIndex({ searchParams }: { searchParams: P
         <div className="space-y-8">
           {[...sections.entries()].map(([k, s]) => (
             <section key={k}>
-              <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink-2">{s.label}<span className="text-xs font-normal text-muted">{s.items.length} database{s.items.length === 1 ? '' : 's'}</span></h2>
+              <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-ink-2">{s.label}<span className="text-xs font-normal text-muted">{s.items.length} database{s.items.length === 1 ? '' : 's'}</span></h2>
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {s.items.map((d, i) => (
-                  <li key={d.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 12) * 35}ms` }}>
+                  <li key={d.id} className="animate-rise">
                     <Link href={`/databases/${d.id}`} className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-4 shadow-soft transition hover:border-line-strong hover:shadow-lift">
                       <div className="flex items-start gap-3">
                         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-surface-2 text-2xl transition">{d.icon ?? '🗃️'}</span>

@@ -58,7 +58,7 @@ export async function DocumentsView({ u, groupId, base, sp }: { u: CurrentUser; 
           Documents are edited together in real time, with comments, suggestions and versions.
         </EmptyState>
       ) : (
-        <Card className="divide-y divide-line overflow-hidden stagger">
+        <Card className="divide-y divide-line overflow-hidden">
           {rows.map((d) => (
             <Link key={d.id} href={`/docs/${d.id}`} className="group flex items-center gap-4 px-4 py-3 transition hover:bg-surface-2/70">
               <span className="flex h-10 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-muted shadow-sm transition group-hover:-rotate-3 group-hover:text-accent"><FileText className="h-4 w-4" /></span>

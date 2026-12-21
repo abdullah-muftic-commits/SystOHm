@@ -31,7 +31,7 @@ function inline(s: string) {
     } else if (m[2]) {
       const internal = typeof window !== 'undefined' && t.startsWith(window.location.origin);
       out.push(<a key={k++} href={t} className="break-all text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary" {...(internal ? {} : { target: '_blank', rel: 'noopener noreferrer nofollow' })}>{t}</a>);
-    } else if (m[3]) out.push(<strong key={k++} className="font-semibold text-ink">{t.slice(2, -2)}</strong>);
+    } else if (m[3]) out.push(<strong key={k++} className="font-medium text-ink">{t.slice(2, -2)}</strong>);
     else if (m[4]) out.push(<code key={k++} className="rounded bg-surface-2 px-1 py-0.5 font-mono text-[0.9em] text-accent">{t.slice(1, -1)}</code>);
     else if (m[5]) out.push(<em key={k++}>{t.slice(1, -1)}</em>);
     last = i + t.length;

@@ -11,7 +11,7 @@ export default async function AdminPages() {
   const placeholder = s.pages.privacyNotice.includes('[To be completed');
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl font-semibold text-ink">Public pages</h1>
+      <h1 className="font-display text-3xl text-ink">Public pages</h1>
       {placeholder && <Notice tone="warning" title="The privacy notice still contains placeholders">Complete the data controller and contact details before inviting members. The wording is a starting point only; it should be reviewed by the organisation responsible for the platform. Technical safeguards alone do not make a deployment GDPR-compliant.</Notice>}
       <Card>
         <CardHeader icon={<FileText className="text-primary" />} title="Texts shown to members, guests and visitors" subtitle="Each save is recorded in Change history and can be restored." />

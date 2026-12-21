@@ -42,7 +42,7 @@ export function TemplateEditor({ templates, defaults }: { templates: Record<stri
           </div>
         </ActionForm>
         <div>
-          <div className="mb-1.5 text-xs font-medium uppercase tracking-wider text-muted">Preview with sample values</div>
+          <div className="mb-1.5 text-xs font-medium text-muted">Preview with sample values</div>
           <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
             <div className="border-b border-line bg-surface-2/60 px-4 py-2.5 text-xs text-muted">Subject: <span className="font-medium text-ink">{fill(cur.subject)}</span></div>
             <div className="whitespace-pre-wrap px-4 py-4 text-sm leading-relaxed text-ink-2">{fill(cur.body)}</div>

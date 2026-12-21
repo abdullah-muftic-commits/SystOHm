@@ -37,7 +37,7 @@ export async function AnnouncementsView({ u, groupId, base, sp }: { u: CurrentUs
 export function AnnouncementCard({ a, tz, delay = 0, full }: { a: AnnouncementRow; tz: string; delay?: number; full?: boolean }) {
   const tone = a.importance === 'urgent' ? 'border-danger/40' : a.importance === 'important' ? 'border-ochre/50' : 'border-line';
   return (
-    <Card className={cn('relative overflow-hidden p-5 animate-rise', tone)} style={{ animationDelay: `${delay * 40}ms` }}>
+    <Card className={cn('relative overflow-hidden p-5', tone)}>
       {a.importance !== 'normal' && <span className={cn('absolute inset-y-0 left-0 w-1', a.importance === 'urgent' ? 'bg-danger' : 'bg-ochre')} />}
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
         <GroupTag code={a.groupCode ?? 'Action'} color={a.groupColor ?? 'var(--primary)'} />
@@ -48,7 +48,7 @@ export function AnnouncementCard({ a, tz, delay = 0, full }: { a: AnnouncementRo
         <span className="flex items-center gap-1.5"><Avatar name={a.authorName} size={16} />{a.authorName}</span>
         {a.publishedAt && <span title={fmtDateTime(a.publishedAt, tz)}>· {ago(a.publishedAt)}</span>}
       </div>
-      <Link href={`/announcements/${a.id}`} className="mt-2 block font-display text-lg font-semibold text-ink hover:text-primary">{a.title}</Link>
+      <Link href={`/announcements/${a.id}`} className="mt-2 block font-display text-lg text-ink hover:text-primary">{a.title}</Link>
       <div className={cn('mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink-2', !full && 'line-clamp-4')}><RichText text={a.body} /></div>
       {a.requiresAck && (
         <div className="mt-3 flex items-center gap-3">

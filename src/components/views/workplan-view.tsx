@@ -49,7 +49,7 @@ export async function WorkplanView({ u, groupId, sp }: { u: CurrentUser; groupId
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="font-display text-lg font-semibold text-ink">Four-year timeline</h2>
+        <h2 className="font-display text-lg text-ink">Four-year timeline</h2>
         <span className="text-xs text-muted">{fmtDay(start)} – {fmtDay(end)}</span>
         <div className="ml-auto flex gap-2">
           {groupOpts.length > 0 && <NewMilestoneButton groups={groupOpts} periods={data.periods.map((p) => ({ id: p.id, code: p.code }))} deliverables={data.deliverables.map((d) => ({ id: d.id, label: `${d.code} ${d.title}` }))} defaultGroup={groupId ?? null} />}
@@ -61,14 +61,14 @@ export async function WorkplanView({ u, groupId, sp }: { u: CurrentUser; groupId
           <div className="relative ml-20 h-10">
             {data.periods.map((p, i) => (
               <div key={p.id} className={cn('absolute top-0 flex h-full flex-col justify-center rounded-lg px-2 text-[11px]', i % 2 ? 'bg-surface-2' : 'bg-primary-soft/60')} style={{ left: `${pos(p.startsOn)}%`, width: `${pos(p.endsOn) - pos(p.startsOn)}%` }} title={`${p.name}: ${fmtDay(p.startsOn)} – ${fmtDay(p.endsOn)}`}>
-                <b className="font-semibold text-ink">{p.code}</b><span className="truncate text-muted">{fmtDay(p.startsOn)}</span>
+                <b className="font-medium text-ink">{p.code}</b><span className="truncate text-muted">{fmtDay(p.startsOn)}</span>
               </div>
             ))}
           </div>
           <div className="relative mt-2">
             <div className="pointer-events-none absolute inset-y-0 left-20 right-0">
               {years.map((y) => <div key={y} className="absolute inset-y-0 border-l border-dashed border-line" style={{ left: `${pos(`${y}-01-01`)}%` }}><span className="absolute -top-0.5 left-1 text-[10px] text-muted">{y}</span></div>)}
-              {now > 0 && now < 100 && <div className="absolute inset-y-0 z-10 w-0.5 bg-accent" style={{ left: `${now}%` }}><span className="absolute -top-1 -translate-x-1/2 rounded bg-accent px-1 text-[9px] font-bold uppercase text-white">Today</span></div>}
+              {now > 0 && now < 100 && <div className="absolute inset-y-0 z-10 w-0.5 bg-accent" style={{ left: `${now}%` }}><span className="absolute -top-1 -translate-x-1/2 rounded bg-accent px-1 text-[9px] font-medium text-white">Today</span></div>}
             </div>
             {lanes.length === 0 && <p className="py-6 pl-20 text-sm text-muted">Nothing on the timeline yet.</p>}
             {lanes.map((g) => (
@@ -85,7 +85,7 @@ export async function WorkplanView({ u, groupId, sp }: { u: CurrentUser; groupId
                     const p = data.progress[d.id];
                     return (
                       <Link key={d.id} href={`/deliverables/${d.id}`} title={`${d.code} ${d.title} — due ${fmtDay(d.dueDate)} · ${p?.percent ?? 0}%`} className="group absolute top-1/2 z-[6] -translate-x-1/2 -translate-y-full pb-1" style={{ left: `${pos(d.dueDate!)}%` }}>
-                        <span className={cn('flex items-center gap-1 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[10px] font-semibold shadow-sm transition group-hover:shadow-md', d.isOfficial ? 'text-white' : 'border-dashed bg-surface text-ink-2')}
+                        <span className={cn('flex items-center gap-1 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[10px] font-medium shadow-sm transition group-hover:shadow-md', d.isOfficial ? 'text-white' : 'border-dashed bg-surface text-ink-2')}
                           style={d.isOfficial ? { background: g.color, borderColor: g.color } : { borderColor: g.color }}><Flag className="h-2.5 w-2.5" />{d.code}</span>
                       </Link>
                     );
@@ -95,8 +95,8 @@ export async function WorkplanView({ u, groupId, sp }: { u: CurrentUser; groupId
             ))}
           </div>
           <div className="mt-3 flex flex-wrap gap-4 pl-20 text-[11px] text-muted">
-            <span className="flex items-center gap-1"><span className="rounded bg-primary px-1 text-[9px] font-bold text-primary-fg">D1</span>Official deliverable</span>
-            <span className="flex items-center gap-1"><span className="rounded border border-dashed border-line-strong px-1 text-[9px] font-bold">EX</span>Internal / example output</span>
+            <span className="flex items-center gap-1"><span className="rounded bg-primary px-1 text-[9px] font-medium text-primary-fg">D1</span>Official deliverable</span>
+            <span className="flex items-center gap-1"><span className="rounded border border-dashed border-line-strong px-1 text-[9px] font-medium">EX</span>Internal / example output</span>
             <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rotate-45 border-2 border-primary" />Milestone</span>
             <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rotate-45 bg-primary" />Achieved</span>
           </div>
@@ -112,7 +112,7 @@ export async function WorkplanView({ u, groupId, sp }: { u: CurrentUser; groupId
               return (
                 <li key={d.id} className="grid gap-3 px-5 py-3.5 transition hover:bg-surface-2/40 md:grid-cols-[minmax(0,1fr)_14rem_9rem]">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5"><span className="font-mono text-xs font-semibold text-muted">{d.code}</span><GroupTag code={d.groupCode} color={d.groupColor} />
+                    <div className="flex flex-wrap items-center gap-1.5"><span className="font-mono text-xs font-medium text-muted">{d.code}</span><GroupTag code={d.groupCode} color={d.groupColor} />
                       {d.isOfficial ? <Badge tone="primary"><ShieldCheck className="h-3 w-3" />Official</Badge> : <Badge tone="ochre">Internal</Badge>}{d.periodCode && <Badge>{d.periodCode}</Badge>}
                       {d.status !== 'working' && <Badge tone={d.status === 'approved' ? 'success' : 'info'}>{d.status}</Badge>}</div>
                     <Link href={`/deliverables/${d.id}`} className="mt-1 block font-medium text-ink hover:text-primary">{d.title}</Link>
