@@ -106,9 +106,9 @@ export function FieldsEditor({ open, onOpenChange, fields, focusId, databases, d
                       <button type="button" aria-label={`Change colour of ${o.label}`} title="Change colour" onClick={() => set({ options: f.options!.map((x) => x.id === o.id ? { ...x, color: OPTION_COLORS[(OPTION_COLORS.indexOf(x.color) + 1) % OPTION_COLORS.length] } : x) })}
                         className="h-6 w-6 shrink-0 rounded-md border border-line" style={{ background: o.color }} />
                       <Input value={o.label} maxLength={100} aria-label="Option label" className="h-8" onChange={(e) => set({ options: f.options!.map((x) => x.id === o.id ? { ...x, label: e.target.value } : x) })} />
-                      <button type="button" className={btn('ghost', 'icon-sm')} aria-label="Move up" disabled={i === 0} onClick={() => { const n = [...f.options!]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; set({ options: n }); }}>Move</button>
-                      <button type="button" className={btn('ghost', 'icon-sm')} aria-label="Move down" disabled={i === f.options!.length - 1} onClick={() => { const n = [...f.options!]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; set({ options: n }); }}>Move</button>
-                      <button type="button" className={btn('danger-ghost', 'icon-sm')} aria-label={`Remove ${o.label}`} onClick={() => set({ options: f.options!.filter((x) => x.id !== o.id) })}>Remove</button>
+                      <button type="button" className={btn('ghost', 'xs')} aria-label="Move up" disabled={i === 0} onClick={() => { const n = [...f.options!]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; set({ options: n }); }}>Move</button>
+                      <button type="button" className={btn('ghost', 'xs')} aria-label="Move down" disabled={i === f.options!.length - 1} onClick={() => { const n = [...f.options!]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; set({ options: n }); }}>Move</button>
+                      <button type="button" className={btn('danger-ghost', 'xs')} aria-label={`Remove ${o.label}`} onClick={() => set({ options: f.options!.filter((x) => x.id !== o.id) })}>Remove</button>
                     </li>
                   ))}
                 </ul>

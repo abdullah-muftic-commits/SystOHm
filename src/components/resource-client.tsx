@@ -84,11 +84,11 @@ export function ResourceToolbar({ id, href, title, level, canShare, bookmarked, 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {children}
-      <button className={btn('ghost', 'icon-sm')} title={bm ? 'Remove from saved items' : 'Save for later'} aria-pressed={bm}
+      <button className={btn('ghost', 'xs')} title={bm ? 'Remove from saved items' : 'Save for later'} aria-pressed={bm}
         onClick={() => start(async () => { const r = await toggleBookmark(id); if (r.ok) { setBm((r.data as { bookmarked: boolean }).bookmarked); toast('success', (r.data as { bookmarked: boolean }).bookmarked ? 'Saved to your homepage' : 'Removed from saved items'); } })}>
         {bm ? 'Saved' : 'Save'}
       </button>
-      <button className={btn('ghost', 'icon-sm')} title={fo ? 'Stop following' : 'Follow — get notified about changes'} aria-pressed={fo}
+      <button className={btn('ghost', 'xs')} title={fo ? 'Stop following' : 'Follow — get notified about changes'} aria-pressed={fo}
         onClick={() => start(async () => { const r = await toggleFollow(id); if (r.ok) setFo((r.data as { following: boolean }).following); })}>
         {fo ? 'Following' : 'Follow'}
       </button>
@@ -98,7 +98,7 @@ export function ResourceToolbar({ id, href, title, level, canShare, bookmarked, 
           <SharingForm id={id} level={level} {...sharing} onDone={() => setShareOpen(false)} />
         </Dialog>
       )}
-      <Menu trigger={<button className={btn('ghost', 'icon-sm')} aria-label="More actions">More actions</button>}>
+      <Menu trigger={<button className={btn('ghost', 'xs')} aria-label="More actions">More actions</button>}>
         <div className="px-1 py-1"><CopyButton text={`/r/${id}`} label="Copy stable link" className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-surface-2" /></div>
         {level >= 4 && <MenuItem onSelect={() => start(async () => { await setPinned(id, !pinned); router.refresh(); })}>{pinned ? 'Unpin from workspace' : 'Pin to workspace'}</MenuItem>}
         {level >= 4 && <MenuItem onSelect={() => start(async () => { const r = await setArchived(id, !archived); toast(r.ok ? 'success' : 'error', r.ok ? (r.message ?? '') : r.error); router.refresh(); })}>{archived ? 'Unarchive' : 'Archive'}</MenuItem>}

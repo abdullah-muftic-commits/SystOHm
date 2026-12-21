@@ -69,7 +69,7 @@ export function DatabaseMenu({ db, level, canTemplates, history }: {
   if (level < 4 && !canTemplates) return null;
   return (
     <>
-      <Menu trigger={<button type="button" className={btn('ghost', 'icon-sm')} aria-label="Database settings" title="Database settings">Database settings</button>}>
+      <Menu trigger={<button type="button" className={btn('ghost', 'xs')} aria-label="Database settings" title="Database settings">Database settings</button>}>
         {level >= 4 && <MenuItem onSelect={() => setDlg('settings')}>Settings…</MenuItem>}
         {level >= 4 && <MenuItem onSelect={() => setDlg('history')}>History of fields and views…</MenuItem>}
         {canTemplates && <MenuItem onSelect={() => setDlg('template')}>Save as template…</MenuItem>}

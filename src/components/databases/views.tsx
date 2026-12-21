@@ -235,9 +235,9 @@ export function CalendarView({ ctx, records, dateField }: { ctx: DbCtx; records:
       <div className="flex items-center gap-2 border-b border-line px-3 py-2">
         <h3 className="font-display text-base text-ink">{label}</h3>
         <div className="ml-auto flex items-center gap-1">
-          <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => go(-1)} aria-label="Previous month">Previous month</button>
+          <button type="button" className={btn('ghost', 'xs')} onClick={() => go(-1)} aria-label="Previous month">Previous month</button>
           <button type="button" className={btn('secondary', 'xs')} onClick={() => { const d = new Date(); setMonth({ y: d.getFullYear(), m: d.getMonth() }); }}>Today</button>
-          <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => go(1)} aria-label="Next month">Next month</button>
+          <button type="button" className={btn('ghost', 'xs')} onClick={() => go(1)} aria-label="Next month">Next month</button>
         </div>
       </div>
       <div className="grid grid-cols-7 border-b border-line text-center text-[11px] font-medium text-muted">{WEEKDAYS.map((d) => <div key={d} className="py-1.5">{d}</div>)}</div>

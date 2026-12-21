@@ -257,12 +257,12 @@ export function DatabaseView(props: DatabaseViewProps) {
           <PropsPop view={view} fields={fields} onChange={updateView} />
           {!compact && <LayoutPop view={view} fields={fields} onChange={updateView} />}
           {!compact && (
-            <Menu trigger={<button type="button" className={btn('ghost', 'icon-sm')} aria-label="More database actions">More database actions</button>}>
+            <Menu trigger={<button type="button" className={btn('ghost', 'xs')} aria-label="More database actions">More database actions</button>}>
               {ctx.canSchema && <MenuItem onSelect={() => { setFocusField(null); setFieldsOpen(true); }}>Edit fields…</MenuItem>}
               <MenuItem onSelect={() => { window.location.href = `/api/databases/${id}/export?view=${view.id}${search ? `&q=${encodeURIComponent(search)}` : ''}`; }}>Export this view as CSV</MenuItem>
             </Menu>
           )}
-          {compact && <Link href={`/databases/${id}?view=${view.id}`} className={btn('ghost', 'icon-sm')} aria-label="Open the full database" title="Open the full database">Open</Link>}
+          {compact && <Link href={`/databases/${id}?view=${view.id}`} className={btn('ghost', 'xs')} aria-label="Open the full database" title="Open the full database">Open the full database</Link>}
           {editable && <button type="button" className={btn('primary', 'sm', 'ml-1')} onClick={() => create()}>New</button>}
         </div>
       </div>
@@ -372,7 +372,7 @@ function FilterPop({ view, fields, lk, groups, onChange }: { view: View; fields:
               <select className={selCls} value={flt.fieldId} aria-label="Field" onChange={(e) => { const nf = fields.find((x) => x.id === e.target.value)!; set(i, { fieldId: nf.id, op: opsFor(nf.type)[0].op, value: null }); }}>{fields.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
               <select className={selCls} value={flt.op} aria-label="Condition" onChange={(e) => set(i, { op: e.target.value as Filter['op'] })}>{ops.map((o) => <option key={o.op} value={o.op}>{o.label}</option>)}</select>
               {op?.needsValue && <FilterValue f={f} flt={flt} lk={lk} groups={groups} onChange={(v) => set(i, { value: v })} />}
-              <button type="button" className={btn('ghost', 'icon-sm', 'ml-auto')} aria-label="Remove filter" onClick={() => onChange({ filters: view.filters.filter((_, j) => j !== i) })}>Remove</button>
+              <button type="button" className={btn('ghost', 'xs', 'ml-auto')} aria-label="Remove filter" onClick={() => onChange({ filters: view.filters.filter((_, j) => j !== i) })}>Remove</button>
             </li>
           );
         })}
@@ -395,7 +395,7 @@ function SortPop({ view, fields, onChange }: { view: View; fields: Field[]; onCh
           <li key={i} className="flex items-center gap-1.5">
             <select className={cn(selCls, 'flex-1')} value={s.fieldId} aria-label="Sort by" onChange={(e) => onChange({ sorts: view.sorts.map((x, j) => (j === i ? { ...x, fieldId: e.target.value } : x)) })}>{fields.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>
             <select className={selCls} value={s.dir} aria-label="Direction" onChange={(e) => onChange({ sorts: view.sorts.map((x, j) => (j === i ? { ...x, dir: e.target.value as 'asc' | 'desc' } : x)) })}><option value="asc">Ascending</option><option value="desc">Descending</option></select>
-            <button type="button" className={btn('ghost', 'icon-sm')} aria-label="Remove sort" onClick={() => onChange({ sorts: view.sorts.filter((_, j) => j !== i) })}>Remove</button>
+            <button type="button" className={btn('ghost', 'xs')} aria-label="Remove sort" onClick={() => onChange({ sorts: view.sorts.filter((_, j) => j !== i) })}>Remove</button>
           </li>
         ))}
       </ul>
@@ -445,7 +445,7 @@ function LayoutPop({ view, fields, onChange }: { view: View; fields: Field[]; on
   const dates = fields.filter((f) => f.type === 'date');
   const covers = fields.filter((f) => f.type === 'file' || f.type === 'select');
   return (
-    <Pop align="end" className="w-80" trigger={<button type="button" className={btn('ghost', 'icon-sm')} aria-label="Layout options" title="Layout">Layout</button>}>
+    <Pop align="end" className="w-80" trigger={<button type="button" className={btn('ghost', 'xs')} aria-label="Layout options" title="Layout">Layout</button>}>
       <div className="text-sm font-medium">Layout</div>
       <div className="mt-2 grid grid-cols-3 gap-1.5">
         {(Object.keys(VIEW_TYPES) as ViewType[]).map((t) => { const Icon = VIEW_ICONS[t]; return (

@@ -88,7 +88,7 @@ export function PageMenu({ page, level, canCustomise, canTemplates, inNav, topLe
   const close = (o: boolean) => { if (!o) setDlg(null); };
   return (
     <>
-      <Menu trigger={<button type="button" className={btn('ghost', 'icon')} aria-label="Page options">Page options</button>}>
+      <Menu trigger={<button type="button" className={btn('ghost', 'sm')} aria-label="Page options">Page options</button>}>
         <MenuLabel>Page</MenuLabel>
         {level >= 3 && newPage && <MenuItem onSelect={() => setDlg('new')}>Add a sub-page</MenuItem>}
         <MenuItem onSelect={() => go(() => duplicatePage(page.id))}>Duplicate</MenuItem>

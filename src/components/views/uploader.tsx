@@ -95,7 +95,7 @@ export function UploadZone({ target, children, className, disabled }: { target: 
         <div className="fixed bottom-20 right-4 z-50 w-[22rem] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl animate-slide-in-right lg:bottom-4" role="status" aria-live="polite">
           <div className="flex items-center justify-between border-b border-line bg-surface-2/60 px-4 py-2.5">
             <span className="text-sm font-medium text-ink">{done === items.length ? `Uploaded ${done} file${done === 1 ? '' : 's'}` : `Uploading ${done + 1} of ${items.length}`}</span>
-            <button className={btn('ghost', 'icon-sm')} onClick={() => setItems([])} aria-label="Close">Close</button>
+            <button className={btn('ghost', 'xs')} onClick={() => setItems([])} aria-label="Close">Close</button>
           </div>
           <ul className="max-h-72 divide-y divide-line overflow-y-auto">
             {items.map((it) => (

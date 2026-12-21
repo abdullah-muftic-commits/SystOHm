@@ -196,7 +196,7 @@ export function Shell({ children, user, branding, navigation, modules, archival,
 
       <div className="lg:pl-[264px]">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-bg px-3 sm:px-5 no-print">
-          <button onClick={() => setOpen(true)} className="p-2 text-ink-2 hover:bg-surface-2 lg:hidden" aria-label="Open navigation">Open</button>
+          <button onClick={() => setOpen(true)} className="px-2 py-2 text-[13px] text-ink-2 hover:bg-surface-2 lg:hidden" aria-label="Menu: open navigation">Menu</button>
           {/* Institutional context: Action code, official title and funding line. */}
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <a href={ACTION.url} target="_blank" rel="noopener noreferrer" title={`COST Action ${ACTION.code} — official page`}
@@ -209,9 +209,9 @@ export function Shell({ children, user, branding, navigation, modules, archival,
             </div>
           </div>
           <button aria-keyshortcuts="Control+K" onClick={() => setPalette(true)}
-            className="group flex h-9 w-9 rounded-lg shrink-0 items-center justify-center gap-2 border border-line bg-surface text-sm text-muted transition-colors duration-200 hover:border-line-strong hover:text-ink sm:w-56 sm:justify-start sm:px-2.5">
+            className="group flex h-9 rounded-lg shrink-0 items-center justify-center gap-2 px-2.5 border border-line bg-surface text-sm text-muted transition-colors duration-200 hover:border-line-strong hover:text-ink sm:w-56 sm:justify-start sm:px-2.5">
             
-            <span className="sr-only min-w-0 flex-1 truncate whitespace-nowrap text-left sm:not-sr-only">Search<span className="hidden 2xl:inline"> or jump to</span>…</span>
+            <span className="min-w-0 flex-1 truncate whitespace-nowrap text-left">Search<span className="hidden 2xl:inline"> or jump to</span>…</span>
             <span aria-hidden className="hidden gap-1 sm:flex"><Kbd>Ctrl</Kbd><Kbd>K</Kbd></span>
           </button>
           <div className="flex shrink-0 items-center gap-1.5">
@@ -220,7 +220,7 @@ export function Shell({ children, user, branding, navigation, modules, archival,
               <span className="2xl:hidden">MoU</span><span className="hidden 2xl:inline">Memorandum of Understanding</span>
             </a>
             {!user.isGuest && !archival && (
-              <Menu trigger={<button className="flex h-9 items-center gap-1.5 rounded-lg border border-primary bg-primary px-3 text-[13px] font-medium text-primary-fg transition-colors duration-200 hover:bg-primary-hover"><span className="sr-only sm:not-sr-only">New</span></button>}>
+              <Menu trigger={<button className="flex h-9 items-center gap-1.5 rounded-lg border border-primary bg-primary px-3 text-[13px] font-medium text-primary-fg transition-colors duration-200 hover:bg-primary-hover">New</button>}>
                 <MenuLabel>Create</MenuLabel>
                 <MenuItem onSelect={() => router.push('/docs/new')}>Document</MenuItem>
                 <MenuItem onSelect={() => router.push('/repository?upload=1')}>Upload files</MenuItem>
@@ -235,8 +235,8 @@ export function Shell({ children, user, branding, navigation, modules, archival,
                 <MenuItem onSelect={() => router.push('/messages?new=dm')}>Direct message</MenuItem>
               </Menu>
             )}
-            <Link href="/inbox" className="relative flex items-center gap-1.5 px-2 py-2 text-[13px] text-ink-2 transition-colors hover:bg-surface-2">
-              <span className="hidden sm:inline">Notifications</span><span className="sm:hidden">Alerts</span>
+            <Link href="/inbox" className="relative hidden items-center gap-1.5 px-2 py-2 sm:flex text-[13px] text-ink-2 transition-colors hover:bg-surface-2">
+              Notifications
               {counts.notifications > 0 && <span className="flex h-4 min-w-4 items-center justify-center bg-accent px-1 font-mono text-[10px] font-medium text-white animate-pop">{counts.notifications > 99 ? '99+' : counts.notifications}<span className="sr-only"> unread</span></span>}
             </Link>
             {demoMode && user.isDemo && <DemoSwitcher currentId={user.id} />}

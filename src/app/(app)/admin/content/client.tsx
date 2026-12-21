@@ -31,7 +31,7 @@ export function MetadataFieldsEditor({ fields }: { fields: MF[] }) {
           <Field label="Label"><Input value={f.label} onChange={(e) => upd(i, { label: e.target.value, key: fields[i]?.key ?? slug(e.target.value) })} placeholder="e.g. Funding source" /></Field>
           <Field label="Type"><Select value={f.type} onChange={(e) => upd(i, { type: e.target.value as MF['type'] })}><option value="text">Text</option><option value="date">Date</option><option value="select">Choice</option><option value="url">Link / DOI</option></Select></Field>
           <Field label="Key"><Input value={f.key} onChange={(e) => upd(i, { key: slug(e.target.value) })} className="font-mono text-xs" /></Field>
-          <button type="button" onClick={() => setList((l) => l.filter((_, j) => j !== i))} className={btn('ghost', 'icon-sm')} aria-label="Remove field">Remove</button>
+          <button type="button" onClick={() => setList((l) => l.filter((_, j) => j !== i))} className={btn('ghost', 'xs')} aria-label="Remove field">Remove</button>
           {f.type === 'select' && <div className="sm:col-span-4"><Field label="Choices (comma-separated)"><Input value={(f.options ?? []).join(', ')} onChange={(e) => upd(i, { options: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} /></Field></div>}
         </div>
       ))}
@@ -60,9 +60,9 @@ export function TaskSettingsEditor({ statuses, priorities, usage }: { statuses: 
             <Input value={s.label} onChange={(e) => setSt(st.map((x, j) => j === i ? { ...x, label: e.target.value, key: statuses.some((o) => o.key === x.key) ? x.key : slug(e.target.value) } : x))} className="h-8 flex-1" />
             <code className="w-28 truncate text-[11px] text-muted">{s.key}</code>
             <span className="w-16 text-right text-[11px] text-muted">{usage[s.key] ?? 0} tasks</span>
-            <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => setSt(mv(st, i, -1))} aria-label="Move up">Move</button>
-            <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => setSt(mv(st, i, 1))} aria-label="Move down">Move</button>
-            <button type="button" className={btn('ghost', 'icon-sm')} disabled={s.key === 'completed' || (usage[s.key] ?? 0) > 0} title={s.key === 'completed' ? 'Required' : (usage[s.key] ?? 0) > 0 ? 'Still used by tasks' : 'Remove'} onClick={() => setSt(st.filter((_, j) => j !== i))} aria-label="Remove status">Remove</button>
+            <button type="button" className={btn('ghost', 'xs')} onClick={() => setSt(mv(st, i, -1))} aria-label="Move up">Move</button>
+            <button type="button" className={btn('ghost', 'xs')} onClick={() => setSt(mv(st, i, 1))} aria-label="Move down">Move</button>
+            <button type="button" className={btn('ghost', 'xs')} disabled={s.key === 'completed' || (usage[s.key] ?? 0) > 0} title={s.key === 'completed' ? 'Required' : (usage[s.key] ?? 0) > 0 ? 'Still used by tasks' : 'Remove'} onClick={() => setSt(st.filter((_, j) => j !== i))} aria-label="Remove status">Remove</button>
           </li>
         ))}</ul>
         <button type="button" className={btn('ghost', 'sm', 'mt-2')} onClick={() => setSt([...st, { key: `status_${st.length + 1}`, label: 'New status', color: '#9A8F80' }])}>Add status</button>

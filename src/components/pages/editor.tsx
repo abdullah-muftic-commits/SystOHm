@@ -211,15 +211,15 @@ export function PageEditor({ pageId, version: v0, initial, hasDraft, draftNote, 
         <Link href={`/pages/${pageId}`} className={btn('ghost', 'sm')} onClick={async (e) => { if (savedNo.current !== changeNo.current) { e.preventDefault(); await flush(); router.push(`/pages/${pageId}`); } }}>
           Done</Link>
         <span className="mx-1 h-5 w-px bg-line" />
-        <button type="button" className={btn('ghost', 'icon-sm')} onClick={undo} disabled={!canUndo} aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)">Undo (Ctrl+Z)</button>
-        <button type="button" className={btn('ghost', 'icon-sm')} onClick={redo} disabled={!canRedo} aria-label="Redo (Ctrl+Shift+Z)" title="Redo (Ctrl+Shift+Z)">Redo (Ctrl+Shift+Z)</button>
+        <button type="button" className={btn('ghost', 'xs')} onClick={undo} disabled={!canUndo} aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)">Undo (Ctrl+Z)</button>
+        <button type="button" className={btn('ghost', 'xs')} onClick={redo} disabled={!canRedo} aria-label="Redo (Ctrl+Shift+Z)" title="Redo (Ctrl+Shift+Z)">Redo (Ctrl+Shift+Z)</button>
         <SaveState status={status} />
         <span className="flex-1" />
-        <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => setHelpOpen((o) => !o)} aria-label="Keyboard shortcuts" aria-expanded={helpOpen}>Keyboard shortcuts</button>
+        <button type="button" className={btn('ghost', 'xs')} onClick={() => setHelpOpen((o) => !o)} aria-label="Keyboard shortcuts" aria-expanded={helpOpen}>Keyboard shortcuts</button>
         {(hasDraft || status !== 'saved' || hist.current.past.length > 0) && <button type="button" className={btn('ghost', 'sm')} onClick={discard} disabled={!!busy}>Discard draft</button>}
         <button type="button" className={btn('secondary', 'sm')} onClick={preview} disabled={!!busy || status === 'conflict'}>Preview</button>
         <button type="button" className={btn('primary', 'sm')} onClick={publish} disabled={!!busy || status === 'conflict'}>Publish</button>
-        <button type="button" className={cn(btn('ghost', 'icon-sm'), 'hidden lg:inline-flex')} onClick={() => setPanelOpen((o) => !o)} aria-label={panelOpen ? 'Hide settings panel' : 'Show settings panel'}>{panelOpen ? 'Hide panel' : 'Panel'}</button>
+        <button type="button" className={cn(btn('ghost', 'xs'), 'hidden lg:inline-flex')} onClick={() => setPanelOpen((o) => !o)} aria-label={panelOpen ? 'Hide settings panel' : 'Show settings panel'}>{panelOpen ? 'Hide panel' : 'Panel'}</button>
       </div>
       {helpOpen && (
         <div className="mb-4 grid gap-x-8 gap-y-1 rounded-2xl border border-line bg-surface-2/60 p-4 text-xs text-ink-2 animate-fade-in sm:grid-cols-2 lg:grid-cols-3">
@@ -289,7 +289,7 @@ export function PageEditor({ pageId, version: v0, initial, hasDraft, draftNote, 
                     className={cn('absolute -bottom-2.5 left-1/2 z-10 h-1.5 w-10 -translate-x-1/2 cursor-ns-resize rounded-full bg-primary/70 transition', isSel ? 'opacity-100' : 'opacity-0 group-hover/b:opacity-60')} />
                   {/* Insert after */}
                   <button type="button" onClick={(e) => { e.stopPropagation(); setPalette(i + 1); }} aria-label="Insert a block after this one"
-                    className="px-2 text-xs absolute -bottom-3.5 left-3 z-10 grid h-6  place-items-center rounded-full border border-line bg-surface text-muted opacity-0 shadow-soft transition hover:border-primary hover:text-primary group-hover/b:opacity-100">Insert</button>
+                    className="px-2 text-xs absolute -bottom-3.5 left-3 z-10 grid h-6  place-items-center rounded-full border border-line bg-surface text-muted opacity-0 shadow-soft transition hover:border-primary hover:text-primary group-hover/b:opacity-100">Insert a block after this one</button>
                 </div>
               );
             })}

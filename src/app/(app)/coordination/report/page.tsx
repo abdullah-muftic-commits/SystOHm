@@ -56,9 +56,9 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
           <div className="flex gap-1.5">{d.periods.map((p) => <Link key={p.code} href={`/coordination/report?type=period&period=${p.code}`} className={cn('rounded-sm border px-3 py-1 text-xs', range.period === p.code ? 'border-accent/50 bg-accent/10 text-accent' : 'border-line text-muted hover:text-ink')}>{p.code}</Link>)}</div>
         ) : (
           <div className="flex items-center gap-1">
-            <Link href={shift(-1)} className={btn('ghost', 'icon-sm')} aria-label="Previous">Previous</Link>
+            <Link href={shift(-1)} className={btn('ghost', 'xs')} aria-label="Previous">Previous</Link>
             <Link href={`/coordination/report?type=${type}`} className={btn('ghost', 'sm')}>Current</Link>
-            <Link href={shift(1)} className={btn('ghost', 'icon-sm')} aria-label="Next">Next</Link>
+            <Link href={shift(1)} className={btn('ghost', 'xs')} aria-label="Next">Next</Link>
           </div>
         )}
         <span className="ml-auto text-xs text-muted">Contains only what you are allowed to see. Communication figures are message volumes.</span>

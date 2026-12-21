@@ -54,7 +54,7 @@ export function DepositForm({ resourceId, depositId, initial, licences, uploadTy
                 <Input aria-label={`Author ${i + 1} name`} placeholder="Family name, Given names" value={c.name} onChange={(e) => setCreator(i, 'name', e.target.value)} />
                 <Input aria-label={`Author ${i + 1} affiliation`} placeholder="Affiliation" value={c.affiliation ?? ''} onChange={(e) => setCreator(i, 'affiliation', e.target.value)} />
                 <Input aria-label={`Author ${i + 1} ORCID iD`} placeholder="ORCID iD" className="font-mono text-xs" value={c.orcid ?? ''} onChange={(e) => setCreator(i, 'orcid', e.target.value)} />
-                <button type="button" className={btn('ghost', 'icon')} aria-label={`Remove author ${i + 1}`} onClick={() => set('creators', m.creators.filter((_, j) => j !== i))}>Remove</button>
+                <button type="button" className={btn('ghost', 'sm')} aria-label={`Remove author ${i + 1}`} onClick={() => set('creators', m.creators.filter((_, j) => j !== i))}>Remove</button>
               </li>
             ))}
           </ol>

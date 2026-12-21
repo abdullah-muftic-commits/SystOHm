@@ -284,7 +284,7 @@ function Toolbar({ editor, docId }: { editor: Editor; docId: string }) {
 function LinkButton({ editor }: { editor: Editor }) {
   const [url, setUrl] = useState('');
   return (
-    <Pop trigger={<button type="button" aria-label="Link" className={cn('flex h-8  items-center justify-center rounded-lg', editor.isActive('link') ? 'bg-primary-soft text-primary' : 'text-ink-2 hover:bg-surface-2')} onClick={() => setUrl(editor.getAttributes('link').href ?? '')}>Link</button>}>
+    <Pop trigger={<button type="button" aria-label="Link" className={cn('flex h-8 items-center justify-center rounded-lg px-2 text-[13px]', editor.isActive('link') ? 'bg-primary-soft text-primary' : 'text-ink-2 hover:bg-surface-2')} onClick={() => setUrl(editor.getAttributes('link').href ?? '')}>Link</button>}>
       <form className="flex w-80 gap-2" onSubmit={(e) => { e.preventDefault(); const u = url.trim(); if (!u) editor.chain().focus().unsetLink().run(); else editor.chain().focus().extendMarkRange('link').setLink({ href: /^(https?:|mailto:|\/)/.test(u) ? u : `https://${u}` }).run(); }}>
         <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://… (empty removes link)" autoFocus className="h-8" />
         <button className={btn('primary', 'sm')}>Apply</button>
@@ -297,7 +297,7 @@ function MathButton({ editor }: { editor: Editor }) {
   const [latex, setLatex] = useState('');
   const [block, setBlock] = useState(false);
   return (
-    <Pop trigger={<button type="button" aria-label="Insert maths" className="px-2 text-xs flex h-8  items-center justify-center rounded-lg text-ink-2 hover:bg-surface-2">Insert</button>}>
+    <Pop trigger={<button type="button" aria-label="Insert maths" className="flex h-8 items-center justify-center rounded-lg px-2 text-[13px] text-ink-2 hover:bg-surface-2">Maths</button>}>
       <form className="w-80 space-y-2" onSubmit={(e) => { e.preventDefault(); if (!latex.trim()) return; if (block) editor.chain().focus().insertBlockMath({ latex }).run(); else editor.chain().focus().insertInlineMath({ latex }).run(); setLatex(''); }}>
         <Input value={latex} onChange={(e) => setLatex(e.target.value)} placeholder="LaTeX, e.g. R_0 = \beta / \gamma" autoFocus className="font-mono text-xs" />
         <label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" checked={block} onChange={(e) => setBlock(e.target.checked)} />Display as a separate block</label>
@@ -310,7 +310,7 @@ function MathButton({ editor }: { editor: Editor }) {
 function CitationButton({ editor }: { editor: Editor }) {
   const [label, setLabel] = useState(''); const [ref, setRef] = useState('');
   return (
-    <Pop trigger={<button type="button" aria-label="Insert citation" className="px-2 text-xs flex h-8  items-center justify-center rounded-lg text-ink-2 hover:bg-surface-2">Insert</button>}>
+    <Pop trigger={<button type="button" aria-label="Insert citation" className="flex h-8 items-center justify-center rounded-lg px-2 text-[13px] text-ink-2 hover:bg-surface-2">Cite</button>}>
       <form className="w-80 space-y-2" onSubmit={(e) => { e.preventDefault(); if (!label.trim()) return; editor.chain().focus().insertContent({ type: 'citation', attrs: { label: label.trim(), ref: ref.trim().replace(/^https?:\/\/doi\.org\//, '') || null } }).insertContent(' ').run(); setLabel(''); setRef(''); }}>
         <p className="text-xs font-medium text-ink">Insert citation</p>
         <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label, e.g. Zinsstag et al. 2011" autoFocus />

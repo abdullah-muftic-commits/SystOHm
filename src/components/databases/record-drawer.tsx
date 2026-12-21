@@ -29,14 +29,14 @@ export function RecordDrawer({ ctx, record, onClose, onStep, onDelete, index, co
           {record && (
             <>
               <div className="flex items-center gap-1 border-b border-line px-3 py-2">
-                <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => { saveTitle(); onStep(-1); }} disabled={index <= 0} aria-label="Previous record" title="Previous (↑)">Previous (↑)</button>
-                <button type="button" className={btn('ghost', 'icon-sm')} onClick={() => { saveTitle(); onStep(1); }} disabled={index >= count - 1} aria-label="Next record" title="Next (↓)">Next (↓)</button>
+                <button type="button" className={btn('ghost', 'xs')} onClick={() => { saveTitle(); onStep(-1); }} disabled={index <= 0} aria-label="Previous record" title="Previous (↑)">Previous (↑)</button>
+                <button type="button" className={btn('ghost', 'xs')} onClick={() => { saveTitle(); onStep(1); }} disabled={index >= count - 1} aria-label="Next record" title="Next (↓)">Next (↓)</button>
                 <span className="text-xs tabular-nums text-muted">{index + 1} of {count}</span>
                 <div className="ml-auto flex items-center gap-1">
-                  <button type="button" className={btn('ghost', 'icon-sm')} title="Copy link to this record" aria-label="Copy link to this record"
+                  <button type="button" className={btn('ghost', 'xs')} title="Copy link to this record" aria-label="Copy link to this record"
                     onClick={async () => { const url = `${window.location.origin}/databases/${ctx.dbId}?record=${record.id}`; try { await navigator.clipboard.writeText(url); toast('success', 'Link copied'); } catch { toast('info', url); } }}>Copy</button>
-                  {ctx.editable && <button type="button" className={btn('danger-ghost', 'icon-sm')} aria-label="Delete record" title="Delete record" onClick={() => onDelete(record.id)}>Delete</button>}
-                  <D.Close className={btn('ghost', 'icon-sm')} aria-label="Close">Close</D.Close>
+                  {ctx.editable && <button type="button" className={btn('danger-ghost', 'xs')} aria-label="Delete record" title="Delete record" onClick={() => onDelete(record.id)}>Delete</button>}
+                  <D.Close className={btn('ghost', 'xs')} aria-label="Close">Close</D.Close>
                 </div>
               </div>
               <div className="flex-1 overflow-y-auto px-6 py-5">

@@ -38,7 +38,7 @@ export function DocActions({ id, status, locked, canEdit, canApprove, level, ver
         <MenuItem onSelect={() => { window.location.href = `/api/docs/${id}/export?format=html`; }}>HTML (.html)</MenuItem>
         <MenuItem onSelect={() => window.open(`/api/docs/${id}/export?format=print`, '_blank')}>PDF (print to PDF)</MenuItem>
       </Menu>
-      <Menu trigger={<button className={btn('ghost', 'sm')}>{versions}<span className="sr-only"> saved versions</span></button>}>
+      <Menu trigger={<button className={btn('ghost', 'sm')}>Versions {versions}</button>}>
         <MenuItem onSelect={() => router.push(`/docs/${id}/versions`)}>Version history & compare</MenuItem>
         {canEdit && !locked && <MenuItem onSelect={() => setDlg('version')}>Name the current version…</MenuItem>}
       </Menu>

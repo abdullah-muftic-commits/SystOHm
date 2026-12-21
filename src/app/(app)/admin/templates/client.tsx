@@ -12,7 +12,7 @@ export function TemplateControls({ t }: { t: TemplateRow }) {
   return (
     <div className="flex items-center gap-1">
       <Dialog open={open} onOpenChange={setOpen} title={`Edit “${t.name}”`} description="The name and description are shown to members when they choose a template."
-        trigger={<button type="button" className={btn('ghost', 'icon-sm')} aria-label={`Edit ${t.name}`} title="Edit name and description">Edit</button>}>
+        trigger={<button type="button" className={btn('ghost', 'xs')} aria-label={`Edit ${t.name}`} title="Edit name and description">Edit</button>}>
         <ActionForm action={updateTemplate.bind(null, t.id)} onSuccess={() => setOpen(false)} className="space-y-3">
           <Field label="Name"><Input name="name" defaultValue={t.name} required maxLength={120} /></Field>
           <Field label="Description" hint="One sentence on when to use it."><Textarea name="description" defaultValue={t.description ?? ''} rows={3} maxLength={500} /></Field>
