@@ -21,7 +21,7 @@ export function WgTabs({ slug, hidden, pages }: { slug: string; hidden: string[]
   const extra = links.filter(l => !main.includes(l.key));
   const active = extra.find(l => path === l.href);
   return (
-    <nav className="relative -mb-px flex flex-wrap items-center gap-1" aria-label="Workspace sections">
+    <nav className="relative -mb-px flex flex-wrap items-center sm:gap-1" aria-label="Workspace sections">
       {main.map(key => links.find(l => l.key === key)).map(l => l && (
         <Link key={l.key} href={l.href} aria-current={path === l.href ? 'page' : undefined}
           className={cn('border-b-[3px] px-1 py-4 text-sm sm:px-3 sm:text-[15px]', path === l.href ? 'border-ink font-semibold text-ink' : 'border-transparent text-muted hover:text-ink')}>

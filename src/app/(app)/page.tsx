@@ -321,7 +321,7 @@ function AttentionRow({ group, href, title, meta }: { group: { groupCode: string
         <Swatch code={group.groupCode} color={group.groupColor} size={48} seed={href} />
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 leading-snug text-ink [&_b]:font-semibold">{title}</span>
-          {meta && <span className="mt-0.5 flex items-center gap-1.5 truncate text-sm text-muted">{meta}</span>}
+          {meta && <span className="mt-0.5 block truncate text-sm text-muted">{meta}</span>}
         </span>
       </Link>
     </li>
