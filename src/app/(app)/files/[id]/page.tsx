@@ -10,6 +10,7 @@ import { isInlineSafe } from '@/lib/files';
 import { ResourceToolbar, VisibilityBadge, LinksPanel, DetailsDialog, CommentsPanel } from '@/components/resource-client';
 import { ActivityFeed } from '@/components/items';
 import { Card, CardHeader, Badge, GroupTag, DefList, Avatar } from '@/components/ui';
+import { GroupBand } from '@/components/pattern';
 import { fileIcon } from '@/components/views/repository-view';
 import { UploadZone, UploadButton } from '@/components/views/uploader';
 import { FileControls, RestoreVersionButton } from './controls';
@@ -43,14 +44,15 @@ export default async function FilePage({ params }: { params: Promise<{ id: strin
   const canDownload = f.allowDownload || r.level >= 3;
   const src = `/api/files/${id}/download?inline=1`;
   return (
-    <UploadZone target={{ replaceId: id }} disabled={r.level < 3 || !!r.deletedAt} className="mx-auto max-w-7xl">
+    <UploadZone target={{ replaceId: id }} disabled={r.level < 3 || !!r.deletedAt} className="mx-auto w-full">
+      <GroupBand code={r.groupCode} color={r.groupColor} seed={id} />
       <nav className="mb-3 flex flex-wrap items-center gap-1 text-xs text-muted" aria-label="Breadcrumb">
         <Link href={r.groupSlug ? `/wg/${r.groupSlug}/repository` : '/repository'} className="hover:text-ink">{r.groupCode ? `${r.groupCode} repository` : 'Repository'}</Link>
         {d.parents.map((p) => <span key={p.id} className="flex items-center gap-1"><ChevronRight className="h-3 w-3" /><Link href={`${r.groupSlug ? `/wg/${r.groupSlug}/repository` : '/repository'}?folder=${p.id}`} className="hover:text-ink">{p.title}</Link></span>)}
       </nav>
       <header className="mb-6 flex flex-col gap-4 animate-rise">
         <div className="flex items-start gap-4">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent shadow-sm"><I className="h-7 w-7" /></span>
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center bg-surface-2 text-ink"><I className="h-7 w-7" /></span>
           <div className="min-w-0">
             <h1 className="break-words font-display text-2xl text-ink sm:text-3xl">{r.title}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
@@ -73,7 +75,7 @@ export default async function FilePage({ params }: { params: Promise<{ id: strin
         </ResourceToolbar>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-5">
           <Card className="overflow-hidden">
             {inline && cur.mimeType.startsWith('image/') && <div className="paper flex max-h-[70vh] justify-center p-6"><img src={src} alt={r.title} className="max-h-[64vh] rounded-lg object-contain shadow-lg animate-fade-in" /></div>}

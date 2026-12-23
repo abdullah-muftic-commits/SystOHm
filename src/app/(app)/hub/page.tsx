@@ -77,13 +77,13 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
           <Link key={s.label} href={s.href}>
             <Card hover className="relative overflow-hidden p-4">
               <div className="text-xs text-muted">{s.label}</div>
-              <div className="mt-2 font-mono text-3xl leading-none tabular-nums text-ink">{s.value}</div>
+              <div className="mt-2 text-3xl leading-none font-bold tracking-tight tabular-nums text-ink">{s.value}</div>
             </Card>
           </Link>
         ))}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4">
           <Tabs active={tab} items={[
             { key: 'incoming', href: '/hub?tab=incoming', label: 'Asked of us', count: incoming.length },

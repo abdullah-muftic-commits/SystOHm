@@ -10,6 +10,7 @@ import { MAP_TYPES, type MapSnapshot } from '@/lib/map-model';
 import { ResourceToolbar, VisibilityBadge, LinksPanel, CommentsPanel } from '@/components/resource-client';
 import { ActivityFeed } from '@/components/items';
 import { Card, CardHeader, GroupTag, Badge } from '@/components/ui';
+import { GroupBand } from '@/components/pattern';
 import { MapEditor } from '@/components/maps/map-editor';
 
 export const metadata = { title: 'Systems map' };
@@ -32,6 +33,7 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
   const docName = `map:${id}:${m.collabEpoch}`;
   return (
     <div className="mx-auto max-w-[110rem]">
+      <GroupBand code={r.groupCode} color={r.groupColor} seed={id} />
       <nav className="mb-2 text-xs text-muted"><Link href="/maps" className="hover:text-ink"><Network className="mr-1 inline h-3 w-3" />Systems maps</Link></nav>
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3 animate-rise">
         <div className="min-w-0">
@@ -44,7 +46,7 @@ export default async function MapPage({ params }: { params: Promise<{ id: string
       </header>
       <MapEditor key={docName} id={id} title={r.title} docName={docName} token={collabToken(u, docName)} wsUrl={realtimeUrl()} canEdit={r.level >= 3 && !u.isGuest} locked={!!r.locked}
         initial={m.snapshot} user={{ id: u.id, name: u.name }} versions={d.versions.map((v) => ({ ...v, createdAt: new Date(v.createdAt).toISOString() }))} />
-      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Card><CardHeader title="Discussion" /><div className="px-5 pb-5"><CommentsPanel resourceId={id} comments={ctx.comments} canComment={r.level >= 2} userId={u.id} canResolveAll={r.level >= 3} /></div></Card>
         <div className="space-y-5">
           <Card><CardHeader title="Linked evidence & items" /><div className="px-4 pb-4"><LinksPanel id={id} canEdit={r.level >= 3} links={ctx.links} /></div></Card>

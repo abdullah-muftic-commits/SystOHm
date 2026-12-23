@@ -53,8 +53,9 @@ export const MentionTextarea = forwardRef<HTMLTextAreaElement, Omit<React.Compon
             onKeyDown?.(e);
           }}
           onBlur={() => setTimeout(() => setQ(null), 150)}
-          aria-autocomplete="list" aria-expanded={people.length > 0 && q !== null}
+          aria-autocomplete="list"
         />
+        <span role="status" className="sr-only">{q !== null && people.length > 0 ? `${people.length} people match. Use the arrow keys to choose.` : ''}</span>
         {q !== null && people.length > 0 && (
           <ul role="listbox" className="absolute bottom-full left-0 z-30 mb-2 w-72 overflow-hidden rounded-xl border border-line bg-surface p-1 shadow-xl animate-pop">
             <li className="px-2 py-1 text-[11px] font-medium text-muted">Mention someone</li>

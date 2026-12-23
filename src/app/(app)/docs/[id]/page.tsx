@@ -12,6 +12,7 @@ import { getSettings } from '@/lib/settings';
 import { ResourceToolbar, VisibilityBadge, LinksPanel, DetailsDialog } from '@/components/resource-client';
 import { DocStatus, ActivityFeed } from '@/components/items';
 import { Card, CardHeader, AvatarStack, Badge, GroupTag } from '@/components/ui';
+import { GroupBand } from '@/components/pattern';
 import { DocEditor } from '@/components/editor/doc-editor';
 import { DocActions, DocTitle } from './doc-actions';
 import { ago } from '@/lib/time';
@@ -41,6 +42,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   const docName = `doc:${id}:${doc.collabEpoch}`;
   return (
     <div className="mx-auto max-w-[96rem]">
+      <GroupBand code={r.groupCode} color={r.groupColor} seed={id} />
       <nav className="mb-3 flex items-center gap-1 text-xs text-muted" aria-label="Breadcrumb">
         {r.groupSlug ? <Link href={`/wg/${r.groupSlug}/documents`} className="hover:text-ink">{r.groupCode} documents</Link> : <Link href="/docs" className="hover:text-ink">Documents</Link>}
         <ChevronRight className="h-3 w-3" /><span className="truncate text-ink-2">{r.title}</span>
@@ -69,7 +71,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
           user={{ id: u.id, name: u.name, color: caretColor(u.id) }} canEdit={canEdit && editableBase} canComment={r.level >= 2} canResolveAll={r.level >= 3 || r.level >= 4}
           locked={r.locked} comments={ctx.comments} snapshotHtml={jsonToHtml(doc.contentJson)} />
       )}
-      <div className="mt-8 grid gap-5 lg:grid-cols-3">
+      <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
         <Card>
           <CardHeader title="About this document" icon={<Users />} action={canEdit ? <DetailsDialog id={id} values={r} categories={settings.repository_categories.items} metaFields={settings.metadata_fields.items} /> : undefined} />
           <div className="space-y-3 px-5 pb-5 text-sm">

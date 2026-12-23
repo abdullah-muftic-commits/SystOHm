@@ -52,7 +52,7 @@ function EntryForm({ v, groups, onDone }: { v?: EntryValues; groups: { groupId: 
   const [roles, setRoles] = useState<string[]>(v?.creditRoles ?? []);
   return (
     <ActionForm action={saveEntry.bind(null, v?.id ?? null)} onSuccess={onDone} className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_10rem]">
         <Field label="Type of contribution" required>
           <Select name="category" defaultValue={v?.category ?? 'training'}>
             {CATEGORY_KEYS.map((k) => <option key={k} value={k}>{CONTRIBUTION_CATEGORIES[k].label}</option>)}
@@ -62,7 +62,7 @@ function EntryForm({ v, groups, onDone }: { v?: EntryValues; groups: { groupId: 
       </div>
       <Field label="What did you do?" required><Input name="title" defaultValue={v?.title} maxLength={300} required placeholder="e.g. Taught the systems-mapping session at the Training School" /></Field>
       <Field label="Details (optional)" hint="Your role, the outcome, who you worked with."><Textarea name="description" defaultValue={v?.description ?? ''} className="min-h-20" maxLength={4000} /></Field>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Working group (optional)">
           <Select name="group_id" defaultValue={v?.groupId ?? ''}>
             <option value="">None</option>

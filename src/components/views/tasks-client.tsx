@@ -126,7 +126,7 @@ export function NewTaskButton({ groups, defaultGroup, statuses, priorities, proj
         {defaults?.milestoneId && <input type="hidden" name="milestone_id" value={defaults.milestoneId} />}
         <Field label="What needs doing?" required><Input name="title" required autoFocus defaultValue={defaults?.title} placeholder="e.g. Pilot the search strategy in Scopus" /></Field>
         <Field label="Details (optional)"><Textarea name="description" defaultValue={defaults?.description} className="min-h-16" /></Field>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field label="Working Group"><Select name="group_id" defaultValue={defaultGroup ?? ''}><option value="">None (personal)</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.code} · {g.name}</option>)}</Select></Field>
           <Field label="Status"><Select name="status" defaultValue="planned">{statuses.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}</Select></Field>
           <Field label="Priority"><Select name="priority" defaultValue="normal">{priorities.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}</Select></Field>

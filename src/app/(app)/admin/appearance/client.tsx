@@ -16,14 +16,14 @@ export function BrandingForm({ b }: { b: Branding }) {
   const [err, setErr] = useState<string | null>(null);
   const set = (k: keyof Branding) => (e: React.ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: e.target.value });
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
       <ActionForm action={saveBranding} className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Platform name" required><Input name="platformName" value={v.platformName} onChange={set('platformName')} required maxLength={60} /></Field>
           <Field label="Tagline"><Input name="tagline" value={v.tagline} onChange={set('tagline')} maxLength={120} /></Field>
         </div>
         <Field label="Full name of the Action" hint="Used in emails, exports and reports." required><Input name="actionName" value={v.actionName} onChange={set('actionName')} required maxLength={200} /></Field>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field label="Primary colour" hint="Buttons and links"><div className="flex gap-2"><input type="color" value={v.primaryColor} onChange={set('primaryColor')} className="h-9 w-12 cursor-pointer rounded-lg border border-line" aria-label="Primary colour" /><Input name="primaryColor" value={v.primaryColor} onChange={set('primaryColor')} pattern="#[0-9a-fA-F]{6}" /></div></Field>
           <Field label="Accent colour" hint="Highlights and logo"><div className="flex gap-2"><input type="color" value={v.accentColor} onChange={set('accentColor')} className="h-9 w-12 cursor-pointer rounded-lg border border-line" aria-label="Accent colour" /><Input name="accentColor" value={v.accentColor} onChange={set('accentColor')} pattern="#[0-9a-fA-F]{6}" /></div></Field>
           <Field label="Logo letters" hint="Shown when no image is set"><Input name="logoText" value={v.logoText} onChange={set('logoText')} maxLength={2} required /></Field>
@@ -31,7 +31,7 @@ export function BrandingForm({ b }: { b: Branding }) {
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium text-ink">Typeface</legend>
           <p className="mb-2 text-xs text-muted">Applies to everyone. Each pairing sets the text, heading and data (codes, dates, sizes) faces.</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {TYPEFACE_KEYS.map((k) => {
               const t = TYPEFACES[k]; const on = (isTypeface(v.typeface) ? v.typeface : DEFAULT_TYPEFACE) === k;
               return (
@@ -135,7 +135,7 @@ export function ModulesForm({ modules }: { modules: Record<string, boolean> }) {
   const [on, setOn] = useState(modules);
   return (
     <ActionForm action={saveModules} className="space-y-4">
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {MODULES.map(([k, l, d]) => (
           <label key={k} className={cn('flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition', on[k] !== false ? 'border-line-strong bg-surface' : 'border-dashed border-line bg-surface-2/40')}>
             <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-ink">{l}</span><span className="text-xs text-muted">{d}</span></span>
@@ -164,7 +164,7 @@ function Check({ name, value, label, defaultChecked }: { name: string; value: st
 export function DashboardsForm({ coordination, home, homeWidgets }: { coordination: string[]; home: string[]; homeWidgets: { key: string; label: string }[] }) {
   return (
     <ActionForm action={saveDashboards} className="space-y-4">
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <fieldset><legend className="mb-1 text-sm font-medium text-ink">Coordination centre panels</legend>
           <p className="mb-2 text-xs text-muted">Shown to everyone with access to the coordination dashboard.</p>
           {COORD.map(([k, l]) => <Check key={k} name="widgets" value={k} label={l} defaultChecked={coordination.includes(k)} />)}</fieldset>

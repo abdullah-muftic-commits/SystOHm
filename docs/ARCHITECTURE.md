@@ -107,13 +107,17 @@ e2e/                Playwright acceptance tests
 
 ## Design system
 
-Tokens are CSS variables in `src/app/globals.css`, in the visual style of Obsidian: neutral grey panes
-(dark by default, light and system available from the account menu), a lavender-purple accent for links,
-actions and selection, flat surfaces with 1px lines and small radii. Tailwind v4 maps them to utilities.
-The shell follows Obsidian's layout: a narrow ribbon of quick actions, an explorer-style sidebar with
-collapsible sections, a tab strip showing the open page, and a status bar (bottom right) carrying the
-Action's code, title, funding line and MoU link. Icons are Lucide (the set Obsidian uses), drawn with a
-1.75 stroke in the muted text colour. Typeface pairings are selectable in Administration → Appearance
-(default: Inter with bold headings and JetBrains Mono; alternatives Newsreader with Source Sans, IBM Plex,
-Source, Newsreader with Plus Jakarta Sans). Colours meet WCAG 2.1 AA contrast in both themes; group and
-option colours chosen by administrators are mixed towards the text colour when used for text.
+Every group has its own geometric pattern, used on its pages, meetings, documents and list entries, so a
+group is recognisable at a glance. `src/lib/pattern.ts` maps a group's code to one of eight motifs and
+derives a tint and a dark shade from the colour an administrator picked; the shade always reaches 8:1
+against white text. `src/components/pattern.tsx` draws them (`Pattern`, `Swatch`, `GroupBand`,
+`PatternRibbon`, `Mark`). Patterns are decorative and hidden from assistive technology: the group is
+always named in text beside them. Groups added later get a motif automatically.
+
+Tokens are CSS variables in `src/app/globals.css`: a white page (near-black in dark mode), ink buttons,
+square corners, and colour reserved for groups and status. The shell is a top bar with text navigation,
+a Groups menu and a More menu; below 1280px everything moves into a drawer, and phones add a bottom bar.
+The footer carries the Action's code, title, funding line and MoU link. `.bleed` makes a band reach the
+window edge. Typeface pairings are selectable in Administration → Appearance (Schibsted Grotesk by
+default; see `src/lib/typefaces.ts` for the others). Colours meet WCAG 2.1 AA contrast in both themes;
+group and option colours chosen by administrators are mixed towards the text colour when used for text.

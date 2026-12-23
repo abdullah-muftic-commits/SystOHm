@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { GitFork, FilePlus2, History, CircleHelp, FileText as PageIcon, Bot, FileUp, House, Sparkles, MessagesSquare, Waypoints, CalendarDays, ListChecks, FolderOpen, Gavel, Flag, Network, Users, Radar, Settings, Bell, Search, Plus, Menu as MenuIcon, X, Moon, Sun, LogOut, UserRound, Shield, FileText, Upload, Megaphone, ChevronDown, Monitor, Award, Landmark, Sprout, Share2, Archive, Inbox, LayoutTemplate, Database, BookOpenText, ExternalLink } from 'lucide-react';
+import { MessagesSquare, Waypoints, CalendarDays, ListChecks, Gavel, Network, Settings, Bell, Search, Menu as MenuIcon, X, Moon, Sun, LogOut, UserRound, FileText, Upload, Megaphone, ChevronDown, Monitor, Archive, LayoutTemplate, Database } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Avatar, Kbd } from '@/components/ui';
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from '@/components/ui-client';
@@ -11,6 +11,7 @@ import { signOut, setTheme } from '@/app/(auth)/actions';
 import { CommandPalette } from './command-palette';
 import { useRealtime, useRealtimeStatus } from './realtime';
 import { DemoSwitcher } from './demo-switcher';
+import { Mark, PatternRibbon, Swatch } from '@/components/pattern';
 
 type G = { id: string; slug: string; code: string; name: string; color: string; kind: string; mine: boolean; role: string | null; coord: boolean };
 type Props = {
@@ -27,28 +28,24 @@ type Props = {
 };
 
 const NAV = [
-  { key: 'home', href: '/', label: 'Home', icon: House },
-  { key: 'catchup', href: '/catch-up', label: 'Catch up', icon: Sparkles },
-  { key: 'inbox', href: '/inbox', label: 'Inbox', icon: Inbox, count: 'notifications' as const },
-  { key: 'messages', href: '/messages', label: 'Messages', icon: MessagesSquare, module: 'messages' },
-  { key: 'hub', href: '/hub', label: 'Cross-WG Hub', icon: Waypoints, module: 'hub', count: 'requests' as const },
-  { key: 'calendar', href: '/calendar', label: 'Calendar', icon: CalendarDays, module: 'calendar' },
-  { key: 'tasks', href: '/tasks', label: 'Tasks', icon: ListChecks, module: 'tasks' },
-  { key: 'repository', href: '/repository', label: 'Repository', icon: FolderOpen, module: 'repository' },
-  { key: 'decisions', href: '/decisions', label: 'Decisions', icon: Gavel, module: 'decisions' },
-  { key: 'deliverables', href: '/deliverables', label: 'Work plan', icon: Flag, module: 'deliverables' },
-  { key: 'maps', href: '/maps', label: 'Systems maps', icon: Network, module: 'maps' },
-  { key: 'pages', href: '/pages', label: 'Pages', icon: LayoutTemplate, module: 'pages' },
-  { key: 'databases', href: '/databases', label: 'Databases', icon: Database, module: 'databases' },
-  { key: 'directory', href: '/people', label: 'People', icon: Users, module: 'directory' },
+  { key: 'home', href: '/', label: 'Home' },
+  { key: 'catchup', href: '/catch-up', label: 'Catch up' },
+  { key: 'inbox', href: '/inbox', label: 'Inbox', count: 'notifications' as const },
+  { key: 'messages', href: '/messages', label: 'Messages', module: 'messages' },
+  { key: 'hub', href: '/hub', label: 'Cross-WG Hub', module: 'hub', count: 'requests' as const },
+  { key: 'calendar', href: '/calendar', label: 'Calendar', module: 'calendar' },
+  { key: 'tasks', href: '/tasks', label: 'Tasks', module: 'tasks' },
+  { key: 'repository', href: '/repository', label: 'Repository', module: 'repository' },
+  { key: 'decisions', href: '/decisions', label: 'Decisions', module: 'decisions' },
+  { key: 'deliverables', href: '/deliverables', label: 'Work plan', module: 'deliverables' },
+  { key: 'maps', href: '/maps', label: 'Systems maps', module: 'maps' },
+  { key: 'pages', href: '/pages', label: 'Pages', module: 'pages' },
+  { key: 'databases', href: '/databases', label: 'Databases', module: 'databases' },
+  { key: 'directory', href: '/people', label: 'People', module: 'directory' },
 ];
 
-/** Institutional context shown in the top bar. Title and page are the official ones from the COST Action record. */
+/** Institutional context shown in the footer. Title and page are the official ones from the COST Action record. */
 const ACTION = { code: 'CA25122', title: 'Systems Thinking for One Health implementation', short: 'SystOHm', url: 'https://www.cost.eu/actions/CA25122/' };
-
-function groupIcon(kind: string) {
-  return kind === 'committee' ? Landmark : kind === 'network' ? Sprout : null;
-}
 
 export function Shell({ children, user, branding, navigation, modules, archival, demoMode, counts: initialCounts, groups, flags }: Props) {
   const pathname = usePathname();
@@ -59,22 +56,6 @@ export function Shell({ children, user, branding, navigation, modules, archival,
   const [, start] = useTransition();
   const live = useRealtimeStatus();
   const gPending = useRef(0);
-  const [tabTitle, setTabTitle] = useState('');
-  // The tab strip shows the open page's title, as Obsidian does for the open note.
-  useEffect(() => {
-    const read = () => {
-      const t = document.title.replace(/\s*·\s*[^·]*$/, '');
-      // Pages without their own title fall back to their heading.
-      setTabTitle(t && t !== branding.platformName ? t : document.querySelector('main h1')?.textContent?.trim() || branding.platformName);
-    };
-    read();
-    const el = document.querySelector('title');
-    const mo = el ? new MutationObserver(read) : null;
-    if (el && mo) mo.observe(el, { childList: true, characterData: true, subtree: true });
-    const later = setTimeout(read, 300);
-    return () => { mo?.disconnect(); clearTimeout(later); };
-  }, [pathname, branding.platformName]);
-
   useEffect(() => setCounts(initialCounts), [initialCounts]);
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -121,134 +102,91 @@ export function Shell({ children, user, branding, navigation, modules, archival,
 
   const navigationItems = NAV.filter(n => navOrder.includes(n.key) && (!n.module || modules[n.module] !== false))
     .sort((a, b) => navOrder.indexOf(a.key) - navOrder.indexOf(b.key));
-  const everyday = new Set(['home', 'inbox', 'messages', 'tasks', 'calendar', 'repository']);
-  const primary = navigationItems.filter(n => everyday.has(n.key));
-  const more = navigationItems.filter(n => !everyday.has(n.key));
-  const navItem = (n: typeof NAV[number]) => (
-    <NavItem key={n.key} href={n.href} label={n.label} icon={n.icon} active={isActive(n.href)} count={n.count ? counts[n.count] : 0} />
-  );
+  // Everyday sections sit in the bar; the rest is one click away under More. The drawer lists everything.
+  const everyday = new Set(['home', 'inbox', 'messages', 'tasks', 'calendar', 'repository', 'deliverables']);
+  const primary = navigationItems.filter((n) => everyday.has(n.key));
+  const more = navigationItems.filter((n) => !everyday.has(n.key)).map((n) => ({ key: n.key, href: n.href, label: n.label, count: n.count ? counts[n.count] : 0 }));
+  const extra = [
+    ...(flags.coordination && modules.coordination !== false ? [{ key: 'coordination', href: '/coordination', label: 'Coordination centre', count: 0 }] : []),
+    ...more,
+    ...(flags.assistant ? [{ key: 'assistant', href: '/assistant', label: 'Assistant', count: 0 }] : []),
+    ...(flags.outputs ? [{ key: 'outputs', href: '/outputs', label: 'Public outputs', count: 0 }] : []),
+    ...(modules.contributions !== false ? [{ key: 'contributions', href: '/contributions', label: 'My contributions', count: 0 }] : []),
+  ];
+  const bar = user.isGuest
+    ? [{ key: 'guest', href: '/guest', label: 'Shared with me', count: 0 }, { key: 'inbox', href: '/inbox', label: 'Inbox', count: counts.notifications }]
+    : primary.map((n) => ({ key: n.key, href: n.href, label: n.label, count: n.count ? counts[n.count] : 0 }));
+  const inGroup = pathname.startsWith('/wg/');
+  const inMore = !inGroup && extra.some((n) => isActive(n.href));
+  const barItem = (on: boolean) => cn('relative flex h-16 items-center gap-1.5 whitespace-nowrap px-2.5 text-[15px] transition-colors min-[1400px]:px-3', on ? 'font-semibold text-ink after:absolute after:inset-x-2.5 after:bottom-0 after:h-1 after:bg-ink min-[1400px]:after:inset-x-3' : 'font-medium text-muted hover:text-ink');
+  const patterned = groups.filter((g) => g.kind === 'wg');
 
-  const sidebar = (
-    <nav aria-label="Main" className="flex h-full flex-col">
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line px-3">
-        <Link href="/" className="flex min-w-0 items-center gap-2 rounded-sm px-1 py-0.5 hover:bg-surface-2">
-          {branding.logoDataUrl
-            ? <img src={branding.logoDataUrl} alt="" className="h-5 w-5 rounded-sm object-cover" />
-            : <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-primary text-[11px] font-bold text-primary-fg">{branding.logoText}</span>}
-          <span className="truncate text-[13px] font-semibold text-ink">{branding.platformName}</span>
-        </Link>
-        <span className="ml-auto font-mono text-[10.5px] text-muted">{ACTION.code}</span>
-      </div>
-
-      <div className="flex-1 overflow-y-auto px-2 pb-4 pt-2">
-        {user.isGuest ? (
-          <ul className="space-y-px">
-            <NavItem href="/guest" label="Shared with me" icon={Share2} active={isActive('/guest')} />
-            <NavItem href="/inbox" label="Inbox" icon={Inbox} active={isActive('/inbox')} count={counts.notifications} />
-          </ul>
-        ) : (
-          <>
-            <ul className="space-y-px">{primary.map(navItem)}</ul>
-            {flags.coordination && modules.coordination !== false && <ul className="mt-px"><NavItem href="/coordination" label="Coordination centre" icon={Radar} active={isActive('/coordination')} /></ul>}
-            {more.length > 0 && (
-              <details className="group/more mt-3" open>
-                <summary className="flex h-7 cursor-pointer list-none items-center gap-1 rounded-sm px-1.5 text-[12px] font-semibold text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-                  <ChevronDown className="h-3.5 w-3.5 -rotate-90 transition-transform group-open/more:rotate-0" /> Workspace
-                </summary>
-                <ul className="space-y-px">{more.map(navItem)}</ul>
-              </details>
-            )}
-            <details className="group/g mt-3" open>
-              <summary className="flex h-7 cursor-pointer list-none items-center gap-1 rounded-sm px-1.5 text-[12px] font-semibold text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-                <ChevronDown className="h-3.5 w-3.5 -rotate-90 transition-transform group-open/g:rotate-0" /> My groups
-              </summary>
-              <ul className="space-y-px">
-                {myGroups.length === 0 && <li className="px-2 text-xs text-muted">You are not in a group yet.</li>}
-                {myGroups.map((g) => <GroupItem key={g.id} g={g} active={pathname.startsWith(`/wg/${g.slug}`)} />)}
-              </ul>
-            </details>
-            {otherGroups.length > 0 && (
-              <details className="group/d mt-3">
-                <summary className="flex h-7 cursor-pointer list-none items-center gap-1 rounded-sm px-1.5 text-[12px] font-semibold text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-                  <ChevronDown className="h-3.5 w-3.5 -rotate-90 transition-transform group-open/d:rotate-0" /> Other Working Groups
-                </summary>
-                <ul className="space-y-px">{otherGroups.map((g) => <GroupItem key={g.id} g={g} active={pathname.startsWith(`/wg/${g.slug}`)} />)}</ul>
-              </details>
-            )}
-            {(flags.outputs || flags.assistant || modules.contributions !== false) && (
-              <ul className="mt-3 space-y-px border-t border-line pt-3">
-                {flags.assistant && <NavItem href="/assistant" label="Assistant" icon={Bot} active={isActive('/assistant')} />}
-                {flags.outputs && <NavItem href="/outputs" label="Public outputs" icon={FileUp} active={isActive('/outputs')} />}
-                {modules.contributions !== false && <NavItem href="/contributions" label="My contributions" icon={Award} active={isActive('/contributions')} />}
-              </ul>
-            )}
-          </>
-        )}
-      </div>
-
-      {flags.admin && <div className="shrink-0 border-t border-line px-2 py-2">
-        <ul><NavItem href="/admin" label="Administration" icon={Shield} active={isActive('/admin')} /></ul>
-      </div>}
+  const drawer = (
+    <nav aria-label="Main" className="flex h-full flex-col overflow-y-auto px-3 pb-6 pt-16">
+      <ul>{bar.map((n) => <DrawerItem key={n.key} href={n.href} label={n.label} count={n.count} active={isActive(n.href)} />)}</ul>
+      {!user.isGuest && <>
+        <DrawerLabel>My groups</DrawerLabel>
+        <ul>
+          {myGroups.length === 0 && <li className="px-3 text-sm text-muted">You are not in a group yet.</li>}
+          {myGroups.map((g) => <DrawerItem key={g.id} href={`/wg/${g.slug}`} label={groupLabel(g)} active={pathname.startsWith(`/wg/${g.slug}`)} group={g} />)}
+        </ul>
+        {otherGroups.length > 0 && <><DrawerLabel>Other Working Groups</DrawerLabel><ul>{otherGroups.map((g) => <DrawerItem key={g.id} href={`/wg/${g.slug}`} label={groupLabel(g)} active={pathname.startsWith(`/wg/${g.slug}`)} group={g} />)}</ul></>}
+        <DrawerLabel>More</DrawerLabel>
+        <ul>{extra.map((n) => <DrawerItem key={n.key} href={n.href} label={n.label} count={n.count} active={isActive(n.href)} />)}{flags.admin && <DrawerItem href="/admin" label="Administration" active={isActive('/admin')} />}</ul>
+      </>}
     </nav>
   );
 
-  // Ribbon: Obsidian's narrow strip of quick actions on the far left.
-  const ribbon: { label: string; icon: React.ComponentType<{ className?: string }>; href?: string; onClick?: () => void }[] = user.isGuest ? [] : [
-    { label: 'Search or jump to (Ctrl+K)', icon: Search, onClick: () => setPalette(true) },
-    { label: 'Systems maps', icon: GitFork, href: '/maps' },
-    ...(!archival ? [{ label: 'New document', icon: FilePlus2, href: '/docs/new' }] : []),
-    { label: 'Calendar', icon: CalendarDays, href: '/calendar' },
-    { label: 'Catch up', icon: History, href: '/catch-up' },
-    { label: 'Cross-WG Hub', icon: Waypoints, href: '/hub' },
-  ];
-  const activeNav = NAV.find((n) => isActive(n.href));
-  const TabIcon = activeNav?.icon ?? PageIcon;
-
   return (
-    <div className="min-h-dvh bg-bg">
-      {/* Ribbon */}
-      <div className="no-print fixed inset-y-0 left-0 z-30 hidden w-11 flex-col items-center gap-1 border-r border-line bg-chrome py-2 lg:flex" role="toolbar" aria-label="Quick actions" aria-orientation="vertical">
-        {ribbon.map((r) => {
-          const cls = 'grid h-8 w-8 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-ink [&_svg]:h-[18px] [&_svg]:w-[18px]';
-          return r.href
-            ? <Link key={r.label} href={r.href} className={cn(cls, isActive(r.href) && 'text-ink')} title={r.label} aria-label={r.label}><r.icon /></Link>
-            : <button key={r.label} type="button" onClick={r.onClick} className={cls} title={r.label} aria-label={r.label}><r.icon /></button>;
-        })}
-        <div className="mt-auto flex flex-col items-center gap-1">
-          <Link href="/help" className="grid h-8 w-8 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-ink [&_svg]:h-[18px] [&_svg]:w-[18px]" title="Help" aria-label="Help"><CircleHelp /></Link>
-          <Link href="/settings" className="grid h-8 w-8 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-ink [&_svg]:h-[18px] [&_svg]:w-[18px]" title="Settings" aria-label="Settings"><Settings /></Link>
-        </div>
-      </div>
-      {/* Desktop sidebar (explorer) */}
-      <aside className="no-print fixed inset-y-0 left-11 z-30 hidden w-[240px] border-r border-line bg-chrome lg:block">{sidebar}</aside>
-      {/* Mobile drawer */}
+    <div className="flex min-h-dvh flex-col bg-bg">
       {open && (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
+        <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <div className="absolute inset-0 bg-[var(--overlay)] animate-fade-in" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[84vw] max-w-[300px] border-r border-line bg-chrome animate-slide-in-right">
-            <button onClick={() => setOpen(false)} className="absolute right-2 top-2 rounded-sm p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Close navigation"><X className="h-4 w-4" /></button>
-            {sidebar}
+          <aside className="absolute inset-y-0 left-0 w-[84vw] max-w-[340px] bg-surface animate-fade-in">
+            <button onClick={() => setOpen(false)} className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center text-ink hover:bg-surface-2" aria-label="Close navigation"><X className="h-5 w-5" /></button>
+            {drawer}
           </aside>
         </div>
       )}
 
-      <div className="lg:pl-[284px]">
-        {/* Tab strip: the open page as the active tab, actions on the right. */}
-        <header className="sticky top-0 z-20 flex h-10 items-end gap-2 border-b border-line bg-chrome px-2 no-print">
-          <button onClick={() => setOpen(true)} className="mb-1 rounded-sm p-1.5 text-muted hover:bg-surface-2 hover:text-ink lg:hidden" aria-label="Open navigation"><MenuIcon className="h-[18px] w-[18px]" /></button>
-          <div className="relative -mb-px flex h-[34px] min-w-0 max-w-[22rem] items-center gap-2 rounded-t-md border border-b-0 border-line bg-bg px-3 text-[13px] text-ink" title={tabTitle}>
-            <TabIcon className="h-3.5 w-3.5 shrink-0 text-muted" />
-            <span className="truncate">{tabTitle}</span>
-          </div>
-          <div className="mb-1 ml-auto flex shrink-0 items-center gap-1 self-center">
-            <button aria-keyshortcuts="Control+K" onClick={() => setPalette(true)}
-              className="flex h-7 w-7 items-center justify-center gap-2 rounded-sm text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-ink sm:w-52 sm:justify-start sm:border sm:border-line sm:bg-bg sm:px-2">
-              <Search className="h-3.5 w-3.5 shrink-0" aria-hidden />
-              <span className="sr-only min-w-0 flex-1 truncate whitespace-nowrap text-left sm:not-sr-only">Search…</span>
-              <span aria-hidden className="hidden gap-1 sm:flex"><Kbd>Ctrl</Kbd><Kbd>K</Kbd></span>
-            </button>
+      <header className="sticky top-0 z-30 border-b border-line bg-surface no-print">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-2 px-4 sm:px-6 lg:px-10">
+          <button onClick={() => setOpen(true)} className="-ml-2 grid h-10 w-10 shrink-0 place-items-center text-ink hover:bg-surface-2 xl:hidden" aria-label="Open navigation"><MenuIcon className="h-5 w-5" /></button>
+          <Link href="/" className="mr-2 flex min-w-0 items-center gap-2.5 min-[1400px]:mr-5">
+            {branding.logoDataUrl ? <img src={branding.logoDataUrl} alt="" className="h-8 w-8 object-cover" /> : <Mark className="h-8 w-8 shrink-0" />}
+            <span className="hidden truncate text-lg font-bold tracking-[-0.015em] text-ink sm:block">{branding.platformName}</span>
+          </Link>
+          <nav aria-label="Sections" className="hidden items-center xl:flex">
+            {bar.map((n) => (
+              <Link key={n.key} href={n.href} aria-current={isActive(n.href) ? 'page' : undefined} className={cn(barItem(isActive(n.href)), n.key === 'deliverables' && 'hidden min-[1400px]:flex')}>
+                {n.label}{n.count ? <Count n={n.count} label="unread" /> : null}
+              </Link>
+            ))}
+            {!user.isGuest && (
+              <Menu align="start" trigger={<button className={barItem(inGroup)}>Groups<ChevronDown className="h-4 w-4" aria-hidden /></button>}>
+                <MenuLabel>My groups</MenuLabel>
+                {myGroups.length === 0 && <p className="px-2.5 py-1.5 text-sm text-muted">You are not in a group yet.</p>}
+                {myGroups.map((g) => <GroupMenuItem key={g.id} g={g} onSelect={() => router.push(`/wg/${g.slug}`)} />)}
+                {otherGroups.length > 0 && <><MenuSeparator /><MenuLabel>Other Working Groups</MenuLabel>{otherGroups.map((g) => <GroupMenuItem key={g.id} g={g} onSelect={() => router.push(`/wg/${g.slug}`)} />)}</>}
+              </Menu>
+            )}
+            {!user.isGuest && (
+              <Menu align="start" trigger={<button className={barItem(inMore)}>More{counts.requests > 0 && modules.hub !== false ? <Count n={counts.requests} label="requests waiting" /> : null}<ChevronDown className="h-4 w-4" aria-hidden /></button>}>
+                <div className="min-[1400px]:hidden">{bar.filter((n) => n.key === 'deliverables').map((n) => <MenuItem key={n.key} onSelect={() => router.push(n.href)}>{n.label}</MenuItem>)}</div>
+                {extra.map((n) => <MenuItem key={n.key} onSelect={() => router.push(n.href)}><span className="flex-1">{n.label}</span>{n.count ? <Count n={n.count} label="waiting" /> : null}</MenuItem>)}
+                {flags.admin && <><MenuSeparator /><MenuItem onSelect={() => router.push('/admin')}>Administration</MenuItem></>}
+              </Menu>
+            )}
+          </nav>
+          <div className="ml-auto flex shrink-0 items-center gap-1.5">
+            <button aria-keyshortcuts="Control+K" title="Search or jump to (Ctrl K)" aria-label="Search or jump to" onClick={() => setPalette(true)} className="grid h-10 w-10 place-items-center text-ink hover:bg-surface-2"><Search className="h-5 w-5" aria-hidden /></button>
+            <Link href="/inbox" className={cn('relative grid h-10 w-10 place-items-center text-ink hover:bg-surface-2 xl:hidden', !user.isGuest && 'max-sm:hidden')}>
+              <Bell className="h-5 w-5" aria-hidden /><span className="sr-only">Notifications</span>
+              {counts.notifications > 0 && <span className="absolute right-0.5 top-0.5"><Count n={counts.notifications} label="unread" /></span>}
+            </Link>
+            {demoMode && user.isDemo && <DemoSwitcher currentId={user.id} />}
             {!user.isGuest && !archival && (
-              <Menu trigger={<button className="flex h-7 items-center gap-1 rounded-sm bg-primary px-2.5 text-[13px] font-medium text-primary-fg transition-colors hover:bg-primary-hover"><Plus className="h-4 w-4" aria-hidden /><span className="sr-only sm:not-sr-only">New</span></button>}>
+              <Menu trigger={<button className="h-10 bg-primary px-4 text-[15px] font-semibold text-primary-fg transition-colors hover:bg-primary-hover">New</button>}>
                 <MenuLabel>Create</MenuLabel>
                 <MenuItem icon={<FileText />} onSelect={() => router.push('/docs/new')}>Document</MenuItem>
                 <MenuItem icon={<Upload />} onSelect={() => router.push('/repository?upload=1')}>Upload files</MenuItem>
@@ -263,22 +201,17 @@ export function Shell({ children, user, branding, navigation, modules, archival,
                 <MenuItem icon={<MessagesSquare />} onSelect={() => router.push('/messages?new=dm')}>Direct message</MenuItem>
               </Menu>
             )}
-            <Link href="/inbox" className="relative rounded-sm p-1.5 text-muted transition-colors hover:bg-surface-2 hover:text-ink">
-              <Bell className="h-[18px] w-[18px]" aria-hidden /><span className="sr-only">Notifications</span>
-              {counts.notifications > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] font-medium text-primary-fg">{counts.notifications > 99 ? '99+' : counts.notifications}<span className="sr-only"> unread</span></span>}
-            </Link>
-            {demoMode && user.isDemo && <DemoSwitcher currentId={user.id} />}
-            <Menu trigger={<button className="ml-0.5 rounded-full transition hover:ring-2 hover:ring-line" aria-label={`Account menu, ${user.name}`}><Avatar id={user.id} name={user.name} size={26} decorative /></button>}>
+            <Menu trigger={<button className="ml-1 rounded-full transition hover:ring-2 hover:ring-line-strong" aria-label={`Account menu, ${user.name}`}><Avatar id={user.id} name={user.name} size={36} decorative /></button>}>
               <div className="px-2.5 pb-2 pt-1.5">
-                <div className="text-sm font-medium text-ink">{user.name}</div>
+                <div className="font-semibold text-ink">{user.name}</div>
                 <div className="truncate text-xs text-muted">{user.email}</div>
               </div>
               <MenuSeparator />
               <MenuItem icon={<UserRound />} onSelect={() => router.push(`/people/${user.id}`)}>My profile</MenuItem>
-              <MenuItem icon={<Settings />} onSelect={() => router.push('/settings')}>Settings & notifications</MenuItem>
+              <MenuItem icon={<Settings />} onSelect={() => router.push('/settings')}>Settings and notifications</MenuItem>
               <MenuSeparator />
               <MenuLabel>Appearance</MenuLabel>
-              {(['dark', 'light', 'system'] as const).map((t) => (
+              {(['light', 'dark', 'system'] as const).map((t) => (
                 <MenuItem key={t} icon={t === 'light' ? <Sun /> : t === 'dark' ? <Moon /> : <Monitor />} onSelect={() => {
                   const d = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
                   document.documentElement.classList.toggle('dark', d);
@@ -289,31 +222,35 @@ export function Shell({ children, user, branding, navigation, modules, archival,
               <MenuItem icon={<LogOut />} onSelect={() => start(() => signOut())}>Sign out</MenuItem>
             </Menu>
           </div>
-        </header>
+        </div>
+      </header>
 
-        {archival && (
-          <div className="flex items-center gap-2 border-b border-ochre/30 bg-ochre-soft px-5 py-2 text-xs text-ochre">
-            <Archive className="h-4 w-4" /> The platform is in read-only archival mode. Content can be viewed and exported but not changed.
-          </div>
-        )}
-        <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:pt-8">{children}</main>
-      </div>
+      {archival && (
+        <div className="flex items-center gap-2 bg-ochre-soft px-4 py-2 text-sm text-ochre sm:px-6 lg:px-10">
+          <Archive className="h-4 w-4 shrink-0" /> The platform is in read-only archival mode. Content can be viewed and exported but not changed.
+        </div>
+      )}
+      {/* overflow-x-clip lets full-width bands (.bleed) reach the window edge without creating a sideways scroll. */}
+      <div className="flex-1 overflow-x-clip"><main id="main" className="mx-auto w-full max-w-[1440px] px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-8">{children}</main></div>
 
-      {/* Status bar (bottom right), with the Action's institutional context. */}
-      <footer className="no-print fixed bottom-0 right-0 z-20 hidden max-w-[calc(100vw-300px)] items-center gap-3 overflow-hidden whitespace-nowrap rounded-tl-md border-l border-t border-line bg-chrome px-3 py-1 text-[11.5px] text-muted lg:flex">
-        <span className="flex items-center gap-1.5"><span className={cn('h-1.5 w-1.5 rounded-full', live ? 'bg-success' : 'bg-muted')} />{live ? 'Live' : 'Reconnecting…'}</span>
-        <a href={ACTION.url} target="_blank" rel="noopener noreferrer" className="font-mono hover:text-ink" title={`COST Action ${ACTION.code}, official page`}>{ACTION.code}</a>
-        <span className="hidden truncate xl:inline" title={`${ACTION.title} (${ACTION.short})`}>{ACTION.title}</span>
-        <span className="hidden 2xl:inline" title="Funded by COST (European Cooperation in Science and Technology) under Horizon Europe">Supported by COST · Horizon Europe</span>
-        <a href={ACTION.url} target="_blank" rel="noopener noreferrer" className="hover:text-ink" title="The Memorandum of Understanding is published on the official COST Action page">MoU</a>
+      <footer className="no-print mt-auto border-t border-line pb-16 lg:pb-0">
+        <PatternRibbon groups={patterned} className="h-4" />
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-1.5 px-4 py-4 text-[13.5px] text-muted sm:px-6 lg:px-10">
+          <a href={ACTION.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink hover:underline">COST Action {ACTION.code}</a>
+          <span>{ACTION.title} ({ACTION.short})</span>
+          <span title="COST: European Cooperation in Science and Technology">Supported by COST, funded by Horizon Europe</span>
+          <a href={ACTION.url} target="_blank" rel="noopener noreferrer" className="hover:text-ink hover:underline" title="Published on the official COST Action page">Memorandum of Understanding</a>
+          <Link href="/help" className="hover:text-ink hover:underline">Help</Link>
+          <span className="flex items-center gap-1.5 lg:ml-auto"><span className={cn('h-2 w-2 rounded-full', live ? 'bg-success' : 'bg-muted')} />{live ? 'Live updates on' : 'Reconnecting…'}</span>
+        </div>
       </footer>
 
-      {/* Mobile bottom bar */}
+      {/* Phone bar */}
       {!user.isGuest && (
-        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-chrome pb-[env(safe-area-inset-bottom)] lg:hidden no-print" aria-label="Quick">
-          {[{ href: '/', icon: House, label: 'Home' }, { href: '/messages', icon: MessagesSquare, label: 'Messages' }, { href: '/tasks', icon: ListChecks, label: 'Tasks' }, { href: '/calendar', icon: CalendarDays, label: 'Calendar' }, { href: '/inbox', icon: Bell, label: 'Inbox' }].map((i) => (
-            <Link key={i.href} href={i.href} className={cn('flex flex-col items-center gap-0.5 py-2 text-[10px]', isActive(i.href) ? 'text-primary' : 'text-muted')}>
-              <i.icon className="h-5 w-5" />{i.label}
+        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line-strong bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden no-print" aria-label="Quick">
+          {[{ href: '/', label: 'Home' }, { href: '/messages', label: 'Messages' }, { href: '/tasks', label: 'Tasks' }, { href: '/calendar', label: 'Calendar' }, { href: '/inbox', label: 'Inbox' }].map((i) => (
+            <Link key={i.href} href={i.href} aria-current={isActive(i.href) ? 'page' : undefined} className={cn('relative flex h-12 items-center justify-center gap-1 text-[13px]', isActive(i.href) ? 'font-semibold text-ink before:absolute before:inset-x-2 before:top-0 before:h-1 before:bg-ink' : 'font-medium text-muted')}>
+              {i.label}{i.href === '/inbox' && counts.notifications > 0 ? <Count n={counts.notifications} label="unread" /> : null}
             </Link>
           ))}
         </nav>
@@ -323,30 +260,32 @@ export function Shell({ children, user, branding, navigation, modules, archival,
   );
 }
 
-function NavItem({ href, label, icon: Icon, active, count }: { href: string; label: string; icon: React.ComponentType<{ className?: string }>; active: boolean; count?: number }) {
+const groupLabel = (g: G) => (g.kind === 'wg' ? g.name.split(/[&,]/)[0].trim() : g.name);
+const roleLabel = (g: G) => (g.role === 'leader' ? 'Lead' : g.role === 'co_leader' ? 'Co-lead' : g.role === 'observer' ? 'Observer' : !g.mine && g.coord ? 'Coordinator' : '');
+
+function Count({ n, label }: { n: number; label: string }) {
+  return <span className="inline-grid h-[18px] min-w-[18px] place-items-center bg-accent px-1 text-[11.5px] font-bold leading-none tabular-nums text-white">{n > 99 ? '99+' : n}<span className="sr-only"> {label}</span></span>;
+}
+
+function GroupMenuItem({ g, onSelect }: { g: G; onSelect: () => void }) {
   return (
-    <li>
-      <Link href={href} aria-current={active ? 'page' : undefined}
-        className={cn('group flex h-7 items-center gap-2 rounded-sm px-2 text-[13.5px] transition-colors duration-100',
-          active ? 'bg-surface-3 text-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink')}>
-        <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-ink' : 'text-muted group-hover:text-ink-2')} />
-        <span className="flex-1 truncate">{label}</span>
-        {count ? <span className="rounded-full bg-primary-soft px-1.5 text-[11px] leading-4 text-primary">{count}</span> : null}
-      </Link>
-    </li>
+    <MenuItem onSelect={onSelect}>
+      <span className="-my-0.5"><Swatch code={g.code} color={g.color} size={36} /></span>
+      <span className="min-w-0 flex-1"><span className="block font-semibold leading-5 text-ink">{g.code}</span><span className="block max-w-[17rem] truncate text-[13px] leading-4 text-muted">{groupLabel(g)}</span></span>
+      {roleLabel(g) && <span className="pl-3 text-[13px] text-muted">{roleLabel(g)}</span>}
+    </MenuItem>
   );
 }
 
-function GroupItem({ g, active }: { g: G; active: boolean }) {
-  const Icon = groupIcon(g.kind);
+const DrawerLabel = ({ children }: { children: React.ReactNode }) => <div className="mt-5 px-3 pb-1 text-[13px] text-muted">{children}</div>;
+
+function DrawerItem({ href, label, active, count, group }: { href: string; label: string; active: boolean; count?: number; group?: G }) {
   return (
     <li>
-      <Link href={`/wg/${g.slug}`} aria-current={active ? 'page' : undefined}
-        className={cn('group flex h-7 items-center gap-2 rounded-sm px-2 text-[13.5px] transition-colors duration-100', active ? 'bg-surface-3 text-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink')}>
-        {Icon ? <Icon className="h-4 w-4 shrink-0 text-muted" /> : <span className="grid w-4 shrink-0 place-items-center"><span className="h-2 w-2 rounded-full" style={{ background: g.color }} /></span>}
-        <span className="min-w-0 flex-1 truncate" title={g.name}>{g.kind === 'wg' ? `${g.code} · ${g.name.split(/[&,]/)[0].trim()}` : g.name}</span>
-        {g.role && g.role !== 'member' && <span className="text-[11px] text-muted">{g.role === 'leader' ? 'Lead' : g.role === 'co_leader' ? 'Co-lead' : 'Obs.'}</span>}
-        {!g.mine && g.coord && <span className="text-[11px] text-muted">Coord.</span>}
+      <Link href={href} aria-current={active ? 'page' : undefined} className={cn('flex min-h-11 items-center gap-3 px-3 text-base', active ? 'bg-surface-2 font-semibold text-ink' : 'text-ink-2 hover:bg-surface-2')}>
+        {group && <Swatch code={group.code} color={group.color} size={28} />}
+        <span className="min-w-0 flex-1 truncate">{group && group.kind === 'wg' ? `${group.code}, ${label}` : label}</span>
+        {count ? <Count n={count} label="unread" /> : null}
       </Link>
     </li>
   );

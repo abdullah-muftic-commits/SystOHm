@@ -15,7 +15,7 @@ export default async function AdminGroups() {
     <div>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div><h1 className="font-display text-3xl text-ink">Working Groups</h1>
-          <p className="mt-1 text-sm text-muted">The four WGs, committees and networks. Names, descriptions and objectives can change as the Action evolves.</p></div>
+          <p className="mt-1 text-sm text-muted">The Working Groups, committees and networks. Names, descriptions and objectives can change as the Action evolves.</p></div>
         <NewGroupButton />
       </div>
       <GroupList groups={groups} />

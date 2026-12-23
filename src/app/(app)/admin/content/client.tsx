@@ -27,7 +27,7 @@ export function MetadataFieldsEditor({ fields }: { fields: MF[] }) {
     <div className="space-y-3">
       {list.length === 0 && <p className="text-sm text-muted">No custom fields yet. Fields appear in the Details panel of files and documents.</p>}
       {list.map((f, i) => (
-        <div key={i} className="grid items-end gap-2 rounded-xl border border-line p-3 sm:grid-cols-[1fr_9rem_8rem_auto] animate-pop">
+        <div key={i} className="grid grid-cols-1 items-end gap-2 rounded-xl border border-line p-3 sm:grid-cols-[1fr_9rem_8rem_auto] animate-pop">
           <Field label="Label"><Input value={f.label} onChange={(e) => upd(i, { label: e.target.value, key: fields[i]?.key ?? slug(e.target.value) })} placeholder="e.g. Funding source" /></Field>
           <Field label="Type"><Select value={f.type} onChange={(e) => upd(i, { type: e.target.value as MF['type'] })}><option value="text">Text</option><option value="date">Date</option><option value="select">Choice</option><option value="url">Link / DOI</option></Select></Field>
           <Field label="Key"><Input value={f.key} onChange={(e) => upd(i, { key: slug(e.target.value) })} className="font-mono text-xs" /></Field>

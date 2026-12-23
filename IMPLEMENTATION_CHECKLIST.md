@@ -7,7 +7,7 @@ How each acceptance test is verified: [docs/TESTING.md](docs/TESTING.md).
 | § | Section | Status | Where / notes |
 | --- | --- | --- | --- |
 | 1 | Project vision | ✅ | One workspace for collaboration, knowledge and continuity of COST Action CA25122. |
-| 2 | Working Group structure | ✅ | WG1–WG4 seeded as editable records (Administration → Working Groups); MC, YRI and task forces as further groups; create, rename, archive without code. |
+| 2 | Working Group structure | ✅ | WG1–WG5 (as listed on the official COST Action page) seeded as editable records (Administration → Working Groups); MC, YRI and task forces as further groups; create, rename, archive without code. |
 | 3 | Design philosophy and UX | ✅ | Archival design system (hairline borders, serif-free IBM Plex by default, selectable typefaces), light/dark themes, keyboard shortcuts, command palette, WCAG 2.1 AA contrast, responsive layout, empty and loading states. |
 | 4 | Authentication and membership | 🟡 | Invitations (single and CSV), administrator approval, password + Argon2id, magic links, TOTP 2FA with recovery codes, sessions per device, guests with expiry, deactivation. ⛔ e-COST synchronisation (no verified API — not assumed) and ⛔ institutional SSO. |
 | 5 | Roles and permissions | ✅ | All specified roles; group roles per membership; coordinator access table; Confidential content access as a separate audited role; permission matrix editable; enforced by PostgreSQL row-level security (`db/migrations/002_security.sql`). |

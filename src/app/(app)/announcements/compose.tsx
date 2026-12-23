@@ -15,7 +15,7 @@ export function ComposeAnnouncement({ canAction, groups, defaultGroup, openIniti
       <ActionForm action={createAnnouncement} onSuccess={() => setOpen(false)} className="space-y-3">
         <Field label="Title" required><Input name="title" required autoFocus placeholder="e.g. Call for STSM applications is open" /></Field>
         <Field label="Message" required hint="Plain text. Links are clickable. **bold** and _italic_ are supported."><Textarea name="body" required className="min-h-32" /></Field>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Audience">
             <Select name="scope" value={scope} onChange={(e) => setScope(e.target.value)}>
               {canAction && <option value="action">Everyone in the Action</option>}

@@ -28,14 +28,14 @@ export function NewMeetingButton({ groups, defaultGroup, tz, openInitially, defa
       trigger={<button className={btn('primary', 'sm')}><Plus className="h-4 w-4" />New meeting</button>}>
       <ActionForm action={createMeeting} className="space-y-3">
         <Field label="Title" required><Input name="title" required autoFocus placeholder="e.g. WG1 monthly meeting" /></Field>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field label="Type"><Select name="meeting_type" defaultValue={groups.find((g) => g.id === group)?.code === 'MC' ? 'mc' : 'wg'}>{Object.entries(MEETING_TYPES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Field>
           <Field label="Group"><Select name="group_id" value={group} onChange={(e) => setGroup(e.target.value)}>{groups.map((g) => <option key={g.id} value={g.id}>{g.code} · {g.name}</option>)}<option value="">No group (private)</option></Select></Field>
           <Field label="Time zone"><Select name="timezone" defaultValue={tz}>{[...new Set([tz, ...COMMON_TIMEZONES])].map((z) => <option key={z} value={z}>{z.replace('_', ' ')}</option>)}</Select></Field>
         </div>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="find_time" checked={poll} onChange={(e) => setPoll(e.target.checked)} />Find a time with an availability poll</label>
         {!poll ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Starts"><Input type="datetime-local" name="starts_at" value={start} onChange={(e) => { setStart(e.target.value); const s = new Date(e.target.value); if (!Number.isNaN(+s)) setEnd(localInput(new Date(+s + 3600e3))); }} required /></Field>
             <Field label="Ends"><Input type="datetime-local" name="ends_at" value={end} onChange={(e) => setEnd(e.target.value)} /></Field>
           </div>
@@ -53,7 +53,7 @@ export function NewMeetingButton({ groups, defaultGroup, tz, openInitially, defa
             <button type="button" onClick={() => { const l = options[options.length - 1]; const d = new Date(+new Date(l.s) + 864e5); setOptions([...options, { s: localInput(d), e: localInput(new Date(+d + 3600e3)) }]); }} className="text-xs font-medium text-primary">+ Add a time</button>
           </div>
         )}
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Video link"><Input name="video_url" type="url" placeholder="https://…" /></Field>
           <Field label="Location"><Input name="location" placeholder="Room, city or “Online”" /></Field>
         </div>
@@ -197,7 +197,7 @@ export function AgendaEditor({ meetingId, items, canEdit, startsAt, tz }: { meet
         <ActionForm action={addAgendaItem.bind(null, meetingId)} resetOnSuccess onSuccess={() => setAdding(false)} className="mt-3 space-y-2 rounded-xl border border-dashed border-primary/40 p-3 animate-rise">
           <Input name="title" required autoFocus placeholder="Agenda item" />
           <Textarea name="notes" placeholder="Notes (optional)" className="min-h-12" />
-          <div className="grid gap-2 sm:grid-cols-[1fr_8rem]"><PeoplePicker name="owner_id" single placeholder="Who leads it?" /><Input name="duration_minutes" type="number" min={0} max={600} placeholder="Minutes" /></div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_8rem]"><PeoplePicker name="owner_id" single placeholder="Who leads it?" /><Input name="duration_minutes" type="number" min={0} max={600} placeholder="Minutes" /></div>
           <div className="flex justify-end gap-2"><button type="button" className={btn('ghost', 'sm')} onClick={() => setAdding(false)}>Cancel</button><SubmitButton size="sm">Add item</SubmitButton></div>
         </ActionForm>
       ) : <button onClick={() => setAdding(true)} className={cn(btn('ghost', 'sm'), 'mt-2')}><Plus className="h-4 w-4" />Add agenda item</button>)}
@@ -219,7 +219,7 @@ export function EditMeetingTime({ id, startsAt, endsAt, tz, location, videoUrl }
   return (
     <Dialog title="Change time or place" description={`Times are in ${tz}. Participants are notified if the time changes.`} trigger={<button className={btn('ghost', 'sm')}><Pencil className="h-3.5 w-3.5" />Edit</button>}>
       <ActionForm action={updateMeeting.bind(null, id)} className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2"><Field label="Starts"><Input type="datetime-local" name="starts_at" defaultValue={toLocal(startsAt)} /></Field><Field label="Ends"><Input type="datetime-local" name="ends_at" defaultValue={toLocal(endsAt)} /></Field></div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><Field label="Starts"><Input type="datetime-local" name="starts_at" defaultValue={toLocal(startsAt)} /></Field><Field label="Ends"><Input type="datetime-local" name="ends_at" defaultValue={toLocal(endsAt)} /></Field></div>
         <Field label="Location"><Input name="location" defaultValue={location ?? ''} /></Field>
         <Field label="Video link"><Input name="video_url" type="url" defaultValue={videoUrl ?? ''} /></Field>
         <input type="hidden" name="timezone" value={tz} />

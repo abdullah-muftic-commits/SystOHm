@@ -11,6 +11,7 @@ import { DECISION_STATUS } from '@/lib/decisions';
 import { ResourceToolbar, VisibilityBadge, LinksPanel, CommentsPanel } from '@/components/resource-client';
 import { ActivityFeed } from '@/components/items';
 import { Card, CardHeader, GroupTag, Badge, Avatar, LinkButton, btn } from '@/components/ui';
+import { GroupBand } from '@/components/pattern';
 import { ActionButton, ActionForm, Dialog, SubmitButton } from '@/components/ui-client';
 import { PeoplePicker } from '@/components/resource-client';
 import { RsvpButtons, AvailabilityPoll, AgendaEditor, AttendanceToggle, EditMeetingTime } from '@/components/views/meetings-client';
@@ -60,7 +61,8 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
   const past = m.endsAt ? m.endsAt < new Date() : m.startsAt ? m.startsAt < new Date() : false;
   const going = d.people.filter((p) => p.rsvp === 'yes').length;
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
+      <GroupBand code={r.groupCode} color={r.groupColor} seed={id} />
       <nav className="mb-3 text-xs text-muted"><Link href="/calendar" className="hover:text-ink">Calendar</Link></nav>
       <header className="relative mb-6 overflow-hidden rounded-sm border border-line bg-surface p-6 animate-rise"
         style={{ borderLeft: `3px solid ${r.groupColor ?? 'var(--primary)'}` }}>
@@ -102,7 +104,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
           pinned={r.pinned} archived={!!r.archivedAt} deleted={!!r.deletedAt} kind="meeting" sharing={ctx.sharing} /></div>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           {d.options.length > 0 && m.meetingStatus === 'planning' && (
             <Card><CardHeader title="When can you meet?" icon={<Vote />} subtitle="Green columns suit most people." />
@@ -121,9 +123,9 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
                 : !m.minutesDocId && canEdit ? <ActionButton action={createMeetingDoc.bind(null, id, 'minutes')} variant="primary" size="sm">Start minutes</ActionButton> : null}
             </div>
           </Card>
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <Card>
-              <CardHeader title="Decisions" icon={<Gavel />} action={canEdit ? <Link href={`/decisions?new=1`} className="text-xs text-primary hover:underline">Record →</Link> : undefined} />
+              <CardHeader title="Decisions" icon={<Gavel />} action={canEdit ? <Link href={`/decisions?new=1`} className="text-xs text-primary hover:underline">Record</Link> : undefined} />
               <ul className="px-3 pb-3">{d.decisions.length === 0 ? <li className="px-2 pb-2 text-sm text-muted">No decisions linked.</li> : d.decisions.map((x) => <li key={x.id}><Link href={`/decisions/${x.id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2"><span className="flex-1 truncate">{x.title}</span><Badge tone={DECISION_STATUS[x.decisionStatus]?.tone}>{DECISION_STATUS[x.decisionStatus]?.label}</Badge></Link></li>)}</ul>
             </Card>
             <Card>

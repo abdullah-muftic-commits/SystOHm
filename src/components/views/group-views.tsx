@@ -23,9 +23,9 @@ export async function DiscussionsView({ u, groupId }: { u: CurrentUser; groupId:
     return { channels, latest: new Map(latest.map((l) => [l.channelId, l])) };
   });
   const visible = data.channels.filter((c) => c.channelType !== 'dm' && c.channelType !== 'group_dm');
-  if (!visible.length) return <EmptyState icon={<MessagesSquare />} title="No channels yet" action={<Link href="/messages?new=channel" className="text-sm font-medium text-primary">Create a channel →</Link>}>Channels keep group discussions searchable and out of email.</EmptyState>;
+  if (!visible.length) return <EmptyState icon={<MessagesSquare />} title="No channels yet" action={<Link href="/messages?new=channel" className="text-sm font-medium text-primary">Create a channel</Link>}>Channels keep group discussions searchable and out of email.</EmptyState>;
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {visible.map((c, i) => {
         const l = data.latest.get(c.id);
         const Icon = c.visibility === 'private' || c.visibility === 'project' ? Lock : c.visibility === 'action' ? Globe : Hash;
@@ -66,7 +66,7 @@ export async function MembersView({ u, groupId }: { u: CurrentUser; groupId: str
         return (
           <section key={role}>
             <h3 className="mb-2 text-sm font-medium text-ink">{ROLE_LABEL[role]}{list.length > 1 && role !== 'leader' ? 's' : ''} <span className="font-normal text-muted">{list.length}</span></h3>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((m, i) => (
                 <Link key={m.userId} href={`/people/${m.userId}`} className="block">
                   <Card hover className="flex h-full gap-3 p-4">

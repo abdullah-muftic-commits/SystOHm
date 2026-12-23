@@ -13,7 +13,7 @@ test('1 · a member belongs to two Working Groups with a different role in each'
   await page.goto('/wg/wg2');
   await expect(page.getByText('You co-lead this group')).toBeVisible();
   await page.goto('/wg/wg1');
-  await expect(page.getByText('Member', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('You are a member', { exact: true })).toBeVisible();
   await expect(page.getByText('You co-lead this group')).toHaveCount(0);
 });
 

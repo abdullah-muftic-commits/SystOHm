@@ -47,11 +47,11 @@ export default async function HelpPage() {
   const u = await requireUser();
   const s = await getSettings();
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
       <PageHeader icon={<LifeBuoy />} eyebrow="User guide" title="How SystOHm Connect works" subtitle="Short answers in plain language. If something is unclear, ask in the cross-WG lounge or contact the platform administrators." />
       {s.pages.helpIntro && <Card className="prose-sc mb-6 p-6" dangerouslySetInnerHTML={{ __html: renderMarkdown(s.pages.helpIntro) }} />}
-      <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <nav aria-label="Help topics" className="lg:sticky lg:top-20 lg:self-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+        <nav aria-label="Help topics" className="lg:sticky lg:top-24 lg:self-start">
           <ul className="flex flex-wrap gap-1 lg:flex-col">
             {SECTIONS.map((x) => <li key={x.id}><a href={`#${x.id}`} className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-ink-2 transition hover:bg-surface-2 hover:text-ink"><x.icon className="h-3.5 w-3.5 text-muted" />{x.title}</a></li>)}
           </ul>
@@ -60,7 +60,7 @@ export default async function HelpPage() {
           <S id="start" title="Getting started" icon={Flag}>
             <p>Your <Link href="/">home page</Link> shows what needs you: tasks, meetings, mentions, reviews and requests. <Link href="/catch-up">Catch up</Link> summarises what changed while you were away, and the <Link href="/inbox">Inbox</Link> lists your notifications.</p>
             <ul><li>Complete your <Link href="/settings">profile</Link> so colleagues can find you by expertise. You choose who sees each optional field.</li>
-              <li>Open your Working Group from the sidebar. Every group has the same sections, so once you know one, you know them all.</li>
+              <li>Open your Working Group from the Groups menu in the top bar. Every group has the same sections, so once you know one, you know them all.</li>
               <li>Use the <b>New</b> button at the top to create a document, task, meeting, decision or request from anywhere.</li></ul>
           </S>
           <S id="groups" title="Working Groups and roles" icon={Users}>
@@ -105,7 +105,7 @@ export default async function HelpPage() {
             <p>You are notified when someone mentions you, assigns you a task, asks for your review or sends your group a request. In <Link href="/settings?tab=notifications">notification settings</Link> you can choose an e-mail digest, set quiet hours and turn individual types off.</p>
           </S>
           <S id="shortcuts" title="Keyboard shortcuts" icon={Keyboard}>
-            <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{SHORTCUTS.map(([k, l], i) => <div key={i} className="flex items-center justify-between gap-3 rounded-lg bg-surface-2/60 px-3 py-1.5 text-sm"><dt className="text-ink-2">{l}</dt><dd className="shrink-0">{k}</dd></div>)}</dl>
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">{SHORTCUTS.map(([k, l], i) => <div key={i} className="flex items-center justify-between gap-3 rounded-lg bg-surface-2/60 px-3 py-1.5 text-sm"><dt className="text-ink-2">{l}</dt><dd className="shrink-0">{k}</dd></div>)}</dl>
             <p className="text-sm">All controls can be reached with <Kbd>Tab</Kbd>; the first <Kbd>Tab</Kbd> on each page offers a link to skip to the main content.</p>
           </S>
           <S id="privacy" title="Your privacy" icon={ShieldCheck}>

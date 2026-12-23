@@ -42,7 +42,7 @@ export function DocEditor(p: DocEditorProps) {
     setCollab({ ydoc, provider });
     return () => { provider.destroy(); ydoc.destroy(); };
   }, [p.wsUrl, p.docName, p.token]);
-  if (!collab) return <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]"><article className="paper rounded-2xl border border-line bg-surface px-5 py-8 sm:px-12 sm:py-12"><div className="prose-sc" dangerouslySetInnerHTML={{ __html: p.snapshotHtml }} /></article></div>;
+  if (!collab) return <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]"><article className="paper rounded-2xl border border-line bg-surface px-5 py-8 sm:px-12 sm:py-12"><div className="prose-sc" dangerouslySetInnerHTML={{ __html: p.snapshotHtml }} /></article></div>;
   return <DocEditorInner {...p} ydoc={collab.ydoc} provider={collab.provider} />;
 }
 
@@ -140,9 +140,9 @@ function DocEditorInner({ ydoc, provider, ...p }: DocEditorProps & { ydoc: Y.Doc
   const saveState = !synced ? 'Connecting…' : status !== 'connected' ? 'Offline — changes kept locally' : unsynced > 0 ? 'Saving…' : 'All changes saved';
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0">
-        <div className="sticky top-14 z-20 -mx-1 mb-3 rounded-2xl border border-line bg-surface/90 px-2 py-1.5 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-surface/75">
+        <div className="sticky top-16 z-20 -mx-1 mb-3 rounded-2xl border border-line bg-surface/90 px-2 py-1.5 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-surface/75">
           <div className="flex flex-wrap items-center gap-1">
             {editor && editable && <Toolbar editor={editor} docId={p.id} />}
             {!editable && <span className="px-2 text-xs text-muted">{p.locked ? 'Approved and locked — editing is disabled.' : p.canComment ? 'You can read and comment.' : 'Read only.'}</span>}
@@ -179,7 +179,7 @@ function DocEditorInner({ ydoc, provider, ...p }: DocEditorProps & { ydoc: Y.Doc
         <p className="mt-3 flex items-center gap-1.5 text-xs text-muted"><CircleQuestionMark className="h-3.5 w-3.5" />Type <b>@</b> to mention, <b>$x^2$</b> for inline maths. Changes save automatically; versions are kept every {10} minutes and can be named.</p>
       </div>
 
-      <aside className="xl:sticky xl:top-16 xl:max-h-[calc(100vh-5rem)] xl:overflow-y-auto">
+      <aside className="xl:sticky xl:top-20 xl:max-h-[calc(100vh-5rem)] xl:overflow-y-auto">
         <div className="mb-3 flex rounded-xl border border-line bg-surface p-1 text-sm">
           {(['comments', 'suggestions', 'outline'] as const).map((k) => (
             <button key={k} onClick={() => setPanel(panel === k ? null : k)} className={cn('flex-1 rounded-lg px-2 py-1.5 capitalize transition', panel === k ? 'bg-primary-soft font-medium text-primary' : 'text-muted hover:text-ink')}>{k}</button>

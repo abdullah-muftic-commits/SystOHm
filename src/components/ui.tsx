@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { cloneElement, isValidElement, useId, type ComponentProps, type ReactNode } from 'react';
 import { cn, initials } from '@/lib/utils';
+import { Swatch } from './pattern';
 
 /* Presentational primitives that are safe in server and client components. */
 
@@ -9,14 +10,14 @@ export const buttonStyles = {
   variant: {
     primary: 'border-primary bg-primary text-primary-fg hover:border-primary-hover hover:bg-primary-hover',
     accent: 'border-primary bg-primary text-primary-fg hover:border-primary-hover hover:bg-primary-hover',
-    secondary: 'border-transparent bg-surface-3 text-ink hover:bg-[var(--border-strong)]',
-    outline: 'border-line-strong bg-transparent text-ink hover:bg-surface-2',
+    secondary: 'border-line-strong bg-surface text-ink hover:border-ink hover:bg-surface-2',
+    outline: 'border-ink bg-transparent text-ink hover:bg-surface-2',
     ghost: 'border-transparent text-muted hover:bg-surface-2 hover:text-ink',
     subtle: 'border-transparent bg-surface-2 text-ink hover:bg-surface-3',
     danger: 'border-danger bg-danger text-white hover:brightness-95',
     'danger-ghost': 'border-transparent text-danger hover:bg-danger-soft',
   },
-  size: { xs: 'h-6 px-2 text-xs', sm: 'h-7 px-2.5 text-[13px]', md: 'h-8 px-3 text-[13px]', lg: 'h-10 px-4 text-sm', icon: 'h-8 w-8', 'icon-sm': 'h-7 w-7' },
+  size: { xs: 'h-7 px-2 text-xs', sm: 'h-8 px-3 text-[13.5px]', md: 'h-10 px-4 text-sm', lg: 'h-11 px-5 text-[15px]', icon: 'h-10 w-10', 'icon-sm': 'h-8 w-8' },
 };
 export type ButtonVariant = keyof typeof buttonStyles.variant;
 export type ButtonSize = keyof typeof buttonStyles.size;
@@ -32,7 +33,7 @@ export function LinkButton({ href, variant = 'secondary', size = 'md', className
   return <Link href={href} className={btn(variant, size, className)} {...p}>{children}</Link>;
 }
 
-export const inputCls = 'w-full rounded-md border border-line bg-surface-2 px-3 py-2 text-sm text-ink placeholder:text-muted transition-colors duration-150 ease-out hover:border-line-strong focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60';
+export const inputCls = 'w-full border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted transition-colors duration-150 ease-out hover:border-line-strong focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60';
 
 export function Input({ className, ...p }: ComponentProps<'input'>) {
   return <input className={cn(inputCls, 'h-9', className)} {...p} />;
@@ -90,17 +91,17 @@ export function Card({ className, children, hover, ...p }: ComponentProps<'div'>
   return <div className={cn('card', hover && 'card-hover', className)} {...p}>{children}</div>;
 }
 
-export function CardHeader({ title, icon, action, subtitle, className }: { title: ReactNode; icon?: ReactNode; action?: ReactNode; subtitle?: ReactNode; className?: string }) {
+/** `icon` is accepted for older call sites; headings carry no icons. */
+export function CardHeader({ title, action, subtitle, className }: { title: ReactNode; icon?: ReactNode; action?: ReactNode; subtitle?: ReactNode; className?: string }) {
   return (
     <div className={cn('flex items-start justify-between gap-3 px-5 pt-4 pb-3', className)}>
       <div className="min-w-0">
-        <h2 className="flex items-center gap-2 text-[0.9rem] font-medium text-ink">
-          {icon && <span className="text-muted [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}
+        <h2 className="flex items-center gap-2 text-[1.0625rem] font-bold leading-6 text-ink">
           {title}
         </h2>
-        {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
+        {subtitle && <p className="mt-0.5 text-[13px] text-muted">{subtitle}</p>}
       </div>
-      {action}
+      {action && <div className="shrink-0 leading-6 [&>a]:text-sm [&>a:not([class*=border])]:underline [&>a:not([class*=border])]:decoration-line-strong [&>a:not([class*=border])]:underline-offset-4 hover:[&>a]:decoration-ink">{action}</div>}
     </div>
   );
 }
@@ -116,21 +117,21 @@ const badgeTones = {
 };
 export type Tone = keyof typeof badgeTones;
 export function Badge({ tone = 'neutral', children, className, title }: { tone?: Tone; children: ReactNode; className?: string; title?: string }) {
-  return <span title={title} className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-px text-[11px] font-medium leading-4 whitespace-nowrap', badgeTones[tone], className)}>{children}</span>;
+  return <span title={title} className={cn('inline-flex items-center gap-1 border px-1.5 py-px text-[11.5px] font-semibold leading-[18px] whitespace-nowrap', badgeTones[tone], className)}>{children}</span>;
 }
 
 export function GroupTag({ code, color, className, href }: { code: string | null | undefined; color?: string | null; className?: string; href?: string }) {
   if (!code) return null;
   const inner = (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-full border border-transparent bg-primary-soft px-2 py-px text-[11px] font-medium leading-4 text-primary', className)}>
-      <span className="h-1.5 w-1.5 rounded-full" style={{ background: color ?? '#888' }} />
+    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-semibold leading-[18px] text-ink-2', className)}>
+      <Swatch code={code} color={color} size={16} />
       {code}
     </span>
   );
   return href ? <Link href={href} className="hover:opacity-80">{inner}</Link> : inner;
 }
 
-const avatarPalette = ['#163020', '#2C6B43', '#4F6B57', '#1E40AF', '#3B5A7A', '#8C6A12', '#AA4927', '#6B5A4A'];
+const avatarPalette = ['#A8341B', '#8A5A00', '#1D6B4F', '#0F6878', '#1F4E8C', '#5B4BA6', '#A32F64', '#4A5366'];
 export function avatarColor(seed: string) {
   let h = 0;
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) | 0;
@@ -161,26 +162,25 @@ export function AvatarStack({ people, max = 4, size = 26 }: { people: { id: stri
   );
 }
 
-export function PageHeader({ title, subtitle, actions, eyebrow, icon, className }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; icon?: ReactNode; className?: string }) {
+/** `icon` and `eyebrow` are accepted for older call sites; page titles stand alone. */
+export function PageHeader({ title, subtitle, actions, className }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; icon?: ReactNode; className?: string }) {
   return (
-    <header className={cn('mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between animate-rise', className)}>
+    <header className={cn('mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between animate-rise', className)}>
       <div className="min-w-0">
-        {(eyebrow || icon) && <div className="eyebrow mb-1.5 flex items-center gap-1.5">{icon && <span className="text-muted [&>svg]:h-3.5 [&>svg]:w-3.5">{icon}</span>}{eyebrow}</div>}
-        <h1 className="font-display text-[1.75rem] leading-[1.2] text-ink sm:text-[2rem]">
+        <h1 className="font-display text-[2rem] leading-[1.08] text-ink sm:text-[2.75rem]">
           <span className="min-w-0 break-words">{title}</span>
         </h1>
-        {subtitle && <p className="mt-2 max-w-3xl text-[0.925rem] text-ink-2 leading-relaxed">{subtitle}</p>}
+        {subtitle && <p className="mt-2 max-w-3xl text-[1.0625rem] text-ink-2 leading-relaxed">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }
 
-export function EmptyState({ icon, title, children, action, className }: { icon?: ReactNode; title: ReactNode; children?: ReactNode; action?: ReactNode; className?: string }) {
+export function EmptyState({ title, children, action, className }: { icon?: ReactNode; title: ReactNode; children?: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn('flex flex-col items-center justify-center rounded-sm border border-line bg-surface px-6 py-12 text-center animate-fade-in', className)}>
-      {icon && <div className="mb-4 flex h-10 w-10 items-center justify-center border border-line bg-surface-2 text-muted [&>svg]:h-5 [&>svg]:w-5">{icon}</div>}
-      <div className="font-display text-xl text-ink-2">{title}</div>
+    <div className={cn('flex flex-col items-center justify-center bg-surface-2 px-6 py-12 text-center', className)}>
+      <div className="font-display text-xl text-ink">{title}</div>
       {children && <div className="mt-1 max-w-md text-sm text-muted leading-relaxed">{children}</div>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -194,7 +194,7 @@ export function Skeleton({ className }: { className?: string }) {
 export function Progress({ value, className, tone = 'primary', label = 'Progress' }: { value: number; className?: string; tone?: 'primary' | 'accent' | 'ochre' | 'danger' | 'success'; label?: string }) {
   const v = Math.max(0, Math.min(100, Math.round(value)));
   return (
-    <div className={cn('h-1 w-full overflow-hidden bg-surface-3', className)} role="progressbar" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={100}>
+    <div className={cn('h-2 w-full overflow-hidden bg-surface-3', className)} role="progressbar" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={100}>
       <div className="h-full transition-[width] duration-700 ease-out" style={{ width: `${v}%`, background: `var(--${tone === 'primary' ? 'primary' : tone})` }} />
     </div>
   );
@@ -208,7 +208,7 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
   return (
     <div className="rounded-sm border border-line bg-surface px-4 py-3">
       <div className="eyebrow">{label}</div>
-      <div className="mt-1.5 font-mono text-2xl font-medium tabular-nums text-ink">{value}</div>
+      <div className="mt-1 text-[1.75rem] font-bold leading-9 tracking-tight tabular-nums text-ink">{value}</div>
       {/* The figure stays neutral; a warning lives in the hint line, where it says what it means. */}
       {hint && <div className={cn('mt-0.5 text-xs', tone === 'danger' ? 'text-danger' : 'text-muted')}>{hint}</div>}
     </div>
@@ -227,7 +227,7 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 export function Notice({ tone = 'info', title, children, className }: { tone?: 'info' | 'warning' | 'danger' | 'success'; title?: ReactNode; children: ReactNode; className?: string }) {
   const t = { info: 'border-info/30 bg-info-soft text-info', warning: 'border-ochre/30 bg-ochre-soft text-ochre', danger: 'border-danger/30 bg-danger-soft text-danger', success: 'border-success/30 bg-success-soft text-success' }[tone];
   return (
-    <div className={cn('rounded-sm border border-l-[3px] px-4 py-3 text-sm', t, className)}>
+    <div className={cn('border px-4 py-3 text-sm', t, className)}>
       {title && <div className="font-medium">{title}</div>}
       <div className="text-ink-2 leading-relaxed [&_a]:underline">{children}</div>
     </div>
@@ -239,8 +239,8 @@ export function Tabs({ items, active }: { items: { href: string; label: ReactNod
     <nav className="-mx-1 mb-6 flex gap-1 overflow-x-auto border-b border-line px-1" aria-label="Sections">
       {items.map((i) => (
         <Link key={i.key} href={i.href} aria-current={i.key === active ? 'page' : undefined}
-          className={cn('relative -mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm transition-colors',
-            i.key === active ? 'border-primary text-ink font-medium' : 'border-transparent text-muted hover:text-ink hover:border-line-strong')}>
+          className={cn('relative -mb-px flex items-center gap-1.5 whitespace-nowrap border-b-[3px] px-3 py-2.5 text-[15px] transition-colors',
+            i.key === active ? 'border-ink text-ink font-semibold' : 'border-transparent text-muted hover:text-ink hover:border-line-strong')}>
           {i.label}
           {i.count ? <span className="border border-line bg-surface-2 px-1 font-mono text-[10px] text-muted">{i.count}</span> : null}
         </Link>

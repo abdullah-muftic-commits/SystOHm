@@ -6,6 +6,7 @@ import { Plus, X, Trash, Check } from 'lucide-react';
 import { ActionForm, SubmitButton, useToast } from '@/components/ui-client';
 import { PeoplePicker } from '@/components/resource-client';
 import { Card, Field, Input, Select, Textarea, Avatar, Badge, btn } from '@/components/ui';
+import { patternColors } from '@/lib/pattern';
 import { updateTask, updateChecklist, addDependency, removeDependency } from '../actions';
 import { cn } from '@/lib/utils';
 
@@ -34,8 +35,8 @@ export function TaskEditor({ id, canEdit, description, statuses, priorities, val
         {statuses.map((s) => (
           <button key={s.key} role="radio" aria-checked={values.status === s.key}
             onClick={() => start(async () => { const r = await (await import('../actions')).setTaskStatus(id, s.key); if (!r.ok) toast('error', r.error); router.refresh(); })}
-            className={cn('flex items-center gap-1.5 rounded-sm border px-3 py-1 text-xs font-medium transition', values.status === s.key ? 'text-white shadow-sm' : 'border-line text-ink-2 hover:border-line-strong')}
-            style={values.status === s.key ? { background: s.color, borderColor: s.color } : undefined}>
+            className={cn('flex items-center gap-1.5 rounded-sm border px-3 py-1 text-xs font-medium transition', values.status === s.key ? 'text-white' : 'border-line text-ink-2 hover:border-line-strong')}
+            style={values.status === s.key ? { background: patternColors(s.color).shade, borderColor: patternColors(s.color).shade } : undefined}>
             {values.status === s.key && <Check className="h-3 w-3" />}{s.label}
           </button>
         ))}
@@ -43,13 +44,13 @@ export function TaskEditor({ id, canEdit, description, statuses, priorities, val
       <ActionForm action={updateTask.bind(null, id)} className="space-y-3" success="Saved">
         <input type="hidden" name="assignees_present" value="1" /><input type="hidden" name="responsible_present" value="1" />
         <Field label="Description"><Textarea name="description" defaultValue={description ?? ''} placeholder="Add details, acceptance criteria or links…" className="min-h-20" /></Field>
-        <div className="grid gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <Field label="Priority"><Select name="priority" defaultValue={values.priority}>{priorities.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}</Select></Field>
           <Field label="Start"><Input type="date" name="start_date" defaultValue={values.start ?? ''} /></Field>
           <Field label="Due"><Input type="date" name="due_date" defaultValue={values.due ?? ''} /></Field>
           <Field label="Repeats"><Select name="recurrence" defaultValue={values.recurrence ?? ''}><option value="">No</option><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option></Select></Field>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Responsible"><PeoplePicker name="responsible_id" single initial={values.responsible ? [values.responsible] : []} /></Field>
           <Field label="Assignees"><PeoplePicker name="assignees" initial={values.assignees} /></Field>
           <Field label="Contributes to deliverable"><Select name="deliverable_id" defaultValue={values.deliverableId ?? ''}><option value="">—</option>{targets.filter((t) => t.kind === 'deliverable').map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}</Select></Field>
@@ -82,7 +83,7 @@ export function Checklist({ id, items, canEdit }: { id: string; items: { text: s
         ))}
       </ul>
       {canEdit && <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { save([...list, { text, done: false }]); setText(''); } }}>
-        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Add an item…" className="h-8" /><button className={btn('secondary', 'sm')}><Plus className="h-4 w-4" /></button>
+        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Add an item…" className="h-8" /><button aria-label="Add checklist item" className={btn('secondary', 'sm')}><Plus className="h-4 w-4" /></button>
       </form>}
     </div>
   );

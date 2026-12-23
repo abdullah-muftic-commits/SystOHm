@@ -47,7 +47,7 @@ export default async function OutputsPage() {
   const asCitationName = (n: string) => { const p = n.replace(/^(Dr\.|Prof\.|Mr\.|Ms\.|Mrs\.)\s+/i, '').trim().split(/\s+/); return p.length > 1 ? `${p.at(-1)}, ${p.slice(0, -1).join(' ')}` : n; };
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
       <PageHeader eyebrow="Knowledge continuity" icon={<FileUp />} title="Public outputs"
         subtitle="Deposit approved outputs in Zenodo so they receive a DOI and stay available after the Action ends. Every step is recorded in the audit log." />
       <div className="mb-6"><ZenodoNotice configured={configured} base={zenodoBase()} /></div>
@@ -57,7 +57,7 @@ export default async function OutputsPage() {
         {data.deposits.length === 0 ? <p className="border border-line bg-surface px-4 py-6 text-sm text-muted">No deposits yet. Prepare one from the list of approved outputs below.</p> : (
           <ul className="divide-y divide-line border border-line bg-surface">
             {data.deposits.map((d) => (
-              <li key={d.id} className="grid gap-3 px-4 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+              <li key={d.id} className="grid grid-cols-1 gap-3 px-4 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2"><Badge tone={STATUS[d.status].tone}>{STATUS[d.status].label}</Badge>
                     <span className="truncate font-medium text-ink">{d.metadata.title}</span></div>
@@ -98,7 +98,7 @@ export default async function OutputsPage() {
                 keywords: o.tags ?? [], notes: COST_ACK, creators: [{ name: '', affiliation: '', orcid: '' }],
               };
               return (
-                <li key={o.id} className="row-archival grid gap-2 px-4 py-3 md:grid-cols-[6rem_minmax(0,1fr)_auto] md:items-center">
+                <li key={o.id} className="row-archival grid grid-cols-1 gap-2 px-4 py-3 md:grid-cols-[6rem_minmax(0,1fr)_auto] md:items-center">
                   <div className="font-mono text-[11px] tracking-[0.06em] text-muted">{o.kind === 'document' ? 'Document' : 'File'}{o.deliverable ? <div>{o.deliverable}</div> : null}</div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">{o.groupCode && <GroupTag code={o.groupCode} color={o.groupColor} />}

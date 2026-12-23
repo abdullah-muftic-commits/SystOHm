@@ -44,7 +44,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const creditLabel = (k: string) => (CREDIT_ROLES.includes(k) ? k : k.replace(/_/g, ' '));
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="max-w-5xl">
       <nav className="mb-3 text-xs text-muted"><Link href="/people" className="hover:text-ink">People</Link></nav>
       <Card className="relative mb-6 overflow-hidden animate-rise">
         <div className="h-24 border-b border-line" style={{ background: `color-mix(in oklab, ${d.groups[0]?.color ?? 'var(--primary)'} 10%, var(--surface-2))` }} />
@@ -76,7 +76,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         </div>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="min-w-0 space-y-5">
           {(p.bio || p.researchInterests.length > 0 || p.expertise.length > 0) && (
             <Card className="space-y-5 p-6">

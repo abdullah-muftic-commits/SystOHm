@@ -24,7 +24,7 @@ export default async function AnnouncementPage({ params }: { params: Promise<{ i
   });
   if (!d || !d.a) notFound();
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="max-w-3xl space-y-5">
       <Link href="/announcements" className="text-xs text-muted hover:text-ink">← All announcements</Link>
       <AnnouncementCard a={d.a} tz={u.timezone} full />
       {d.r.level >= 3 && (
@@ -35,7 +35,7 @@ export default async function AnnouncementPage({ params }: { params: Promise<{ i
       {d.r.level >= 4 && d.a.requiresAck && (
         <Card>
           <CardHeader title={`Acknowledged by ${d.acks.length}`} />
-          <ul className="grid gap-1 px-4 pb-4 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-1 px-4 pb-4 sm:grid-cols-2">
             {d.acks.map((x) => <li key={x.userId} className="flex items-center gap-2 text-sm"><Avatar id={x.userId} name={x.name} size={22} />{x.name}<span className="ml-auto text-xs text-muted">{ago(x.ackedAt)}</span></li>)}
             {d.acks.length === 0 && <li className="text-sm text-muted">No acknowledgements yet.</li>}
           </ul>

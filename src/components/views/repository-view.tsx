@@ -4,6 +4,7 @@ import type { CurrentUser } from '@/lib/auth';
 import { asUser, sys } from '@/lib/db';
 import { getSettings } from '@/lib/settings';
 import { EmptyState, Badge, GroupTag, Progress, LinkButton } from '@/components/ui';
+import { Pattern } from '@/components/pattern';
 import { cn, formatBytes } from '@/lib/utils';
 import { UploadZone, UploadButton } from './uploader';
 import { NewFolder } from './repository-client';
@@ -156,7 +157,7 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
           <div className="border border-line bg-surface p-3">
             <div className="eyebrow">Tags</div>
             <div className="mt-2 flex flex-wrap gap-1">{data.tags.map((t) => <Link key={t.tag} href={qs({ tag: tag === t.tag ? null : t.tag })} aria-current={tag === t.tag ? 'true' : undefined}
-              className={cn('rounded-full border px-2 py-0.5 text-[11.5px] transition-colors duration-150', tag === t.tag ? 'border-primary bg-primary text-primary-fg' : 'border-transparent bg-primary-soft text-primary hover:border-primary/40')}>#{t.tag}<span className="ml-1 opacity-60">{t.n}</span></Link>)}</div>
+              className={cn('border px-2 py-0.5 text-[13px] transition-colors duration-150', tag === t.tag ? 'border-primary bg-primary text-primary-fg' : 'border-line bg-surface text-ink-2 hover:border-ink')}>#{t.tag}<span className="ml-1 opacity-60">{t.n}</span></Link>)}</div>
           </div>
         )}
         <div className="border border-line bg-surface p-3 text-xs text-muted">
@@ -167,7 +168,7 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
 
       <section className="min-w-0">
         {/* Sticky command bar: path, search, view and actions; then Working Group and category filters. */}
-        <div className="top-14 z-[15] -mx-2 lg:sticky mb-4 border-b border-line bg-bg/95 px-2 pb-3 pt-3 backdrop-blur-sm">
+        <div className="top-16 z-[15] -mx-2 lg:sticky mb-4 border-b border-line bg-bg/95 px-2 pb-3 pt-3 backdrop-blur-sm">
           <div className="flex flex-wrap items-center gap-2">
             <nav className={cn("min-w-0 flex-wrap items-center gap-1 text-sm", summary && !browse && !trash && !tag ? "hidden" : "flex basis-full")} aria-label="Folder path">
               <Link href={qs({ folder: null })} className={cn('transition-colors', data.crumbs.length ? 'text-muted hover:text-ink' : 'font-medium text-ink')}>{trash ? 'Trash' : 'Repository'}</Link>
@@ -243,18 +244,17 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
             {filtering ? 'Try a broader search, another Working Group or category.' : !trash && canAdd ? 'Drag files here, or use Upload. Several files can be uploaded at once.' : null}
           </EmptyState>
         ) : grid ? (
-          <div className="grid grid-cols-2 border-l border-t border-line sm:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 xl:grid-cols-4">
             {data.rows.map((r) => { const I = fileIcon(r.kind, r.mime); return (
-              <Link key={r.id} href={r.kind === 'folder' ? qs({ folder: r.id, q: null, tag: null, category: null, wg: null }) : r.kind === 'document' ? `/docs/${r.id}` : `/files/${r.id}`}
-                className="group flex flex-col border-b border-r border-line bg-surface p-3 transition-colors duration-200 hover:bg-surface-2">
-                <span className="flex h-28 items-center justify-center overflow-hidden border border-line bg-bg">
+              <Link key={r.id} href={r.kind === 'folder' ? qs({ folder: r.id, q: null, tag: null, category: null, wg: null }) : r.kind === 'document' ? `/docs/${r.id}` : `/files/${r.id}`} className="group block">
+                <span className="relative block h-32 overflow-hidden bg-surface-2">
                   {r.kind === 'file' && r.mime?.startsWith('image/') && r.scan !== 'infected'
                     ? <img src={`/api/files/${r.id}/download?inline=1`} alt="" className="h-full w-full object-cover" loading="lazy" />
-                    : <I className="h-9 w-9 text-muted transition-colors duration-200 group-hover:text-primary" style={r.kind === 'folder' ? { color: r.groupColor ?? undefined } : undefined} />}
+                    : <Pattern code={r.groupCode} color={r.groupColor} seed={r.id} cols={4} rows={2} className="h-full w-full" />}
+                  {r.kind !== 'document' && <span className="absolute bottom-0 left-0 grid h-9 w-9 place-items-center bg-surface text-ink"><I className="h-5 w-5" /></span>}
                 </span>
-                <span className="mt-3 line-clamp-2 text-sm font-medium text-ink">{r.title}</span>
-                <span className="mt-2 block text-xs text-muted">{r.visibility.replaceAll('_', ' ')} {r.versions ? '· v' + r.versions : ''}</span>
-                <span className="mt-1.5 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-muted"><GroupTag code={r.groupCode} color={r.groupColor} />{r.kind === 'folder' ? `${r.children} ITEMS` : r.size ? formatBytes(Number(r.size)) : new Date(r.updatedAt).toISOString().slice(0, 10)}</span>
+                <span className="mt-2.5 line-clamp-2 font-semibold leading-snug text-ink group-hover:underline">{r.title}</span>
+                <span className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted"><GroupTag code={r.groupCode} color={r.groupColor} /><span>{r.kind === 'folder' ? `${r.children} item${Number(r.children) === 1 ? '' : 's'}` : r.size ? formatBytes(Number(r.size)) : new Date(r.updatedAt).toISOString().slice(0, 10)}</span>{r.versions ? <span>v{r.versions}</span> : null}</span>
               </Link>
             ); })}
           </div>
@@ -264,7 +264,7 @@ export async function RepositoryView({ u, groupId, base, sp, summary }: { u: Cur
         {(page > 1 || data.rows[0]?.total > pageSize) && <nav aria-label="Results pages" className="mt-4 flex items-center gap-4 text-sm">
           {page > 1 && <Link href={qs({ page: String(page - 1) })}>← Previous</Link>}
           <span>Page {page}</span>
-          {data.rows[0]?.total > page * pageSize && <Link href={qs({ page: String(page + 1) })}>Next →</Link>}
+          {data.rows[0]?.total > page * pageSize && <Link href={qs({ page: String(page + 1) })}>Next</Link>}
         </nav>}
       </section>
     </UploadZone>

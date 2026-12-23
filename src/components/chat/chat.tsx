@@ -7,7 +7,8 @@ import {
   SmilePlus, MessageSquareReply, Pin, Ellipsis, Pencil, Trash, CircleQuestionMark, CircleCheck, ListChecks, Gavel, FileText, CalendarPlus,
   Link as LinkIcon, Paperclip, ChartColumn, SendHorizontal, X, Loader2, ArrowDown, Bell, BellOff, Hash, Users, Lock, Globe, Search, ArrowRightLeft,
 } from 'lucide-react';
-import { Avatar, Badge, btn, Input, Notice } from '@/components/ui';
+import { patternColors } from '@/lib/pattern';
+import { Avatar, Badge, btn, GroupTag, Input, Notice } from '@/components/ui';
 import { Menu, MenuItem, MenuLabel, MenuSeparator, Pop, Dialog, Tip, useToast } from '@/components/ui-client';
 import { useRealtime } from '@/components/shell/realtime';
 import { NewTaskButton } from '@/components/views/tasks-client';
@@ -56,11 +57,11 @@ export function ChannelHeader({ ch, pinnedCount, openQuestions, filter }: { ch: 
     <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface/80 px-4 py-3 backdrop-blur sm:px-5">
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
         {isDm && ch.people.length ? <div className="flex -space-x-2">{ch.people.slice(0, 3).map((p) => <Avatar key={p.id} id={p.id} name={p.name} size={30} ring />)}</div>
-          : <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-white shadow-sm" style={{ background: ch.groupColor ?? 'var(--primary)' }}><Icon className="h-4 w-4" /></span>}
+          : <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-white shadow-sm" style={{ background: patternColors(ch.groupColor).shade }}><Icon className="h-4 w-4" /></span>}
         <div className="min-w-0">
           <h1 className="flex items-center gap-2 truncate font-display text-lg text-ink">
             {isDm ? ch.people.map((p) => p.name).join(', ') || 'Just you' : <>{ch.type !== 'request' && <span className="text-muted">#</span>}{ch.title}</>}
-            {ch.groupCode && <span className="rounded-md px-1.5 py-0.5 text-[10px] font-medium text-white" style={{ background: ch.groupColor ?? undefined }}>{ch.groupCode}</span>}
+            {ch.groupCode && <GroupTag code={ch.groupCode} color={ch.groupColor} />}
             {ch.archived && <Badge tone="danger">Archived</Badge>}
           </h1>
           {ch.topic && <p className="truncate text-xs text-muted">{ch.topic}</p>}
@@ -470,7 +471,7 @@ export function Composer({ channelId, threadRootId, initial, placeholder, onSend
           <Tip content="Attach files"><button type="button" onClick={() => fileInput.current?.click()} className="rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-ink" aria-label="Attach files"><Paperclip className="h-4 w-4" /></button></Tip>
           <input ref={fileInput} type="file" multiple hidden onChange={(e) => { if (e.target.files) upload(e.target.files); e.target.value = ''; }} />
           {allowPoll && <Tip content="Create a poll"><button type="button" onClick={() => setPoll(poll ? null : { q: '', options: ['', ''], multiple: false, anonymous: false, closes: '' })} className={cn('rounded-lg p-1.5 hover:bg-surface-2', poll ? 'text-accent' : 'text-muted hover:text-ink')} aria-label="Create a poll"><ChartColumn className="h-4 w-4" /></button></Tip>}
-          {allowQuestion && <Tip content="Mark as a question — it stays highlighted until someone answers"><button type="button" onClick={() => setQuestion((q) => !q)} aria-pressed={question} className={cn('flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs hover:bg-surface-2', question ? 'bg-ochre/15 font-medium text-ochre' : 'text-muted hover:text-ink')}><CircleQuestionMark className="h-4 w-4" />{question && 'Question'}</button></Tip>}
+          {allowQuestion && <Tip content="Mark as a question — it stays highlighted until someone answers"><button type="button" onClick={() => setQuestion((q) => !q)} aria-pressed={question} aria-label="Mark as a question" className={cn('flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs hover:bg-surface-2', question ? 'bg-ochre/15 font-medium text-ochre' : 'text-muted hover:text-ink')}><CircleQuestionMark className="h-4 w-4" />{question && 'Question'}</button></Tip>}
           <span className="ml-auto mr-2 hidden text-[11px] text-muted sm:block">{savedDraft === 'saving' ? 'Saving draft…' : savedDraft === 'saved' && body ? 'Draft saved' : <><b>Enter</b> to send · <b>Shift+Enter</b> new line · <b>@</b> to mention</>}</span>
           <button type="button" onClick={send} disabled={sending} aria-label="Send"
             className={cn('grid h-8 w-8 place-items-center rounded-xl transition', body.trim() || files.some((f) => f.id) || poll ? 'bg-primary text-primary-fg shadow-sm hover:bg-primary-hover' : 'bg-surface-2 text-muted')}>

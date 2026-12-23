@@ -44,9 +44,9 @@ export default async function CoordinationPage({ searchParams }: { searchParams:
   ];
 
   return (
-    <div className="mx-auto max-w-7xl">
+    <div className="mx-auto w-full">
       <PageHeader eyebrow="Action-wide" icon={<Radar className="h-7 w-7 text-accent" />} title="Coordination centre"
-        subtitle="Where the four Working Groups stand, what is due, and where work or conversation is getting stuck."
+        subtitle="Where the Working Groups stand, what is due, and where work or conversation is getting stuck."
         actions={<div className="flex gap-2">
           {can(u, 'coordination.manage_requests') && <LinkButton href="/hub?new=1"><GitPullRequestArrow className="h-4 w-4" />New request</LinkButton>}
           {can(u, 'coordination.reports') && <LinkButton href="/coordination/report" variant="primary"><FileBarChart className="h-4 w-4" />Reports</LinkButton>}
@@ -154,7 +154,7 @@ async function Overview({ userId, tz, expanded }: { userId: string; tz: string; 
         </div>}
       </div>}
 
-      {on('groups') && <section aria-label="Working Group status" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {on('groups') && <section aria-label="Working Group status" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {wgs.map((g, i) => <GroupCard key={g.id} g={g} max={maxWeek} delay={i * 60} tz={tz} />)}
       </section>}
       {on('groups') && others.length > 0 && (
@@ -168,7 +168,7 @@ async function Overview({ userId, tz, expanded }: { userId: string; tz: string; 
         </div>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         {on('requests') && <Card>
           <CardHeader icon={<GitPullRequestArrow className="text-accent" />} title="Pending cross-WG requests" action={<Link href="/hub?tab=all" className="text-xs text-primary hover:underline">Hub</Link>} />
           {d.requests.length === 0 ? <Empty>No open requests.</Empty> : (
@@ -239,7 +239,7 @@ async function Overview({ userId, tz, expanded }: { userId: string; tz: string; 
       {on('updates') && <Card>
         <CardHeader icon={<Megaphone className="text-accent" />} title="Recent Working Group updates" subtitle="Announcements from the last six weeks." />
         {d.updates.length === 0 ? <Empty>No recent updates.</Empty> : (
-          <ul className="grid gap-2 px-4 pb-4 sm:grid-cols-2 lg:grid-cols-3">{d.updates.map((a) => (
+          <ul className="grid grid-cols-1 gap-2 px-4 pb-4 sm:grid-cols-2 lg:grid-cols-3">{d.updates.map((a) => (
             <li key={a.id}><Link href={`/announcements/${a.id}`} className="block h-full rounded-xl border border-line p-3 transition hover:border-line-strong hover:shadow-sm">
               <div className="mb-1 flex items-center gap-2 text-xs text-muted"><GroupTag code={a.code ?? 'Action'} color={a.color} />{ago(a.publishedAt)}</div>
               <div className="line-clamp-2 text-sm font-medium text-ink">{a.title}</div>
@@ -274,7 +274,7 @@ function GroupCard({ g, max, delay, tz }: { g: GroupStatus; max: number; delay: 
         </dl>
         <div className="mt-4">
           <div className="mb-1 flex justify-between text-xs text-muted"><span>{g.deliverables} deliverable{g.deliverables === 1 ? '' : 's'}</span><span>{g.avgProgress == null ? '—' : `${g.avgProgress}% average`}</span></div>
-          <Progress value={g.avgProgress ?? 0} tone="accent" />
+          <Progress value={g.avgProgress ?? 0} />
         </div>
         <div className="mt-4 flex items-end justify-between gap-3">
           <div className="min-w-0 text-xs text-muted">
@@ -372,8 +372,8 @@ async function Feed({ userId, tz, sp }: { userId: string; tz: string; sp: Record
   const active = Object.entries(f).filter(([k, v]) => v && !['limit', 'before'].includes(k)).length;
   const keep = new URLSearchParams(Object.entries(sp).filter(([k, v]) => v && k !== 'before') as [string, string][]);
   return (
-    <div className="grid gap-6 lg:grid-cols-[17rem_1fr]">
-      <form className="space-y-3 self-start rounded-2xl border border-line bg-surface p-4 lg:sticky lg:top-20" method="get">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[17rem_1fr]">
+      <form className="space-y-3 self-start rounded-2xl border border-line bg-surface p-4 lg:sticky lg:top-24" method="get">
         <input type="hidden" name="tab" value="activity" />
         <div className="flex items-center gap-2 text-sm font-medium text-ink"><Filter className="h-4 w-4" />Filters{active > 0 && <Badge tone="accent">{active}</Badge>}</div>
         <Lbl t="Working group"><Select name="group" defaultValue={f.groupId ?? ''}><option value="">All groups</option>{d.groups.map((g) => <option key={g.id} value={g.id}>{g.code} · {g.name}</option>)}</Select></Lbl>
@@ -389,7 +389,7 @@ async function Feed({ userId, tz, sp }: { userId: string; tz: string; sp: Record
           <div className="space-y-5">
             {[...days.entries()].map(([day, list]) => (
               <section key={day}>
-                <h3 className="sticky top-14 z-[1] mb-1 bg-[var(--bg)]/90 py-1.5 text-xs font-medium text-muted backdrop-blur">{day}</h3>
+                <h3 className="sticky top-16 z-[1] mb-1 bg-[var(--bg)]/90 py-1.5 text-xs font-medium text-muted backdrop-blur">{day}</h3>
                 <Card className="p-1.5"><ActivityFeed items={list} tz={tz} /></Card>
               </section>
             ))}

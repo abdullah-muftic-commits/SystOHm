@@ -22,7 +22,7 @@ export function NewDatabaseDialog({ groups, defaultGroup, templates, canAction, 
       <ActionForm action={createDatabase} className="space-y-4">
         <input type="hidden" name="template" value={tpl} />
         <Field label="Title" required><Input name="title" required maxLength={300} autoFocus placeholder="e.g. Literature review — antimicrobial resistance" /></Field>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Where">
             <Select name="scope" value={scope} onChange={(e) => setScope(e.target.value as typeof scope)}>
               {groups.length > 0 && <option value="group">In a Working Group</option>}
@@ -34,7 +34,7 @@ export function NewDatabaseDialog({ groups, defaultGroup, templates, canAction, 
         </div>
         <fieldset>
           <legend className="mb-2 text-sm font-medium text-ink-2">Start from</legend>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {templates.map((t) => (
               <button key={t.key} type="button" onClick={() => setTpl(t.key)} aria-pressed={tpl === t.key}
                 className={cn('relative flex items-start gap-2.5 rounded-xl border p-3 text-left transition hover:shadow-sm', tpl === t.key ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'border-line bg-surface')}>

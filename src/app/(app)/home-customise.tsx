@@ -19,14 +19,15 @@ export function HomeCustomise({ widgets, hidden: h0, order: o0, defaults }: { wi
   const move = (i: number, d: number) => setOrder((o) => { const n = [...o]; const j = i + d; if (j < 0 || j >= n.length) return o; [n[i], n[j]] = [n[j], n[i]]; return n; });
   return (
     <Dialog open={open} onOpenChange={v => { setOpen(v); if (v) { setOrder(o0); setHidden(new Set(h0)); setError(''); } }} title="Customise your homepage" description="Phones follow this list. On larger screens each column follows its own order."
-      trigger={<button className={btn('secondary', 'md')}><LayoutGrid className="h-4 w-4" /> Customise</button>}>
+      trigger={<button className={btn('secondary', 'md')}>Customise</button>}>
       <div className="mb-4 hidden grid-cols-[1.55fr_1fr] gap-2 rounded-xl bg-surface-2 p-3 lg:grid" aria-label="Desktop preview">
         {[false, true].map(right => (
           <ol key={String(right)} className="space-y-1 text-xs" aria-label={right ? 'Right column' : 'Left column'}>
-            {order.filter(k => secondaryWidgets.has(k) === right && !hidden.has(k)).map(k =>
+            {order.filter(k => k !== 'documents' && secondaryWidgets.has(k) === right && !hidden.has(k)).map(k =>
               <li key={k} className="truncate rounded-md border border-line bg-surface px-2 py-1">{label(k)}</li>)}
           </ol>
         ))}
+        {order.includes('documents') && !hidden.has('documents') && <p className="col-span-2 truncate border border-line bg-surface px-2 py-1 text-xs">{label('documents')} (full width)</p>}
       </div>
       <ul className="space-y-1">
         {order.map((k, i) => (

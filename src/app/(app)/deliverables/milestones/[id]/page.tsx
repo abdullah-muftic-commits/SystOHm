@@ -40,7 +40,7 @@ export default async function MilestonePage({ params }: { params: Promise<{ id: 
         {r.level >= 3 && <div className="mt-4"><ActionButton action={setMilestoneAchieved.bind(null, id, !m.achievedAt)} variant={m.achievedAt ? 'secondary' : 'primary'}>{m.achievedAt ? 'Reopen' : 'Mark as achieved'}</ActionButton></div>}
       </Card>
       <Card><CardHeader title="Discussion" /><div className="px-5 pb-5"><CommentsPanel resourceId={id} comments={ctx.comments} canComment={r.level >= 2} userId={u.id} canResolveAll={r.level >= 3} /></div></Card>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Card><CardHeader title="Related" /><div className="px-4 pb-4"><LinksPanel id={id} canEdit={r.level >= 3} links={ctx.links} /></div></Card>
         <Card><CardHeader title="History" /><div className="px-2 pb-3"><ActivityFeed items={ctx.activity} tz={u.timezone} /></div></Card>
       </div>

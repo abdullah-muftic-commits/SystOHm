@@ -57,7 +57,7 @@ export async function WorkplanView({ u, groupId, sp }: { u: CurrentUser; groupId
         </div>
       </div>
       <Card className="overflow-x-auto p-0">
-        <div className="min-w-[760px] p-5">
+        <div className="timeline min-w-[760px] p-5">
           <div className="relative ml-20 h-10">
             {data.periods.map((p, i) => (
               <div key={p.id} className={cn('absolute top-0 flex h-full flex-col justify-center rounded-lg px-2 text-[11px]', i % 2 ? 'bg-surface-2' : 'bg-primary-soft/60')} style={{ left: `${pos(p.startsOn)}%`, width: `${pos(p.endsOn) - pos(p.startsOn)}%` }} title={`${p.name}: ${fmtDay(p.startsOn)} – ${fmtDay(p.endsOn)}`}>
@@ -110,7 +110,7 @@ export async function WorkplanView({ u, groupId, sp }: { u: CurrentUser; groupId
             {data.deliverables.map((d) => {
               const p = data.progress[d.id]; const days = daysUntil(d.dueDate);
               return (
-                <li key={d.id} className="grid gap-3 px-5 py-3.5 transition hover:bg-surface-2/40 md:grid-cols-[minmax(0,1fr)_14rem_9rem]">
+                <li key={d.id} className="grid grid-cols-1 gap-3 px-5 py-3.5 transition hover:bg-surface-2/40 md:grid-cols-[minmax(0,1fr)_14rem_9rem]">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5"><span className="font-mono text-xs font-medium text-muted">{d.code}</span><GroupTag code={d.groupCode} color={d.groupColor} />
                       {d.isOfficial ? <Badge tone="primary"><ShieldCheck className="h-3 w-3" />Official</Badge> : <Badge tone="ochre">Internal</Badge>}{d.periodCode && <Badge>{d.periodCode}</Badge>}

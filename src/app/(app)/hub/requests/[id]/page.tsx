@@ -10,6 +10,7 @@ import { getSettings } from '@/lib/settings';
 import { ResourceToolbar, VisibilityBadge, LinksPanel, CommentsPanel } from '@/components/resource-client';
 import { ActivityFeed, DueLabel } from '@/components/items';
 import { Card, CardHeader, GroupTag, Badge, Avatar, DefList, LinkButton } from '@/components/ui';
+import { GroupBand } from '@/components/pattern';
 import { NewTaskButton, TaskStatusDot } from '@/components/views/tasks-client';
 import { TargetResponse, RequestWorkflow, AddRequestPeople } from '@/components/views/hub-client';
 import { RichText } from '@/components/chat/rich';
@@ -63,7 +64,8 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   const taskGroups = u.groups.filter((g) => g.role !== 'observer' && (g.groupId === x.requestingGroupId || d.targets.some((t) => t.groupId === g.groupId))).map((g) => ({ id: g.groupId, code: g.code, name: g.name }));
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
+      <GroupBand code={x.requestingCode} color={x.requestingColor} seed={id} />
       <nav className="mb-3 text-xs text-muted"><Link href="/hub" className="hover:text-ink"><Waypoints className="mr-1 inline h-3 w-3" />Cross-WG Hub</Link></nav>
       <header className="mb-6 animate-rise">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
@@ -79,7 +81,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
 
       {/* Who asks whom */}
       <Card className="relative mb-5 overflow-hidden p-5 animate-rise" style={{ borderLeft: `3px solid ${x.requestingColor}` }}>
-        <div className="relative grid items-center gap-4 md:grid-cols-[14rem_auto_1fr]">
+        <div className="relative grid grid-cols-1 items-center gap-4 md:grid-cols-[14rem_auto_1fr]">
           <div>
             <div className="text-[11px] font-medium text-muted">Asking</div>
             <div className="mt-1 flex items-center gap-2"><GroupTag code={x.requestingCode} color={x.requestingColor} href={`/wg/${x.requestingSlug}`} /><span className="truncate text-sm text-ink">{x.requestingName}</span></div>
@@ -112,7 +114,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         )}
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <Card className="p-6">
             {r.description && <><h2 className="mb-2 text-xs font-medium text-muted">Context</h2><div className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink"><RichText text={r.description} /></div></>}

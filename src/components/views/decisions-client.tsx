@@ -16,7 +16,7 @@ export function NewDecisionButton({ groups, defaultGroup, canMc, openInitially }
         <Field label="Title" required><Input name="title" required autoFocus placeholder="e.g. Use a shared reference library for all WGs" /></Field>
         <Field label="The decision" required hint="State it so someone outside the meeting understands it."><Textarea name="decision_body" required className="min-h-24" /></Field>
         <Field label="Rationale"><Textarea name="rationale" className="min-h-16" placeholder="Why, and which alternatives were considered" /></Field>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field label="Decision-making body"><Select name="group_id" defaultValue={defaultGroup ?? groups[0]?.id ?? ''}>{groups.map((g) => <option key={g.id} value={g.id}>{g.code} · {g.name}</option>)}</Select></Field>
           <Field label="Type"><Select name="decision_type" defaultValue="group"><option value="informal">Informal agreement</option><option value="group">Working Group decision</option><option value="core_group">Core Group decision</option>{canMc && <option value="mc">Management Committee decision</option>}</Select></Field>
           <Field label="Visible to"><Select name="visibility" defaultValue="action"><option value="action">Whole Action</option><option value="group">Group only</option></Select></Field>

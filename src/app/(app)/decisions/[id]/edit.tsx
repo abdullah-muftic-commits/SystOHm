@@ -14,7 +14,7 @@ export function EditDecision({ id, values }: { id: string; values: { body: strin
       <ActionForm action={updateDecision.bind(null, id)} onSuccess={() => setOpen(false)} className="space-y-3">
         <Field label="Decision"><Textarea name="decision_body" defaultValue={values.body} required className="min-h-24" /></Field>
         <Field label="Rationale"><Textarea name="rationale" defaultValue={values.rationale ?? ''} className="min-h-16" /></Field>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Implementation owner"><PeoplePicker name="implementation_owner_id" single initial={values.owner ? [values.owner] : []} /></Field>
           <Field label="Date decided"><Input type="date" name="decided_on" defaultValue={values.decidedOn ?? ''} /></Field>
         </div>

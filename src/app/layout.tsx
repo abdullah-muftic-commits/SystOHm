@@ -12,10 +12,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 export const viewport: Viewport = {
-  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#FFFFFF' }, { media: '(prefers-color-scheme: dark)', color: '#1E1E1E' }],
+  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#FFFFFF' }, { media: '(prefers-color-scheme: dark)', color: '#14161B' }],
 };
 
-const themeScript = `(function(){try{var m=document.cookie.match(/(?:^|; )sc_theme=([^;]+)/);var t=m?m[1]:'dark';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
+const themeScript = `(function(){try{var m=document.cookie.match(/(?:^|; )sc_theme=([^;]+)/);var t=m?m[1]:'light';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const theme = (await cookies()).get('sc_theme')?.value;
@@ -23,7 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // The typeface pairing is a no-code setting; fall back to the default if settings cannot be read (e.g. database offline).
   const typeface = await getSettings().then((s) => s.branding.typeface, () => DEFAULT_TYPEFACE);
   return (
-    <html lang="en" data-type={isTypeface(typeface) ? typeface : DEFAULT_TYPEFACE} className={`${fontVariables} ${theme === 'dark' || !theme ? 'dark' : ''}`} suppressHydrationWarning>
+    <html lang="en" data-type={isTypeface(typeface) ? typeface : DEFAULT_TYPEFACE} className={`${fontVariables} ${theme === 'dark' ? 'dark' : ''}`} suppressHydrationWarning>
       <head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body className="min-h-dvh">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:border focus:border-line focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>

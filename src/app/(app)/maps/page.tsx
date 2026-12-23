@@ -44,7 +44,7 @@ export default async function MapsPage({ searchParams }: { searchParams: Promise
       {maps.length === 0 ? (
         <EmptyState icon={<Network />} title="No maps yet">Start with a template — for example the One Health triad or a reinforcing loop — and invite your group to build on it.</EmptyState>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {maps.map((m, i) => (
             <li key={m.id} className="animate-rise">
               <Link href={`/maps/${m.id}`} className="group block h-full">

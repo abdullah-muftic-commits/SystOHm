@@ -56,7 +56,7 @@ export function FieldsEditor({ open, onOpenChange, fields, focusId, databases, d
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o && dirty && !window.confirm('Discard your unsaved changes to the fields?')) return; onOpenChange(o); }} wide
       title="Fields" description="Fields define what every record in this database holds. Changes are recorded in the database history and can be restored.">
-      <div className="grid gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
         <div>
           <ul className="space-y-0.5" aria-label="Fields">
             {draft.map((x, i) => {
@@ -84,7 +84,7 @@ export function FieldsEditor({ open, onOpenChange, fields, focusId, databases, d
 
         {f && (
           <div className="min-w-0 space-y-4 rounded-xl border border-line bg-surface-2/40 p-4" key={f.id}>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <FormField label="Name" htmlFor="fe-name"><Input id="fe-name" value={f.name} maxLength={100} onChange={(e) => set({ name: e.target.value })} /></FormField>
               <FormField label="Type" htmlFor="fe-type" hint={f.id === TITLE_FIELD ? 'The title field is always text.' : original && original.type !== f.type ? 'Existing values are converted where possible when you save.' : undefined}>
                 <Select id="fe-type" value={f.type} disabled={f.id === TITLE_FIELD} onChange={(e) => {
@@ -149,7 +149,7 @@ export function FieldsEditor({ open, onOpenChange, fields, focusId, databases, d
                 <details className="mt-3 rounded-lg border border-line bg-surface px-3 py-2 text-xs">
                   <summary className="cursor-pointer font-medium text-ink-2"><Info className="mr-1 inline h-3.5 w-3.5" />Functions and operators</summary>
                   <p className="mt-2 text-muted">Operators: + − × (*) ÷ (/) % = != &lt; &lt;= &gt; &gt;= &amp;&amp; || ! · Text in "double quotes".</p>
-                  <dl className="mt-2 grid gap-x-3 gap-y-1 sm:grid-cols-[auto_1fr]">{FUNCTIONS.map(([k, v]) => <Fragment key={k}><dt className="font-mono text-ink">{k}</dt><dd className="text-muted">{v}</dd></Fragment>)}</dl>
+                  <dl className="mt-2 grid grid-cols-1 gap-x-3 gap-y-1 sm:grid-cols-[auto_1fr]">{FUNCTIONS.map(([k, v]) => <Fragment key={k}><dt className="font-mono text-ink">{k}</dt><dd className="text-muted">{v}</dd></Fragment>)}</dl>
                   <p className="mt-2 text-muted">Example: <code className="font-mono">if({'{'}Year{'}'} &gt;= 2020, "Recent", "Older")</code></p>
                 </details>
               </div>

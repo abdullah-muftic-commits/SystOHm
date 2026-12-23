@@ -88,7 +88,7 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
   const nothing = parts.length === 0 && !d.activity.length && !d.joined.length && !d.meetings.length && !d.questions.length && !d.tasks.assigned;
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
       <PageHeader icon={<Sparkles />} eyebrow="While you were away" title="Catch up"
         subtitle={<>Showing changes since <b className="font-medium text-ink">{fmtDateTime(since, u.timezone, 'EEEE d MMMM, HH:mm')}</b> ({ago(since)}). Only items you are allowed to see are included.</>}
         actions={range === 'last' && !nothing ? <ActionButton action={markCaughtUp} variant="secondary" size="sm" success="Marked as caught up">Mark as caught up</ActionButton> : undefined} />
@@ -113,14 +113,14 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
               </p>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {[[FileText, total(d.changed), 'Documents and files'], [Gavel, total(d.decisions), 'Decisions'], [Megaphone, total(d.announcements), 'Announcements'], [MessagesSquare, msgCount, 'Messages'], [ListChecks, d.tasks.done, 'Tasks done']].map(([, n, l], i) => {
-                  return <div key={i} className="rounded-xl border border-line bg-surface p-3"><div className="text-xs text-muted">{l as string}</div><div className="mt-2 font-mono text-2xl leading-none tabular-nums text-ink">{n as number}</div></div>;
+                  return <div key={i} className="rounded-xl border border-line bg-surface p-3"><div className="text-xs text-muted">{l as string}</div><div className="mt-2 text-2xl leading-none font-bold tracking-tight tabular-nums text-ink">{n as number}</div></div>;
                 })}
               </div>
             </div>
             {(more || expanded) && <Link className="mt-4 inline-block text-sm font-medium text-primary underline" href={'/catch-up?range=' + range + (expanded ? '' : '&show=all')}>{expanded ? 'Show highlights' : 'View all documents, discussions, decisions, questions and announcements →'}</Link>}
           </Card>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {d.announcements.length > 0 && (
               <Card><CardHeader title="Announcements" icon={<Megaphone />} />
                 <ul className="px-3 pb-3">{d.announcements.map((a) => (
@@ -176,7 +176,7 @@ export default async function CatchUpPage({ searchParams }: { searchParams: Prom
           {groupOrder.length > 0 && (
             <section className="mt-8">
               <h2 className="mb-3 font-display text-lg text-ink">By group</h2>
-              <div className="grid gap-5 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                 {groupOrder.map((k) => {
                   const g = byGroup.get(k)!;
                   const slug = u.groups.find((x) => x.code === k)?.slug;

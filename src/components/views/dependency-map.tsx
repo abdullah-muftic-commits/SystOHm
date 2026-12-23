@@ -169,7 +169,7 @@ export function DependencyMap({ groups, items, links, requests }: { groups: DMGr
       </div>
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-xs text-muted hover:text-ink">Show these relationships as a list</summary>
-        <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+        <ul className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
           {edges.filter((e) => e.kind !== 'owner').map((e, i) => (
             <li key={i} className="text-xs text-ink-2"><span className="font-medium">{label(e.a)}</span> {({ shared: 'is shared with', contributes: 'contributes to', dependency: `depends on (${e.status})`, link: 'is linked to', request: 'asked', owner: 'leads' } as Record<string, string>)[e.kind]} <span className="font-medium">{label(e.b)}</span>{e.label ? ` — ${e.label}` : ''}</li>
           ))}

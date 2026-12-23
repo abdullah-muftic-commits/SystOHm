@@ -3,12 +3,11 @@ import { requireUser, groupRole, isLeader, canGroup } from '@/lib/auth';
 import { asUser } from '@/lib/db';
 import { groupBySlug } from '@/lib/queries';
 import { WgTabs } from './tabs';
-import { Badge, AvatarStack, LinkButton } from '@/components/ui';
+import { AvatarStack, LinkButton } from '@/components/ui';
 import { FollowGroupButton } from './follow';
+import { Pattern } from '@/components/pattern';
+import { patternColors } from '@/lib/pattern';
 import { ProgressReportLinks } from '@/components/report-links';
-import { Settings2 } from 'lucide-react';
-
-
 
 export default async function WgLayout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -31,33 +30,26 @@ export default async function WgLayout({ children, params }: { children: React.R
   const coord = u.coordinatorAccess.find((c) => c.groupId === g.id);
   const hidden = new Set(((g.settings as { hiddenSections?: string[] }).hiddenSections) ?? []);
   const canCustomise = canGroup(u, g.id, 'group.manage_workspace') || (coord?.level === 'full');
+  const standing = role ? (role === 'leader' ? 'You lead this group' : role === 'co_leader' ? 'You co-lead this group' : role === 'observer' ? 'You observe this group' : 'You are a member')
+    : coord ? `Coordinator access, ${coord.level === 'full' ? 'full' : 'read-only'}${coord.includeInternal ? ', including internal' : ''}` : 'Not a member. You see what is shared with the Action';
   return (
     <div>
-      <section className="relative -mx-4 -mt-6 mb-6 border-b border-line px-4 pb-0 pt-7 sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-8 lg:px-10"
-        >
-        <div className="relative flex flex-col gap-4 md:flex-row md:items-end md:justify-between animate-rise">
-          <div className="min-w-0 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-sm px-1.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.06em] text-white" style={{ background: `color-mix(in oklab, ${g.color} 70%, black)` }}>{g.code}</span>
-              {role && <Badge tone="primary">{role === 'leader' ? 'You lead this group' : role === 'co_leader' ? 'You co-lead this group' : role === 'observer' ? 'Observer' : 'Member'}</Badge>}
-              {!role && coord && <Badge tone="ochre">Coordinator access · {coord.level === 'full' ? 'full' : 'read-only'}{coord.includeInternal ? ' incl. internal' : ''}</Badge>}
-              {!role && !coord && <Badge>Not a member — you see what is shared with the Action</Badge>}
-              {g.archivedAt && <Badge tone="danger">Archived</Badge>}
-            </div>
-            <h1 className="mt-2 font-display text-2xl leading-tight text-ink sm:text-[1.9rem]">{g.name}</h1>
-            <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted">
-              <span className="flex items-center gap-2"><AvatarStack people={leaders} size={24} />{leaders.map((l) => l.name).join(', ') || 'No leaders assigned'}</span>
-              <span>· {n} member{n === 1 ? '' : 's'}</span>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <ProgressReportLinks group={g.code} />
-            <FollowGroupButton id={g.id} following={data.following} />
-            {canCustomise && <LinkButton href={`/wg/${g.slug}/customise`} size="sm"><Settings2 className="h-4 w-4" />Customise</LinkButton>}
-          </div>
+      <header className="bleed -mt-6 flex flex-col-reverse lg:-mt-8 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" style={{ background: patternColors(g.color).shade }}>
+        <div className="bleed-pad py-6 pr-6 text-white lg:py-9 lg:pr-12">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]"><b className="font-bold">{g.code}</b><span className="opacity-85">{standing}</span>{g.archivedAt && <span className="bg-white px-1.5 text-[13px] font-semibold text-black">Archived</span>}</p>
+          <h1 className="mt-2 font-display text-[1.75rem] leading-[1.08] sm:text-[2.5rem]">{g.name}</h1>
+          <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px]"><AvatarStack people={leaders} size={28} /><span>{leaders.map((l) => l.name).join(', ') || 'No leaders assigned'}</span><span className="opacity-85">{n} member{n === 1 ? '' : 's'}</span></p>
         </div>
+        <div className="relative h-16 overflow-hidden lg:h-auto"><Pattern code={g.code} color={g.color} cols={6} rows={3} align="xMinYMid" className="absolute inset-0 h-full w-full" /></div>
+      </header>
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line max-lg:pt-3">
         <WgTabs slug={g.slug} hidden={[...hidden]} pages={pages} />
-      </section>
+        <div className="flex flex-wrap items-center gap-2 max-lg:order-first lg:py-3">
+          <ProgressReportLinks group={g.code} />
+          <FollowGroupButton id={g.id} following={data.following} />
+          {canCustomise && <LinkButton href={`/wg/${g.slug}/customise`} size="sm">Customise</LinkButton>}
+        </div>
+      </div>
       {children}
     </div>
   );

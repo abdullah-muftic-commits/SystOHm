@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Mail, KeyRound, ArrowRight, Sparkles } from 'lucide-react';
+import { Mail, KeyRound, ArrowRight } from 'lucide-react';
 import { ActionForm, SubmitButton } from '@/components/ui-client';
 import { Field, Input, btn } from '@/components/ui';
 import { signIn, requestMagicLink, demoSwitch } from '../actions';
@@ -40,7 +40,7 @@ export function LoginForms({ next }: { next: string }) {
 export function DemoAccounts({ accounts }: { accounts: { id: string; name: string; role: string }[] }) {
   return (
     <div className="mt-8 rounded-2xl border border-dashed border-ochre/50 bg-ochre-soft/40 p-4">
-      <p className="flex items-center gap-2 text-sm font-medium text-ochre"><Sparkles className="h-4 w-4" /> Demonstration environment</p>
+      <p className="flex items-center gap-2 text-sm font-medium text-ochre">Demonstration environment</p>
       <p className="mt-1 text-xs text-ink-2">All people and content are fictional. Choose an account to explore a role (password for all: <code>systohm-demo-2026</code>).</p>
       <div className="mt-3 max-h-64 space-y-1 overflow-y-auto pr-1">
         {accounts.map((a) => (

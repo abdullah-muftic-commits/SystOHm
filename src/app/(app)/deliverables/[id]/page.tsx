@@ -13,6 +13,7 @@ import { getSettings } from '@/lib/settings';
 import { ResourceToolbar, LinksPanel, CommentsPanel } from '@/components/resource-client';
 import { ActivityFeed, TaskItem } from '@/components/items';
 import { Card, CardHeader, GroupTag, Badge, Avatar, Progress, DefList, Notice } from '@/components/ui';
+import { GroupBand } from '@/components/pattern';
 import { NewTaskButton } from '@/components/views/tasks-client';
 import { DeliverableEditor, ContributorEditor } from './client';
 import { fmtDay, daysUntil } from '@/lib/time';
@@ -58,18 +59,19 @@ export default async function DeliverablePage({ params }: { params: Promise<{ id
   const days = daysUntil(x.dueDate);
   const canEdit = r.level >= 3;
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
+      <GroupBand code={r.groupCode} color={r.groupColor} seed={id} />
       <nav className="mb-3 text-xs text-muted"><Link href="/deliverables" className="hover:text-ink">Work plan</Link></nav>
       <header className="mb-6 animate-rise">
         <div className="flex flex-wrap items-center gap-2 text-xs"><span className="font-mono font-medium text-muted">{x.code}</span><GroupTag code={r.groupCode} color={r.groupColor} />
           {x.isOfficial ? <Badge tone="primary"><ShieldCheck className="h-3 w-3" />Official deliverable</Badge> : <Badge tone="ochre">Internal output — not an official COST deliverable</Badge>}
           {x.periodCode && <Badge>{x.periodCode}</Badge>}<Badge tone={r.status === 'approved' ? 'success' : r.status === 'submitted' ? 'info' : 'neutral'}>{r.status}</Badge></div>
-        <h1 className="mt-2 flex items-start gap-3 font-display text-2xl leading-tight text-ink sm:text-3xl"><Flag className="mt-1 h-6 w-6 shrink-0 text-accent" />{r.title}</h1>
+        <h1 className="mt-2 flex items-start gap-3 font-display text-2xl leading-tight text-ink sm:text-3xl">{r.title}</h1>
         <div className="mt-3"><ResourceToolbar id={id} href={`/deliverables/${id}`} title={r.title} level={r.level} canShare={r.canShare} bookmarked={ctx.bookmarked} following={ctx.following}
           pinned={r.pinned} archived={!!r.archivedAt} deleted={!!r.deletedAt} kind="deliverable" sharing={ctx.sharing} /></div>
       </header>
       {x.isOfficial && x.officialSource && <Notice className="mb-4" title="Official source">{x.officialSource}</Notice>}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <Card className="p-6">
             <div className="flex flex-wrap items-end gap-6">

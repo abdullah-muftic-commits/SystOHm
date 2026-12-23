@@ -15,7 +15,7 @@ export function TemplatePicker({ templates, initial }: { templates: { key: strin
     <fieldset>
       <legend className="mb-3 text-sm font-medium text-ink">Template</legend>
       <input type="hidden" name="template" value={sel} />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="radiogroup">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" role="radiogroup">
         {all.map((t) => {
           const I = ICONS[t.key] ?? File;
           const on = sel === t.key;

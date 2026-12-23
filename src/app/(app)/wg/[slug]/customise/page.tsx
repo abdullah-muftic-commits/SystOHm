@@ -32,7 +32,7 @@ export default async function CustomisePage({ params }: { params: Promise<{ slug
   }
   const s = g.settings as { hiddenSections?: string[]; welcome?: string | null; defaultVisibility?: string };
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="max-w-5xl space-y-6">
       <div className="flex items-center gap-2 text-sm text-muted"><Settings2 className="h-4 w-4" />Workspace settings for <b className="text-ink">{g.code}</b>. Every change is recorded in the audit trail.</div>
       {workspace && (
         <Card><CardHeader title="Workspace" icon={<LayoutTemplate />} subtitle="How the group presents itself and which sections it uses." />

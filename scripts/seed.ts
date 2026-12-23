@@ -76,6 +76,8 @@ async function main() {
     { key: 'olivier', email: 'wg3.colead@demo.systohm.example', name: 'Olivier Castel', title: 'Dr.', inst: 'Harbourview Independent Consultancy', country: 'France', discipline: 'Communication science', expertise: ['Community engagement'], interests: ['Visual communication'], tz: 'Europe/Paris', resp: 'WG3 Co-leader' },
     { key: 'katarina', email: 'wg4.leader@demo.systohm.example', name: 'Katarina Novak', title: 'Dr.', inst: 'Adriatic Environmental Sciences Institute', country: 'Croatia', discipline: 'Network science', expertise: ['Network analysis', 'Systems thinking'], interests: ['Network sustainability'], tz: 'Europe/Zagreb', resp: 'WG4 Leader' },
     { key: 'felix', email: 'wg4.colead@demo.systohm.example', name: 'Felix Amari', title: 'Dr.', inst: 'Danubia University', country: 'Serbia', discipline: 'Biostatistics', expertise: ['Biostatistics', 'Artificial intelligence'], interests: ['Data infrastructure'], tz: 'Europe/Belgrade', resp: 'WG4 Co-leader' },
+    { key: 'ilse', email: 'wg5.leader@demo.systohm.example', name: 'Ilse Varga', title: 'Dr.', inst: 'Kestrel Veterinary Research Centre', country: 'Austria', discipline: 'Research evaluation', expertise: ['Policy analysis', 'Participatory modelling'], interests: ['Research impact'], tz: 'Europe/Vienna', resp: 'WG5 Leader', collab: true },
+    { key: 'mateus', email: 'wg5.colead@demo.systohm.example', name: 'Mateus Ferrant', title: 'Dr.', inst: 'University of Valdoria', country: 'Portugal', discipline: 'Science policy', expertise: ['Policy analysis', 'Community engagement'], interests: ['Knowledge transfer'], tz: 'Europe/Lisbon', resp: 'WG5 Co-leader' },
     { key: 'yusuf', email: 'yri.rep@demo.systohm.example', name: 'Yusuf Demir', title: 'Dr.', inst: 'Anatolian Institute of Zoonoses', country: 'Türkiye', discipline: 'Epidemiology', expertise: ['Epidemiology', 'Network analysis'], interests: ['Early-career mentoring', 'Zoonotic spillover'], languages: ['Turkish', 'English'], tz: 'Europe/Istanbul', collab: true, resp: 'Young Researcher and Innovator Representative' },
     { key: 'hanna', email: 'hanna.kowal@demo.systohm.example', name: 'Hanna Kowal', title: 'Dr.', inst: 'Balkan Centre for Systems Research', country: 'Bosnia and Herzegovina', discipline: 'Systems science', expertise: ['Systems dynamics', 'Participatory modelling', 'Systems thinking'], interests: ['Causal loop diagrams', 'Food systems'], skills: ['Stella', 'Kumu'], languages: ['Bosnian', 'English', 'German'], tz: 'Europe/Sarajevo', collab: true },
     { key: 'pieter', email: 'pieter.vandam@demo.systohm.example', name: 'Pieter van Dam', title: 'Dr.', inst: 'Northfield Institute of One Health', country: 'Netherlands', discipline: 'Data science', expertise: ['Artificial intelligence', 'Network analysis'], interests: ['Knowledge graphs'], tz: 'Europe/Amsterdam' },
@@ -115,8 +117,9 @@ async function main() {
   await mem('wg2', 'sara', 'leader'); await mem('wg2', 'ines', 'co_leader'); await mem('wg2', 'ana', 'member'); await mem('wg2', 'samuel', 'member');
   await mem('wg3', 'nadia', 'leader'); await mem('wg3', 'olivier', 'co_leader'); await mem('wg3', 'luka', 'member'); await mem('wg3', 'yusuf', 'member');
   await mem('wg4', 'katarina', 'leader'); await mem('wg4', 'felix', 'co_leader'); await mem('wg4', 'eva', 'member'); await mem('wg4', 'pieter', 'member'); await mem('wg4', 'coord', 'member');
+  await mem('wg5', 'ilse', 'leader'); await mem('wg5', 'mateus', 'co_leader'); await mem('wg5', 'samuel', 'member'); await mem('wg5', 'luka', 'member');
   await mem('mc', 'chair', 'leader'); await mem('mc', 'vice', 'co_leader');
-  for (const k of ['jonas', 'sara', 'nadia', 'katarina', 'hanna']) await mem('mc', k, 'member');
+  for (const k of ['jonas', 'sara', 'nadia', 'katarina', 'ilse', 'hanna']) await mem('mc', k, 'member');
   await mem('yri', 'yusuf', 'leader'); await mem('yri', 'ana', 'member'); await mem('yri', 'luka', 'member');
 
   // Coordinator access is explicit and configurable per group
@@ -124,7 +127,8 @@ async function main() {
             (${U.coord}, ${groups.wg1}, 'read', true, ${U.chair}),
             (${U.coord}, ${groups.wg2}, 'read', false, ${U.chair}),
             (${U.coord}, ${groups.wg3}, 'full', true, ${U.chair}),
-            (${U.coord}, ${groups.wg4}, 'full', true, ${U.chair})`;
+            (${U.coord}, ${groups.wg4}, 'full', true, ${U.chair}),
+            (${U.coord}, ${groups.wg5}, 'read', false, ${U.chair})`;
 
   // ---------- grant periods (placeholders until confirmed) ----------
   const gp: string[] = [];
@@ -323,6 +327,7 @@ async function main() {
     const wg2gen = await channel(tx, { title: 'general', by: 'sara', group: 'wg2', topic: 'WG2 general discussion.' });
     const wg3gen = await channel(tx, { title: 'general', by: 'nadia', group: 'wg3', topic: 'WG3 general discussion.' });
     const wg4gen = await channel(tx, { title: 'general', by: 'katarina', group: 'wg4', topic: 'WG4 general discussion.' });
+    const wg5gen = await channel(tx, { title: 'general', by: 'ilse', group: 'wg5', topic: 'WG5 general discussion.' });
     await channel(tx, { title: 'general', by: 'chair', group: 'mc', topic: 'Management Committee coordination.' });
     const yriCh = await channel(tx, { title: 'mentoring', by: 'yusuf', group: 'yri', topic: 'Mentoring and networking for YRIs.' });
     const hub = await channel(tx, { title: 'cross-wg-lounge', by: 'coord', group: null, vis: 'action', type: 'hub', topic: 'Open space for updates and questions across Working Groups.' });
@@ -346,6 +351,7 @@ async function main() {
     await msg(tx, wg4gen, 'coord', 'I have mapped the open cross-WG requests on the coordination dashboard — two need responders.', 12);
     await msg(tx, hub, 'coord', 'Welcome to the cross-WG lounge. Use structured collaboration requests in the Hub for anything that needs a tracked response.', 160, { pinned: true });
     await msg(tx, hub, 'nadia', 'WG3 update: we are collecting stories for the first newsletter — share yours via the Hub request.', 30);
+    await msg(tx, wg5gen, 'ilse', 'Welcome to WG5. We will start by collecting where the other Working Groups need integration support.', 50);
     await msg(tx, yriCh, 'yusuf', 'Mentoring sign-up for the first cohort is open until the end of the month.', 70);
 
     // direct messages (private, explicit grants)
@@ -369,6 +375,8 @@ async function main() {
     await task(tx, { title: 'Map communication channels across WGs', by: 'katarina', group: 'wg4', responsible: 'coord', assignees: ['eva'], status: 'in_progress', due: 7, deliverable: del2 });
     await task(tx, { title: 'Draft network viability indicators', by: 'katarina', group: 'wg4', responsible: 'felix', status: 'planned', due: -6, priority: 'urgent' });
     await task(tx, { title: 'Collect feedback on the communication charter', by: 'katarina', group: 'wg4', responsible: 'eva', status: 'completed', due: -10, deliverable: del2 });
+    await task(tx, { title: 'List integration needs of WG1 to WG4', by: 'ilse', group: 'wg5', responsible: 'mateus', status: 'in_progress', due: 14 });
+    await task(tx, { title: 'Draft an outline for tracking impact', by: 'ilse', group: 'wg5', responsible: 'ilse', status: 'planned', due: 30 });
     await task(tx, { title: 'Organise first YRI mentoring session', by: 'yusuf', group: 'yri', responsible: 'yusuf', assignees: ['ana'], status: 'planned', due: 18 });
 
     // ---------- meetings ----------
@@ -462,7 +470,7 @@ async function main() {
     const opts = (labels: string[]) => labels.map((label, i) => ({ id: `o${i + 1}`, label, color: PALETTE[i % PALETTE.length] }));
     const typeOpts = opts(['Qualitative', 'Quantitative', 'Participatory', 'Mixed']);
     const statusOpts = opts(['To assess', 'Assessed', 'Piloted']);
-    const wgOpts = opts(['WG1', 'WG2', 'WG3', 'WG4']);
+    const wgOpts = opts(['WG1', 'WG2', 'WG3', 'WG4', 'WG5']);
     const oid = (o: { id: string; label: string }[], label: string) => o.find((x) => x.label === label)!.id;
     const fields = [
       { id: 'title', name: 'Tool', type: 'text' }, { id: 'type', name: 'Type', type: 'select', options: typeOpts },

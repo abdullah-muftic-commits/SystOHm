@@ -10,6 +10,7 @@ import { getSettings } from '@/lib/settings';
 import { ResourceToolbar, VisibilityBadge, LinksPanel, CommentsPanel } from '@/components/resource-client';
 import { ActivityFeed } from '@/components/items';
 import { Card, CardHeader, GroupTag, Badge, Avatar, DefList, Notice } from '@/components/ui';
+import { GroupBand } from '@/components/pattern';
 import { DecisionWorkflow, VoteForm } from '@/components/views/decisions-client';
 import { NewTaskButton, TaskStatusDot } from '@/components/views/tasks-client';
 import { RichText } from '@/components/chat/rich';
@@ -63,7 +64,8 @@ export default async function DecisionPage({ params }: { params: Promise<{ id: s
   const steps = ['draft', 'consultation', 'voting', 'approved'];
   const stepIdx = steps.indexOf(x.decisionStatus);
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
+      <GroupBand code={r.groupCode} color={r.groupColor} seed={id} />
       <nav className="mb-3 text-xs text-muted"><Link href="/decisions" className="hover:text-ink">Decision register</Link></nav>
       <header className="mb-6 animate-rise">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
@@ -86,7 +88,7 @@ export default async function DecisionPage({ params }: { params: Promise<{ id: s
         )}
       </header>
       {x.supersededById && <Notice tone="warning" className="mb-4" title="Superseded">This decision was replaced by <Link href={`/decisions/${x.supersededById}`} className="font-medium underline">{x.supersededByTitle}</Link>.</Notice>}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <Card className="p-6">
             <h2 className="mb-2 flex items-center gap-2 text-xs font-medium text-muted"><Gavel className="h-3.5 w-3.5" />Decision</h2>

@@ -21,7 +21,7 @@ You can also sign in with a one-time link sent by email. We recommend two-factor
 - **Inbox** — notifications. Choose what you are notified about and when (quiet hours, daily or weekly
   summary) in Settings → Notifications.
 - **Search** — `Ctrl+K` (`Cmd+K` on Mac) from anywhere: items, messages and people you are allowed to see.
-- **My groups** in the sidebar — each Working Group has its own space with overview, announcements,
+- **Groups** in the top bar — each Working Group has its own space with overview, announcements,
   discussions, documents and tasks. The More menu includes meetings, projects, decisions, members and custom pages.
 
 ## Working together

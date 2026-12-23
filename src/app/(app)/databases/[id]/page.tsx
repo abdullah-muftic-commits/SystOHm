@@ -10,6 +10,7 @@ import { schemaHistory } from '@/lib/database-history';
 import { ResourceToolbar, VisibilityBadge, CommentsPanel } from '@/components/resource-client';
 import { ActivityFeed } from '@/components/items';
 import { Card, CardHeader, GroupTag, Notice } from '@/components/ui';
+import { GroupBand } from '@/components/pattern';
 import { DatabaseView } from '@/components/databases/db-view';
 import { DatabaseMenu } from '@/components/databases/db-client';
 
@@ -38,6 +39,7 @@ export default async function DatabasePage({ params, searchParams }: { params: P
   const memberEdit = (r.visibility === 'action' ? r.actionLevel : r.memberLevel) === 'edit';
   return (
     <div className="mx-auto max-w-[110rem]">
+      <GroupBand code={r.groupCode} color={r.groupColor} seed={id} />
       <nav className="mb-2 text-xs text-muted"><Link href="/databases" className="hover:text-ink"><Database className="mr-1 inline h-3 w-3" />Databases</Link></nav>
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3 animate-rise">
         <div className="flex min-w-0 items-start gap-3">
@@ -58,7 +60,7 @@ export default async function DatabasePage({ params, searchParams }: { params: P
       <DatabaseView id={id} title={r.title} initial={{ fields: db.fields, views: db.views, version: db.version, records: db.records, lookups: db.lookups, truncated: db.truncated, relationTargets: db.relationTargets }}
         editable={editable && !u.isGuest} canSchema={editable && r.level >= 4 && !u.isGuest} me={u.id} meName={u.name} groups={d.groups} databases={d.databases}
         initialViewId={sp.view ?? null} initialRecordId={sp.record && db.records.some((x) => x.id === sp.record) ? sp.record : null} />
-      <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Card><CardHeader title="Discussion" /><div className="px-5 pb-5"><CommentsPanel resourceId={id} comments={ctx.comments} canComment={r.level >= 2} userId={u.id} canResolveAll={r.level >= 3} /></div></Card>
         <Card><CardHeader title="Recent activity" /><div className="px-2 pb-3"><ActivityFeed items={ctx.activity} tz={u.timezone} /></div></Card>
       </div>

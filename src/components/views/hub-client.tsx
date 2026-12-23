@@ -19,7 +19,7 @@ export function NewRequestButton({ myGroups, allGroups, openInitially, defaultTa
       trigger={<button className={btn('primary', 'sm')}><Plus className="h-4 w-4" />New request</button>}>
       <ActionForm action={createRequest} className="space-y-4">
         <Field label="What do you need?" required><Input name="title" required autoFocus placeholder="e.g. Review of our interview guide by WG3" /></Field>
-        <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_2fr]">
           <Field label="Asking on behalf of"><Select name="requesting_group_id" value={from} onChange={(e) => { setFrom(e.target.value); setTargets((t) => t.filter((x) => x !== e.target.value)); }}>
             {myGroups.map((g) => <option key={g.id} value={g.id}>{g.code} · {g.name}</option>)}</Select></Field>
           <Field label="Ask" hint="Pick one or more groups.">
@@ -39,7 +39,7 @@ export function NewRequestButton({ myGroups, allGroups, openInitially, defaultTa
         </div>
         <Field label="Context" hint="What you are working on and why their help matters."><Textarea name="description" className="min-h-20" /></Field>
         <Field label="Expected contribution" hint="Be concrete: what, in which form, how much effort."><Textarea name="expected_contribution" className="min-h-16" placeholder="e.g. Two people to comment on the draft guide (about 2 hours each)" /></Field>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field label="Kind of help"><Select name="request_type" defaultValue="input">{Object.entries(REQUEST_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
           <Field label="Priority"><Select name="priority" defaultValue="normal"><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></Select></Field>
           <Field label="Needed by"><Input type="date" name="due_date" /></Field>

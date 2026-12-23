@@ -99,7 +99,7 @@ export function NewRoleButton() {
 
 export function RoleCards({ roles, editable }: { roles: Role[]; editable: boolean }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {roles.map((r) => (
         <div key={r.id} className="rounded-xl border border-line bg-surface p-4">
           <div className="flex items-center gap-2"><span className="font-medium text-ink">{r.name}</span>{r.isSystem && <Tip content="Built-in role: it can be edited but not deleted."><Lock className="h-3.5 w-3.5 text-muted" /></Tip>}

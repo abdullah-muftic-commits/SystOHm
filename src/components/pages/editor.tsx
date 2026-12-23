@@ -210,7 +210,7 @@ export function PageEditor({ pageId, version: v0, initial, hasDraft, draftNote, 
   return (
     <div className="-mt-2">
       {/* Toolbar */}
-      <div className="sticky top-14 z-30 -mx-2 mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface/90 px-3 py-2 shadow-soft backdrop-blur lg:top-16">
+      <div className="sticky top-16 z-30 -mx-2 mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface/90 px-3 py-2 shadow-soft backdrop-blur lg:top-16">
         <Link href={`/pages/${pageId}`} className={btn('ghost', 'sm')} onClick={async (e) => { if (savedNo.current !== changeNo.current) { e.preventDefault(); await flush(); router.push(`/pages/${pageId}`); } }}>
           <ArrowLeft className="h-4 w-4" />Done</Link>
         <span className="mx-1 h-5 w-px bg-line" />
@@ -225,7 +225,7 @@ export function PageEditor({ pageId, version: v0, initial, hasDraft, draftNote, 
         <button type="button" className={cn(btn('ghost', 'icon-sm'), 'hidden lg:inline-flex')} onClick={() => setPanelOpen((o) => !o)} aria-label={panelOpen ? 'Hide settings panel' : 'Show settings panel'}>{panelOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}</button>
       </div>
       {helpOpen && (
-        <div className="mb-4 grid gap-x-8 gap-y-1 rounded-2xl border border-line bg-surface-2/60 p-4 text-xs text-ink-2 animate-fade-in sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mb-4 grid grid-cols-1 gap-x-8 gap-y-1 rounded-2xl border border-line bg-surface-2/60 p-4 text-xs text-ink-2 animate-fade-in sm:grid-cols-2 lg:grid-cols-3">
           {[['/', 'Insert a block'], ['↑ ↓', 'Select previous / next block'], ['Alt + ↑ ↓', 'Move the selected block'], ['Alt + ← →', 'Make it narrower / wider'], ['Ctrl + D', 'Duplicate'], ['Delete', 'Remove the selected block'], ['Ctrl + Z / Ctrl + Shift + Z', 'Undo / redo'], ['Ctrl + S', 'Save the draft now'], ['Esc', 'Leave a field / deselect']].map(([k, l]) => (
             <div key={k} className="flex justify-between gap-3"><kbd className="rounded border border-line bg-surface px-1.5 font-mono">{k}</kbd><span>{l}</span></div>))}
         </div>
@@ -304,7 +304,7 @@ export function PageEditor({ pageId, version: v0, initial, hasDraft, draftNote, 
 
         {/* Settings panel */}
         {panelOpen && (
-          <aside className="sticky top-32 hidden max-h-[calc(100vh-9rem)] w-80 shrink-0 overflow-y-auto rounded-2xl border border-line bg-surface shadow-soft animate-fade-in lg:block" aria-label="Settings">
+          <aside className="sticky top-36 hidden max-h-[calc(100vh-9rem)] w-80 shrink-0 overflow-y-auto rounded-2xl border border-line bg-surface shadow-soft animate-fade-in lg:block" aria-label="Settings">
             <div role="tablist" className="flex border-b border-line p-1">
               {(['page', 'block'] as const).map((t) => (
                 <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)} disabled={t === 'block' && !selected}
@@ -364,7 +364,7 @@ function Palette({ onPick, onClose }: { onPick: (t: BlockType) => void; onClose:
             return (
               <div key={g} className="mb-1">
                 <div className="px-2 pb-1 pt-2 text-[11px] font-medium text-muted">{g}</div>
-                <div className="grid gap-1 sm:grid-cols-2">{list.map((t) => {
+                <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">{list.map((t) => {
                   const Icon = ICONS[t]; const active = items[i] === t;
                   return (
                     <button key={t} type="button" onClick={() => onPick(t)} onMouseEnter={() => setI(items.indexOf(t))}

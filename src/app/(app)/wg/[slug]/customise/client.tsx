@@ -13,7 +13,7 @@ const SECTION_LABELS: [string, string, string][] = [
   ['meetings', 'Meetings', 'Calendar, agendas, minutes'], ['deliverables', 'Deliverables', 'Work plan items'], ['decisions', 'Decisions', 'Decision register'],
   ['members', 'Members', 'Who is in the group'], ['activity', 'Activity', 'Recent changes'],
 ];
-const SWATCHES = ['#C8643B', '#B98A23', '#5E8C4A', '#2F6B5E', '#3F6E8C', '#7A5A9A', '#B4536B', '#8A6A4F'];
+const SWATCHES = ['#D9482B', '#E5A220', '#23795A', '#148294', '#1F4E8C', '#5B4BA6', '#C93F7E', '#8A6A4F'];
 
 export function WorkspaceForm({ groupId, v, admin }: { groupId: string; admin: boolean;
   v: { name: string; code: string; description: string | null; objectives: string | null; color: string; hidden: string[]; welcome: string | null; defaultVisibility: string } }) {
@@ -22,7 +22,7 @@ export function WorkspaceForm({ groupId, v, admin }: { groupId: string; admin: b
   return (
     <ActionForm action={saveWorkspace.bind(null, groupId)} className="space-y-6">
       {admin && (
-        <div className="grid gap-3 sm:grid-cols-[8rem_1fr]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[8rem_1fr]">
           <Field label="Code"><Input name="code" defaultValue={v.code} maxLength={12} required /></Field>
           <Field label="Name" hint="Only platform administrators can rename groups."><Input name="name" defaultValue={v.name} required /></Field>
         </div>
@@ -46,7 +46,7 @@ export function WorkspaceForm({ groupId, v, admin }: { groupId: string; admin: b
       <div>
         <div className="mb-1 text-sm font-medium text-ink">Sections</div>
         <p className="mb-3 text-xs text-muted">All groups share the same layout so members find their way everywhere. Hide sections your group does not use; content is kept and comes back when you show them again.</p>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {SECTION_LABELS.map(([k, l, d]) => {
             const on = shown.includes(k);
             return (

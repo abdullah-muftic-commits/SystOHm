@@ -30,7 +30,7 @@ export default async function GuestPage() {
     return { items, meetings, expires: acc?.guestExpiresAt ?? null };
   });
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="max-w-4xl">
       <PageHeader icon={<DoorOpen />} eyebrow="Guest access" title={`Welcome, ${u.fullName.split(' ')[0]}`} subtitle={s.pages.guestWelcome} />
       {d.expires && <Notice className="mb-5" title="Temporary access"><Clock className="mr-1 inline h-3.5 w-3.5" />Your guest access ends on <b>{fmtDateTime(d.expires, u.timezone)}</b>. After that you will no longer be able to sign in.</Notice>}
       <div className="space-y-5">

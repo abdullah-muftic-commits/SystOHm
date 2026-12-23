@@ -38,12 +38,12 @@ export function InviteDialog({ groups, roles, canRoles, canLead }: { groups: Gro
       </div>
       {mode === 'one' ? (
         <ActionForm action={inviteUser} onSuccess={() => setOpen(false)} className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Email" required><Input type="email" name="email" required autoFocus placeholder="name@institution.eu" /></Field>
             <Field label="Full name"><Input name="full_name" placeholder="Optional — they can add it themselves" /></Field>
           </div>
           {!guest && (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Working Group"><Select name="group_id" defaultValue=""><option value="">None yet</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.code} · {g.name}</option>)}</Select></Field>
               <Field label="Role in the group"><Select name="group_role" defaultValue="member"><option value="member">Member</option><option value="observer">Observer</option>{canLead && <><option value="co_leader">Co-leader</option><option value="leader">Leader</option></>}</Select></Field>
             </div>

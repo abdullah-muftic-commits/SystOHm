@@ -20,12 +20,12 @@ export default async function NewDoc({ searchParams }: { searchParams: Promise<{
   const groups = u.groups.filter((g) => g.role !== 'observer');
   const defaultGroup = sp.group && groups.some((g) => g.groupId === sp.group) ? sp.group : groups[0]?.groupId ?? '';
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="max-w-5xl">
       <PageHeader icon={<FilePlus2 />} eyebrow="Documents" title="New document" subtitle="Start from a template or a blank page. You can change sharing at any time." />
       <form action={createDocument} className="space-y-6">
         <TemplatePicker templates={templates} initial={sp.template ?? ''} />
         <Card className="space-y-4 p-6">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Title" required className="sm:col-span-2"><Input name="title" required placeholder="e.g. Scoping review protocol — draft" autoFocus /></Field>
             <Field label="Working Group" hint="The group that owns and manages the document">
               <Select name="group_id" defaultValue={defaultGroup}>

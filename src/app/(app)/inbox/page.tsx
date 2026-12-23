@@ -66,7 +66,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   for (const n of data.rows) { const b = bucket(new Date(n.updatedAt), u.timezone); groups.set(b, [...(groups.get(b) ?? []), n]); }
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="max-w-4xl">
       <InboxLive />
       <PageHeader icon={<Inbox />} eyebrow="For you" title="Inbox"
         subtitle="Everything that needs you, in one place. You only receive notifications about items you are allowed to see."
@@ -81,7 +81,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       {data.rows.length === 0 ? (
         <EmptyState icon={<Inbox />} title={filter === 'unread' ? 'You are all caught up' : 'Nothing here yet'}>
           {filter === 'unread' ? 'New mentions, assignments and requests will show up here.' : 'When someone mentions you, assigns you a task or asks your group for help, it appears here.'}
-          <div className="mt-4"><Link href="/catch-up" className="text-sm font-medium text-primary hover:underline">See what happened while you were away →</Link></div>
+          <div className="mt-4"><Link href="/catch-up" className="text-sm font-medium text-primary hover:underline">See what happened while you were away</Link></div>
         </EmptyState>
       ) : (
         <div className="space-y-6">

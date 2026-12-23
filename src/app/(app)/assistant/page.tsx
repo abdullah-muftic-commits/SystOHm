@@ -20,7 +20,7 @@ export default async function AssistantPage() {
     ? `${p.external ? 'External model' : 'Self-hosted model'}${ai.model ? ` (${ai.model})` : ''}. Items classified above “${CLASSES[classificationCeiling(ai)]}” and private conversations are never sent to it. Each request is recorded in the audit log.`
     : 'No content leaves the platform.';
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
       <PageHeader eyebrow="Optional" icon={<Bot />} title="Assistant"
         subtitle="Find what the Action already knows, and draft summaries of long discussions. Everything it writes is a draft with sources for you to check." />
       <AssistantClient enabled={status.ok} reason={status.ok ? null : status.reason} providerNote={providerNote} channels={channels} />

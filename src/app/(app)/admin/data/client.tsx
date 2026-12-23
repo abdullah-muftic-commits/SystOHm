@@ -12,12 +12,12 @@ type DS = { storage: { maxUploadMb: number; quotaGb: number; blockedExtensions: 
 export function DataSettingsForm({ v }: { v: DS }) {
   return (
     <ActionForm action={saveDataSettings} className="space-y-6">
-      <fieldset className="grid gap-3 sm:grid-cols-2"><legend className="mb-2 text-sm font-medium text-ink">Storage</legend>
+      <fieldset className="grid grid-cols-1 gap-3 sm:grid-cols-2"><legend className="mb-2 text-sm font-medium text-ink">Storage</legend>
         <Field label="Largest upload (MB)"><Input type="number" name="maxUploadMb" defaultValue={v.storage.maxUploadMb} min={1} max={2048} /></Field>
         <Field label="Total storage quota (GB)"><Input type="number" name="quotaGb" defaultValue={v.storage.quotaGb} min={1} /></Field>
         <div className="sm:col-span-2"><Field label="Blocked file extensions" hint="Comma-separated. Executable and script files are refused at upload."><Input name="blockedExtensions" defaultValue={v.storage.blockedExtensions.join(', ')} /></Field></div>
       </fieldset>
-      <fieldset className="grid gap-3 sm:grid-cols-2"><legend className="mb-2 text-sm font-medium text-ink">Retention</legend>
+      <fieldset className="grid grid-cols-1 gap-3 sm:grid-cols-2"><legend className="mb-2 text-sm font-medium text-ink">Retention</legend>
         <Field label="Keep deleted items in the bin (days)"><Input type="number" name="trashDays" defaultValue={v.retention.trashDays} min={1} /></Field>
         <Field label="Anonymise deactivated accounts after (days)"><Input type="number" name="deactivatedAccountDays" defaultValue={v.retention.deactivatedAccountDays} min={30} /></Field>
         <Field label="Keep the audit trail (years)" hint="Audit entries are never edited; only expired entries are removed."><Input type="number" name="auditYears" defaultValue={v.retention.auditYears} min={1} max={30} /></Field>
@@ -57,7 +57,7 @@ export function AiForm({ v }: { v: { enabled: boolean; provider: string; endpoin
         <p>The assistant is optional and off by default; the platform works fully without it. When on, it only reads what the asking member may read, never uses private conversations, cites its sources, and never turns a summary into a decision, minutes or a task without a person doing so. Every request is recorded in the audit log (item identifiers, never content).</p>
       </div>
       <label className="flex items-center gap-3 text-sm"><input type="checkbox" name="enabled" defaultChecked={v.enabled} className="accent-[var(--primary)]" /><span className="font-medium text-ink">Enable the assistant for members holding “Use the AI assistant”</span></label>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Provider"><Select name="provider" value={provider} onChange={(e) => { setProvider(e.target.value); if (e.target.value === 'anthropic' && (max === 'restricted' || max === 'confidential')) setMax('internal'); }}>
           <option value="none">None</option><option value="self_hosted">Self-hosted model (data stays on our infrastructure)</option><option value="anthropic">Anthropic Claude (external provider)</option></Select></Field>
         <Field label="Model" hint={external ? 'Leave empty for claude-opus-5-5.' : 'The model name your server expects.'}><Input name="model" defaultValue={v.model} placeholder={external ? 'claude-opus-5-5' : 'Model name'} /></Field>

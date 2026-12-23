@@ -1,31 +1,28 @@
 import { getSettings } from '@/lib/settings';
+import { Pattern, Mark } from '@/components/pattern';
+
+/** The Working Groups' and committee's patterns, in their default colours. */
+const WALL = [{ code: 'WG1', color: '#D9482B' }, { code: 'WG2', color: '#E5A220' }, { code: 'WG4', color: '#5B4BA6' }, { code: 'WG3', color: '#23795A' }, { code: 'MC', color: '#1F4E8C' }, { code: 'WG5', color: '#148294' }];
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const s = await getSettings();
   return (
-    <main id="main" className="relative grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden overflow-hidden bg-[#262626] text-[#DADADA] lg:flex lg:flex-col lg:justify-between p-12">
-        {/* A quiet hairline grid, like ruled archival paper. */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.05] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:48px_48px]" />
-        <div className="relative flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#A28BF6] font-display text-xl text-[#17132B]">{s.branding.logoText}</span>
-          <span className="font-display text-xl">{s.branding.platformName}</span>
-          <span className="ml-auto border border-white/25 px-1.5 py-0.5 font-mono text-[11px] tracking-[0.08em] text-white/80">CA25122</span>
+    <main id="main" className="relative grid grid-cols-1 min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+      <aside className="relative hidden overflow-hidden lg:block">
+        <div aria-hidden className="absolute inset-0 grid grid-cols-2 grid-rows-3">
+          {WALL.map((g) => <Pattern key={g.code} code={g.code} color={g.color} cols={4} rows={3} className="h-full w-full" />)}
         </div>
-        <div className="relative max-w-md animate-rise">
-          <p className="font-mono text-[11px] text-white/55">COST Action · One Health</p>
-          <p className="mt-3 font-display text-4xl leading-tight">Humans, animals and environments are connected. So is our work.</p>
-          <p className="mt-5 leading-relaxed text-white/70">The shared workspace of {s.branding.actionName}: discussions, documents, decisions and deliverables — in one calm place, for the four years of the Action and beyond.</p>
-          <ul className="mt-6 flex flex-wrap gap-1.5 text-xs" aria-label="One Health domains">
-            {[['Human health', '#C85A32'], ['Animal & wildlife health', '#C9A23A'], ['Ecosystems & environment', '#6FAF83']].map(([l, c]) => (
-              <li key={l} className="inline-flex items-center gap-1.5 rounded-sm border border-white/20 px-2 py-0.5 text-white/80"><span aria-hidden className="h-2 w-2" style={{ background: c }} />{l}</li>
-            ))}
-          </ul>
+        <div className="absolute bottom-0 left-0 max-w-[34rem] bg-[#17191F] p-10 text-white">
+          <p className="font-display text-[2.5rem] leading-[1.05]">Humans, animals and environments are connected. So is our work.</p>
+          <p className="mt-4 text-[17px] leading-relaxed text-white/80">The shared workspace of {s.branding.actionName}.</p>
+          <p className="mt-6 text-sm text-white/70">23 October 2026 to 22 October 2030. Supported by COST (European Cooperation in Science and Technology).</p>
         </div>
-        <p className="relative border-t border-white/15 pt-4 font-mono text-[11px] tabular-nums tracking-[0.02em] text-white/55">2026-10-23 – 2030-10-22 · Supported by COST (European Cooperation in Science and Technology)</p>
       </aside>
       <section className="paper flex items-center justify-center px-5 py-10">
-        <div className="w-full max-w-[420px] animate-rise">{children}</div>
+        <div className="w-full max-w-[420px]">
+          <div className="mb-10 flex items-center gap-3 text-xl font-bold tracking-tight">{s.branding.logoDataUrl ? <img src={s.branding.logoDataUrl} alt="" className="h-9 w-9 object-cover" /> : <Mark className="h-9 w-9" />}{s.branding.platformName}</div>
+          {children}
+        </div>
       </section>
     </main>
   );

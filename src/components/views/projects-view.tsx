@@ -23,7 +23,7 @@ export async function ProjectsView({ u, groupId, sp }: { u: CurrentUser; groupId
     <div className="space-y-4">
       {groups.length > 0 && <div className="flex justify-end"><NewProjectButton groups={groups} allGroups={u.groups.map((g) => ({ id: g.groupId, code: g.code, name: g.name }))} defaultGroup={groupId ?? null} openInitially={sp.new === '1'} /></div>}
       {rows.length === 0 ? <EmptyState icon={<FolderKanban />} title="No projects yet">Projects bring together a small team, its tasks and its documents — including temporary teams across Working Groups.</EmptyState> : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((p, i) => (
             <Link key={p.id} href={`/projects/${p.id}`} className="animate-rise">
               <Card hover className="flex h-full flex-col p-5">
@@ -35,7 +35,7 @@ export async function ProjectsView({ u, groupId, sp }: { u: CurrentUser; groupId
                 {p.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{p.description}</p>}
                 <div className="mt-auto pt-4">
                   <div className="mb-1 flex justify-between text-xs text-muted"><span>{p.done}/{p.total} tasks done</span><span>{p.endsOn ? `ends ${fmtDay(p.endsOn)}` : ''}</span></div>
-                  <Progress value={p.total ? (p.done / p.total) * 100 : 0} tone="accent" />
+                  <Progress value={p.total ? (p.done / p.total) * 100 : 0} />
                   <div className="mt-3 flex items-center gap-2 text-xs text-muted"><AvatarStack people={p.members} size={22} /><span className="truncate"><Users className="mr-1 inline h-3 w-3" />Lead: {p.leadName ?? '—'}</span></div>
                 </div>
               </Card>

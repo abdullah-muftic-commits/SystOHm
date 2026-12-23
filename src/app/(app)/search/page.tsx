@@ -29,9 +29,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const qs = (o: Record<string, string | undefined>) => { const p = new URLSearchParams(); for (const [k, v] of Object.entries({ q: sp.q, kind: sp.kind, group: sp.group, from: sp.from, to: sp.to, ...o })) if (v && v !== 'all') p.set(k, v); return `/search?${p}`; };
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="max-w-5xl">
       <PageHeader icon={<SearchIcon />} eyebrow="Find anything" title="Search" subtitle={<>Documents, files, tasks, meetings, decisions, messages and people. Tip: press <Kbd>Ctrl</Kbd> <Kbd>K</Kbd> anywhere for quick search.</>} />
-      <form role="search" className="mb-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
+      <form role="search" className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
         {kind !== 'all' && <input type="hidden" name="kind" value={kind} />}
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />

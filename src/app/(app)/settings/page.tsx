@@ -41,11 +41,11 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       {tab === 'profile' && (
         <ActionForm action={updateProfile} className="space-y-6">
           <Card className="p-6">
-            <div className="grid gap-4 sm:grid-cols-[120px_1fr]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[120px_1fr]">
               <Field label="Title"><Input name="academic_title" defaultValue={p.academicTitle ?? ''} placeholder="Dr., Prof." /></Field>
               <Field label="Full name" required><Input name="full_name" defaultValue={p.fullName} required /></Field>
             </div>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Institution"><Input name="institution" defaultValue={p.institutionName ?? ''} /></Field>
               <Field label="Country"><Input name="country" defaultValue={p.country ?? ''} /></Field>
               <Field label="Academic discipline"><Input name="discipline" defaultValue={p.discipline ?? ''} placeholder="e.g. Veterinary epidemiology" /></Field>
@@ -98,7 +98,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
             </div>
             <div>
               <h3 className="text-sm font-medium">Notify me about</h3>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {[['mention', 'Mentions of me'], ['task_assigned', 'Tasks assigned to me'], ['task_due', 'Approaching deadlines'], ['review_request', 'Review requests'], ['announcement', 'Announcements'],
                   ['collab_request', 'Collaboration requests'], ['meeting', 'Meeting invitations and reminders'], ['comment', 'Comments on my items'], ['decision', 'Decisions and votes'],
                   ['message', 'Replies in threads I follow'], ['dm', 'Direct messages']].map(([k, l]) => <Checkbox key={k} name={`type_${k}`} defaultChecked={types[k] ?? true} label={l} />)}
@@ -115,7 +115,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           <Card><CardHeader title="Two-step verification (optional)" subtitle="Adds a code from an authenticator app when signing in with a password or email link." />
             <div className="px-5 pb-5"><MfaSetup enabled={u.mfaEnabled} /></div></Card>
           <Card><CardHeader title="Password" subtitle="You can always sign in with an emailed link instead." />
-            <ActionForm action={changePassword} resetOnSuccess className="grid gap-3 px-5 pb-5 sm:grid-cols-3">
+            <ActionForm action={changePassword} resetOnSuccess className="grid grid-cols-1 gap-3 px-5 pb-5 sm:grid-cols-3">
               <Field label="Current password"><Input type="password" name="current" autoComplete="current-password" /></Field>
               <Field label="New password"><Input type="password" name="new" autoComplete="new-password" required /></Field>
               <Field label="Repeat new password"><Input type="password" name="confirm" autoComplete="new-password" required /></Field>

@@ -4,6 +4,7 @@ import { zenodoMetadata, depositSchema } from '@/lib/zenodo';
 import { toCsv } from '@/lib/workspace-export';
 import { classificationCeiling, aiStatus } from '@/lib/assistant';
 import { checkFormula, evalFormula, cleanValue, convertValue, type Field } from '@/lib/database-model';
+import { motifOf, patternColors } from '@/lib/pattern';
 
 describe('quiet hours', () => {
   const q = { enabled: true, start: '20:00', end: '08:00' };
@@ -72,5 +73,17 @@ describe('database model', () => {
     expect(cleanValue(fields[1], '12.5')).toBe(12.5);
     const asText = { id: 's', name: 'Status', type: 'text' } as Field;
     expect(convertValue(fields[2], asText, 'o1')).toBe('Included');
+  });
+});
+
+describe('group patterns', () => {
+  const lum = (h: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  it('gives each Working Group and committee its own motif', () => {
+    const codes = ['WG1', 'WG2', 'WG3', 'WG4', 'WG5', 'MC', 'YRI'];
+    expect(new Set(codes.map(motifOf)).size).toBe(codes.length);
+    expect(motifOf('WG1 · Lead')).toBe(motifOf('WG1'));
+  });
+  it('keeps white text readable on any colour an administrator picks', () => {
+    for (const c of ['#D9482B', '#E5A220', '#148294', '#FFFFFF', '#FFFF00', '#000000']) expect(1.05 / (lum(patternColors(c).shade) + 0.05)).toBeGreaterThanOrEqual(7);
   });
 });

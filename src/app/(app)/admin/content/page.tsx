@@ -13,7 +13,7 @@ export default async function AdminContent() {
   return (
     <div className="space-y-6">
       <h1 className="font-display text-3xl text-ink">Content &amp; workflows</h1>
-      <div className="grid items-start gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
         <Card><CardHeader icon={<FolderTree className="text-accent" />} title="Repository categories" subtitle="Used to file and filter documents and files." /><div className="px-5 pb-5"><CategoriesForm items={s.repository_categories.items} /></div></Card>
         <Card><CardHeader icon={<Tags className="text-ochre" />} title="Custom metadata fields" subtitle="Extra details recorded for files and documents." /><div className="px-5 pb-5"><MetadataFieldsEditor fields={s.metadata_fields.items} /></div></Card>
         <Card><CardHeader icon={<ListChecks className="text-primary" />} title="Task statuses and priorities" /><div className="px-5 pb-5"><TaskSettingsEditor statuses={s.task_statuses.items} priorities={s.task_priorities.items} usage={usage} /></div></Card>

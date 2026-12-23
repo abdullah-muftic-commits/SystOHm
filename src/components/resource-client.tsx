@@ -129,7 +129,7 @@ function SharingForm({ id, level, visibility, memberLevel, actionLevel, ownerGro
       {manager ? (
         <>
           <Field label="Who can access">
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {VISIBILITY_OPTIONS.filter((o) => (o.value !== 'project' || hasProject) && (ownerGroup || ['private', 'action'].includes(o.value))).map((o) => (
                 <label key={o.value} className={cn('flex cursor-pointer gap-2.5 rounded-xl border p-3 transition', vis === o.value ? 'border-primary bg-primary-soft/60' : 'border-line hover:border-line-strong')}>
                   <input type="radio" name="visibility" value={o.value} checked={vis === o.value} onChange={() => setVis(o.value)} className="mt-1 accent-[var(--primary)]" />
@@ -139,7 +139,7 @@ function SharingForm({ id, level, visibility, memberLevel, actionLevel, ownerGro
             </div>
           </Field>
           {['group', 'selected_groups', 'action', 'external', 'project'].includes(vis) && (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Members of the audience can"><Select name="member_level" defaultValue={memberLevel}><option value="view">View</option><option value="comment">Comment</option><option value="edit">Edit</option></Select></Field>
               {vis === 'action' && <Field label="Everyone else in the Action can"><Select name="action_level" defaultValue={actionLevel}><option value="view">View</option><option value="comment">Comment</option><option value="edit">Edit</option></Select></Field>}
             </div>
@@ -203,7 +203,7 @@ export function DetailsDialog({ id, values, categories, metaFields }: {
       <ActionForm action={updateDetails.bind(null, id)} success="Details saved" onSuccess={() => setOpen(false)} className="space-y-3">
         <Field label="Title"><Input name="title" defaultValue={values.title} required /></Field>
         <Field label="Description"><Textarea name="description" defaultValue={values.description ?? ''} /></Field>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Category"><Select name="category" defaultValue={values.category ?? ''}><option value="">—</option>{categories.map((c) => <option key={c}>{c}</option>)}</Select></Field>
           <Field label="Tags" hint="Comma-separated"><Input name="tags" defaultValue={values.tags.join(', ')} /></Field>
           <Field label="DOI (optional)"><Input name="doi" defaultValue={values.doi ?? ''} placeholder="10.xxxx/…" /></Field>

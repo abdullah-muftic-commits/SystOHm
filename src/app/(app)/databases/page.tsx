@@ -35,7 +35,7 @@ export default async function DatabasesIndex({ searchParams }: { searchParams: P
   const VIEW_LABEL: Record<string, string> = { table: 'Table', kanban: 'Board', calendar: 'Calendar', gallery: 'Gallery', list: 'List', timeline: 'Timeline' };
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
       <PageHeader icon={<Database />} eyebrow="Databases" title="Databases"
         subtitle="Structured collections with your own fields — literature, stakeholders, events, datasets — shown as tables, boards, calendars, galleries, lists or timelines."
         actions={<NewDatabaseDialog groups={groups} defaultGroup={sp.group ?? null} templates={templates} canAction={can(u, 'platform.configure') || can(u, 'knowledge.manage')} initiallyOpen={sp.new === '1'}
@@ -45,7 +45,7 @@ export default async function DatabasesIndex({ searchParams }: { searchParams: P
           {[...sections.entries()].map(([k, s]) => (
             <section key={k}>
               <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-ink-2">{s.label}<span className="text-xs font-normal text-muted">{s.items.length} database{s.items.length === 1 ? '' : 's'}</span></h2>
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {s.items.map((d, i) => (
                   <li key={d.id} className="animate-rise">
                     <Link href={`/databases/${d.id}`} className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-4 shadow-soft transition hover:border-line-strong hover:shadow-lift">

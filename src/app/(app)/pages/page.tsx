@@ -37,7 +37,7 @@ export default async function PagesIndex({ searchParams }: { searchParams: Promi
   const customiseGroups = groups.filter((g) => canCustomise(u, g.id)).map((g) => g.id);
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
       <PageHeader icon={<LayoutTemplate />} eyebrow="Pages" title="Pages"
         subtitle="Workspace pages built from blocks: text, tables, images and live views of meetings, tasks, documents and databases. Each visitor sees only what they are allowed to see."
         actions={<NewPageDialog groups={groups} defaultGroup={sp.group ?? null} templates={templates} canAction={can(u, 'platform.configure') || can(u, 'knowledge.manage')} customiseGroups={customiseGroups} initiallyOpen={sp.new === '1'}
@@ -47,7 +47,7 @@ export default async function PagesIndex({ searchParams }: { searchParams: Promi
           {[...sections.entries()].map(([k, s]) => (
             <section key={k}>
               <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-ink-2">{s.label}<span className="text-xs font-normal text-muted">{s.items.length} page{s.items.length === 1 ? '' : 's'}</span></h2>
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {s.items.map((p, i) => (
                   <li key={p.id} className="animate-rise">
                     <Link href={`/pages/${p.id}`} className="group block h-full overflow-hidden rounded-2xl border border-line bg-surface shadow-soft transition hover:border-line-strong hover:shadow-lift">

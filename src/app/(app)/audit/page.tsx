@@ -30,7 +30,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const exportQs = new URLSearchParams(Object.entries(sp).filter(([k, v]) => v && k !== 'before' && k !== 'verify') as [string, string][]).toString();
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
       <PageHeader icon={<ScrollText />} eyebrow="Accountability" title="Audit trail"
         subtitle="An append-only record of significant actions. Entries cannot be edited or deleted by anyone using the application, and each entry is chained to the previous one by a cryptographic hash."
         actions={rows.length > 0 ? <a href={`/api/audit/export?${exportQs}`} className={btn('secondary', 'sm')}><Download className="h-4 w-4" />Export CSV</a> : undefined} />
@@ -82,7 +82,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                     {r.groupCode && <Badge className="shrink-0" >{r.groupCode}</Badge>}
                     {r.security && <Lock className="h-3.5 w-3.5 shrink-0 text-danger" aria-label="Security event" />}
                   </summary>
-                  <div className="grid gap-3 bg-surface-2/40 px-11 pb-4 pt-1 text-xs md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 bg-surface-2/40 px-11 pb-4 pt-1 text-xs md:grid-cols-2">
                     <div><div className="mb-1 font-medium text-muted">Before</div><Value v={r.oldValue} /></div>
                     <div><div className="mb-1 font-medium text-muted">After</div><Value v={r.newValue} /></div>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-muted md:col-span-2">
@@ -97,7 +97,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
               </li>
             ))}
           </ul>
-          {rows.length === 100 && <div className="border-t border-line p-3 text-center"><Link href={qs({ before: String(rows[rows.length - 1].id), verify: undefined })} className="text-sm font-medium text-primary hover:underline">Older entries →</Link></div>}
+          {rows.length === 100 && <div className="border-t border-line p-3 text-center"><Link href={qs({ before: String(rows[rows.length - 1].id), verify: undefined })} className="text-sm font-medium text-primary hover:underline">Older entries</Link></div>}
         </Card>
       )}
     </div>

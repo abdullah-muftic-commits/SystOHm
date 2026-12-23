@@ -64,7 +64,7 @@ export default async function PageView({ params, searchParams }: { params: Promi
       <div className={cn('relative overflow-hidden rounded-3xl', cover ? 'h-36 sm:h-44' : 'h-4')} style={cover ? { background: cover.css } : undefined}>
       </div>
       <div className="flex gap-8">
-        {tree.length > 1 && <aside className="sticky top-20 hidden w-56 shrink-0 self-start pt-6 xl:block no-print"><PageTree nodes={tree} current={id} groupSlug={data.slug} /></aside>}
+        {tree.length > 1 && <aside className="sticky top-24 hidden w-56 shrink-0 self-start pt-6 xl:block no-print"><PageTree nodes={tree} current={id} groupSlug={data.slug} /></aside>}
         <article className={cn('mx-auto w-full min-w-0 pb-16', WIDTH[d.width])}>
           <div className={cn('relative', cover ? '-mt-10 px-2 sm:px-6' : 'mt-2')}>
             {d.icon && <div className="mb-2 grid h-[4.5rem] w-[4.5rem] place-items-center rounded-2xl border border-line bg-surface text-4xl shadow-lift animate-pop" aria-hidden>{d.icon}</div>}

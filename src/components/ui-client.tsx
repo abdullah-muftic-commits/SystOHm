@@ -137,7 +137,7 @@ export function Menu({ trigger, children, align = 'end' }: { trigger: ReactNode;
     <M.Root>
       <M.Trigger asChild>{trigger}</M.Trigger>
       <M.Portal>
-        <M.Content align={align} sideOffset={6} className="z-50 min-w-[200px] rounded-sm border border-line bg-surface p-1 shadow-lift animate-pop">
+        <M.Content align={align} sideOffset={6} className="z-50 max-h-[min(80vh,var(--radix-dropdown-menu-content-available-height))] min-w-[220px] overflow-y-auto border border-line-strong bg-surface p-1.5 shadow-lift animate-pop">
           {children}
         </M.Content>
       </M.Portal>
@@ -147,7 +147,7 @@ export function Menu({ trigger, children, align = 'end' }: { trigger: ReactNode;
 export function MenuItem({ children, onSelect, danger, icon, disabled }: { children: ReactNode; onSelect?: () => void; danger?: boolean; icon?: ReactNode; disabled?: boolean }) {
   return (
     <M.Item disabled={disabled} onSelect={onSelect}
-      className={cn('flex cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm outline-none transition-colors data-[highlighted]:bg-surface-2 data-[disabled]:opacity-40 [&>svg]:h-4 [&>svg]:w-4 [&>svg]:text-muted', danger ? 'text-danger [&>svg]:text-danger' : 'text-ink')}>
+      className={cn('flex cursor-pointer items-center gap-2.5 px-2.5 py-2 text-[14.5px] outline-none transition-colors data-[highlighted]:bg-surface-2 data-[disabled]:opacity-40 [&>svg]:h-4 [&>svg]:w-4 [&>svg]:text-muted', danger ? 'text-danger [&>svg]:text-danger' : 'text-ink')}>
       {icon}{children}
     </M.Item>
   );

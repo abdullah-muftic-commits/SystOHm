@@ -63,7 +63,7 @@ export default async function AdminOverview() {
         ))}
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
         {manage && (
           <Card>
             <CardHeader icon={<UserCheck className="text-accent" />} title="Accounts awaiting approval" subtitle="People who accepted an invitation. Approve them to give access, or deactivate the account." />
@@ -94,7 +94,7 @@ export default async function AdminOverview() {
       {changes.length > 0 && (
         <Card>
           <CardHeader icon={<Clock className="text-ochre" />} title="Recent configuration changes" action={<Link href="/admin/history" className="text-xs text-primary hover:underline">All changes</Link>} />
-          <ul className="grid gap-1 px-4 pb-4 sm:grid-cols-2">{changes.map((c) => (
+          <ul className="grid grid-cols-1 gap-1 px-4 pb-4 sm:grid-cols-2">{changes.map((c) => (
             <li key={c.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm"><Badge>{c.key.replace(/_/g, ' ')}</Badge><span className="truncate text-muted">{c.by ?? 'System'} · {ago(c.changedAt)}</span></li>
           ))}</ul>
         </Card>
@@ -102,7 +102,7 @@ export default async function AdminOverview() {
 
       <section>
         <h2 className="mb-3 font-display text-xl text-ink">What you can change</h2>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {sections.map((s, i) => (
             <Link key={s.key} href={s.href} className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40 hover:bg-accent-soft/40">
               <div className="min-w-0 flex-1"><div className="font-medium text-ink">{s.label}</div><div className="text-xs text-muted">{s.hint}</div></div>

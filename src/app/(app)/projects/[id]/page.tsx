@@ -12,6 +12,7 @@ import { getSettings } from '@/lib/settings';
 import { ResourceToolbar, VisibilityBadge, LinksPanel, CommentsPanel, PeoplePicker } from '@/components/resource-client';
 import { ActivityFeed, ResourceItem } from '@/components/items';
 import { Card, CardHeader, GroupTag, Badge, Avatar, Progress, LinkButton, DefList, Field, Input, Textarea } from '@/components/ui';
+import { GroupBand } from '@/components/pattern';
 import { ActionButton, ActionForm, Dialog, SubmitButton } from '@/components/ui-client';
 import { TaskBoard, NewTaskButton } from '@/components/views/tasks-client';
 import { addProjectMembers, removeProjectMember, updateProject } from '../actions';
@@ -44,25 +45,26 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const groups = u.groups.filter((g) => g.role !== 'observer').map((g) => ({ id: g.groupId, code: g.code, name: g.name }));
   return (
     <div className="mx-auto max-w-[96rem]">
+      <GroupBand code={r.groupCode} color={r.groupColor} seed={id} />
       <nav className="mb-3 text-xs text-muted"><Link href={r.groupSlug ? `/wg/${r.groupSlug}/projects` : '/projects'} className="hover:text-ink">{r.groupCode ? `${r.groupCode} projects` : 'Projects'}</Link></nav>
       <header className="mb-6 animate-rise">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
           <GroupTag code={r.groupCode} color={r.groupColor} />{ctx.sharedCodes.map((c) => <Badge key={c}>{c}</Badge>)}
           {p.isCrossGroup && <Badge tone="accent">Intergroup project</Badge>}<VisibilityBadge visibility={r.visibility} groups={ctx.sharedCodes} />
         </div>
-        <h1 className="mt-2 flex items-center gap-3 font-display text-2xl text-ink sm:text-3xl"><FolderKanban className="h-7 w-7 text-accent" />{r.title}</h1>
+        <h1 className="mt-2 flex items-center gap-3 font-display text-2xl text-ink sm:text-3xl">{r.title}</h1>
         {r.description && <p className="mt-2 max-w-3xl text-ink-2">{r.description}</p>}
         <div className="mt-3"><ResourceToolbar id={id} href={`/projects/${id}`} title={r.title} level={r.level} canShare={r.canShare} bookmarked={ctx.bookmarked} following={ctx.following}
           pinned={r.pinned} archived={!!r.archivedAt} deleted={!!r.deletedAt} kind="project" sharing={ctx.sharing} /></div>
       </header>
-      <div className="mb-5 grid gap-4 sm:grid-cols-3">
-        <Card className="p-4"><p className="text-xs text-muted">Progress</p><p className="mt-1 font-display text-2xl text-ink">{pct}%</p><Progress value={pct} tone="accent" className="mt-2" /><p className="mt-1 text-xs text-muted">{done} of {total} tasks completed</p></Card>
+      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Card className="p-4"><p className="text-xs text-muted">Progress</p><p className="mt-1 font-display text-2xl text-ink">{pct}%</p><Progress value={pct} className="mt-2" /><p className="mt-1 text-xs text-muted">{done} of {total} tasks completed</p></Card>
         <Card className="p-4"><p className="text-xs text-muted">Timeline</p><p className="mt-1 text-sm font-medium text-ink">{p.startsOn ? fmtDay(p.startsOn) : 'No start'} → {p.endsOn ? fmtDay(p.endsOn) : 'open-ended'}</p>
           {elapsed !== null && <><Progress value={elapsed} className="mt-3" tone={elapsed > pct + 25 ? 'ochre' : 'primary'} /><p className="mt-1 text-xs text-muted">{Math.round(elapsed)}% of the time elapsed{elapsed > pct + 25 ? ' — work is behind schedule' : ''}</p></>}</Card>
         <Card className="p-4"><p className="text-xs text-muted">Team</p><p className="mt-1 text-sm font-medium text-ink">{d.members.length} people · lead {p.leadName ?? '—'}</p>
           <div className="mt-2 flex -space-x-2">{d.members.slice(0, 8).map((m) => <Avatar key={m.userId} id={m.userId} name={m.name} size={28} ring />)}</div></Card>
       </div>
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <Card className="p-4">
             <div className="mb-3 flex items-center gap-2"><ListChecks className="h-4 w-4 text-primary" /><h2 className="font-medium text-ink">Tasks</h2>
@@ -90,7 +92,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             {r.level >= 3 && <Dialog title="Edit project" trigger={<button className="mt-3 text-xs text-primary hover:underline"><CalendarRange className="mr-1 inline h-3.5 w-3.5" />Edit dates and purpose</button>}>
               <ActionForm action={updateProject.bind(null, id)} className="space-y-3">
                 <Field label="Purpose"><Textarea name="description" defaultValue={r.description ?? ''} /></Field>
-                <div className="grid gap-3 sm:grid-cols-2"><Field label="Starts"><Input type="date" name="starts_on" defaultValue={p.startsOn ?? ''} /></Field><Field label="Ends"><Input type="date" name="ends_on" defaultValue={p.endsOn ?? ''} /></Field></div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><Field label="Starts"><Input type="date" name="starts_on" defaultValue={p.startsOn ?? ''} /></Field><Field label="Ends"><Input type="date" name="ends_on" defaultValue={p.endsOn ?? ''} /></Field></div>
                 <div className="flex justify-end"><SubmitButton>Save</SubmitButton></div>
               </ActionForm>
             </Dialog>}

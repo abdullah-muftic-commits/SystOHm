@@ -16,7 +16,7 @@ export function NewProjectButton({ groups, allGroups, defaultGroup, openInitiall
       <ActionForm action={createProject} className="space-y-3">
         <Field label="Name" required><Input name="title" required autoFocus /></Field>
         <Field label="Purpose"><Textarea name="description" className="min-h-16" /></Field>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field label="Owning group"><Select name="group_id" value={group} onChange={(e) => setGroup(e.target.value)}>{groups.map((g) => <option key={g.id} value={g.id}>{g.code} · {g.name}</option>)}</Select></Field>
           <Field label="Starts"><Input type="date" name="starts_on" /></Field>
           <Field label="Ends"><Input type="date" name="ends_on" /></Field>
@@ -33,7 +33,7 @@ export function NewProjectButton({ groups, allGroups, defaultGroup, openInitiall
             <option value="action">Everyone in the Action</option>
           </Select>
         </Field>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Lead"><PeoplePicker name="lead_id" single placeholder="You, unless you choose someone" /></Field>
           <Field label="Team members"><PeoplePicker name="members" /></Field>
         </div>

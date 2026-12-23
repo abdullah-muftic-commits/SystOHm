@@ -6,6 +6,7 @@ import { ago, fmtDay, daysUntil, fmtDateTime } from '@/lib/time';
 import { TASK_STATUS, DOC_STATUS, MEETING_TYPES } from '@/lib/labels';
 import type { TaskRow, MeetingRow, ResourceListRow, ActivityRow } from '@/lib/queries';
 import { Avatar, Badge, GroupTag, AvatarStack } from './ui';
+import { Swatch } from './pattern';
 
 export const KIND_ICON: Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>> = {
   document: FileText, file: File, folder: Folder, channel: MessagesSquare, task: ListChecks, project: FolderKanban, meeting: CalendarDays,
@@ -69,8 +70,8 @@ export function MeetingItem({ m, tz }: { m: MeetingRow; tz: string }) {
   return (
     <Link href={`/meetings/${m.id}`} className="row-archival group flex items-center gap-3 rounded-sm px-3 py-2.5">
       <span className="flex w-12 shrink-0 flex-col items-center rounded-sm border border-line bg-surface py-1 text-center transition-colors duration-200 group-hover:border-primary/50">
-        <span className="font-mono text-[10px] font-medium tracking-[0.08em] text-accent">{start ? fmtDateTime(start, tz, 'MMM') : '—'}</span>
-        <span className="font-mono text-lg leading-none tabular-nums text-ink">{start ? fmtDateTime(start, tz, 'd') : '?'}</span>
+        <span className="text-[12px] font-semibold leading-4 text-accent">{start ? fmtDateTime(start, tz, 'MMM') : '—'}</span>
+        <span className="text-xl font-bold leading-6 tabular-nums text-ink">{start ? fmtDateTime(start, tz, 'd') : '?'}</span>
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium text-ink">{m.title}</span>
@@ -92,9 +93,7 @@ export function MeetingItem({ m, tz }: { m: MeetingRow; tz: string }) {
 export function ResourceItem({ r, compact }: { r: ResourceListRow; compact?: boolean }) {
   return (
     <Link href={resourceHref(r.kind, r.id)} className="row-archival group flex items-center gap-3 rounded-sm px-3 py-2.5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-line bg-surface text-muted transition-colors duration-200 group-hover:text-primary">
-        <KindIcon kind={r.kind} />
-      </span>
+      <Swatch code={r.groupCode} color={r.groupColor} size={40} seed={r.id} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           {r.pinned && <Pin className="h-3 w-3 text-accent" />}
@@ -120,7 +119,7 @@ export function ActivityFeed({ items, tz, empty = 'Nothing yet.' }: { items: Act
     <ol className="relative space-y-0.5">
       {items.map((a) => (
         <li key={a.id} className="relative flex gap-3 rounded-sm px-3 py-2 transition-colors duration-200 hover:bg-surface-2/60">
-          <span className="relative mt-0.5">
+          <span className="relative mt-0.5 self-start">
             <Avatar id={a.actorId ?? undefined} name={a.actorName} size={28} />
             <span className={cn('absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-surface', VERB_TONE[a.verb] ?? 'bg-muted')} />
           </span>

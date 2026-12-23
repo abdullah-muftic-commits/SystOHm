@@ -62,7 +62,7 @@ export default async function ContributionsPage({ searchParams }: { searchParams
   const exportQs = new URLSearchParams({ ...(me ? {} : { person: personId }), ...(period ? { period: period.code } : {}) }).toString();
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
       <PageHeader
         eyebrow="Scientific contribution record"
         icon={<Award className="h-7 w-7 text-accent" />}
@@ -94,9 +94,9 @@ export default async function ContributionsPage({ searchParams }: { searchParams
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[15rem_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[15rem_1fr]">
         <aside className="space-y-5">
-          <nav aria-label="Contribution types" className="space-y-0.5 lg:sticky lg:top-20">
+          <nav aria-label="Contribution types" className="space-y-0.5 lg:sticky lg:top-24">
             <Link href={qs({ cat: null })} className={navCls(!cat)}><Award className="h-4 w-4" /><span className="flex-1">All types</span></Link>
             {CATEGORY_KEYS.map((k) => {
               const Icon = ICONS[k];

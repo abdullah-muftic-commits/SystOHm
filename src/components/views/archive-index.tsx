@@ -7,6 +7,7 @@ import { useToast } from '@/components/ui-client';
 import { Badge, GroupTag, btn } from '@/components/ui';
 import { DocStatus } from '@/components/items';
 import { cn, formatBytes } from '@/lib/utils';
+import { Pattern, Swatch } from '@/components/pattern';
 import { RestoreItem } from './repository-client';
 
 /** One record of the repository index, serialised for the client. Everything here was already visible to the viewer. */
@@ -63,7 +64,7 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
   return (
     <>
       <div className="overflow-hidden rounded-xl border border-line bg-surface">
-        <div aria-hidden className="eyebrow hidden grid-cols-[7.5rem_minmax(0,1fr)_14rem_7.5rem] gap-x-4 border-b border-line bg-surface-2 px-4 py-2 2xl:grid">
+        <div aria-hidden className="eyebrow hidden grid-cols-[9.5rem_minmax(0,1fr)_14rem_7.5rem] gap-x-4 border-b border-line bg-surface-2 px-4 py-2 2xl:grid">
           <span>Reference</span><span>Title</span><span>Record</span><span className="text-right">Actions</span>
         </div>
         <ul role="list" aria-label="Repository records" className="divide-y divide-line">
@@ -71,17 +72,18 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
             const fmt = formatOf(r);
             const canDownload = r.kind === 'file' && r.scan !== 'infected' && !trash;
             return (
-              <li key={r.id} className="row-archival grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 md:grid-cols-[7.5rem_minmax(0,1fr)_auto] 2xl:grid-cols-[7.5rem_minmax(0,1fr)_14rem_7.5rem]">
+              <li key={r.id} className="row-archival grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 md:grid-cols-[9.5rem_minmax(0,1fr)_auto] 2xl:grid-cols-[9.5rem_minmax(0,1fr)_14rem_7.5rem]">
                 {/* 1 · reference */}
-                <div className="hidden min-w-0 font-mono text-[11px] leading-5 text-muted md:block">
-                  <div className="truncate text-ink-2">{r.groupCode ?? 'ACTION'}</div>
-                  <div className="truncate" title="Internal reference derived from the record identifier">{refOf(r)}</div>
+                <div className="hidden min-w-0 items-center gap-3 md:flex">
+                  <Swatch code={r.groupCode} color={r.groupColor} size={44} seed={r.id} />
+                  <span className="min-w-0 text-[13px] leading-5 text-muted"><span className="block truncate font-semibold text-ink">{r.groupCode ?? 'Action'}</span>
+                    <span className="block truncate font-mono text-[11px]" title="Internal reference derived from the record identifier">{refOf(r)}</span></span>
                 </div>
                 {/* 2 · title and abstract */}
                 <div className="min-w-0">
                   <div className="flex min-w-0 items-center gap-2">
                     {r.pinned && <Pin className="h-3 w-3 shrink-0 text-accent" aria-label="Pinned" />}
-                    <Link href={r.href} className={cn('line-clamp-2 break-words text-[0.95rem] font-medium text-ink outline-none after:absolute after:inset-0 after:content-[""] focus-visible:outline-none', r.kind === 'folder' && 'font-medium')}>
+                    <Link href={r.href} className={cn('line-clamp-2 break-words text-[1.0625rem] font-semibold leading-6 text-ink outline-none after:absolute after:inset-0 after:content-[""] focus-visible:outline-none', r.kind === 'folder' && 'font-medium')}>
                       {r.title}
                     </Link>
                     <span className="shrink-0 md:hidden"><GroupTag code={r.groupCode} color={r.groupColor} /></span>
@@ -94,7 +96,7 @@ export function ArchiveIndex({ rows, trash }: { rows: IndexRow[]; trash: boolean
                     {r.versions ? <span className="font-mono">v{r.versions}</span> : null}
                     {r.kind === 'file' && (r.scan === 'clean' ? <span title="Malware scan passed"><ShieldCheck className="h-3.5 w-3.5 text-success" /></span> : r.scan === 'infected' ? <span title="Blocked by the malware scan"><ShieldAlert className="h-3.5 w-3.5 text-danger" /></span> : r.scan === 'not_scanned' ? <span title="Not scanned — no scanner configured"><ShieldQuestion className="h-3.5 w-3.5" /></span> : null)}
                     {r.shared?.length ? <span className="font-mono" title="Appears in these group repositories (same item, no copies)">↔ {r.shared.join(' · ')}</span> : null}
-                    {r.tags.slice(0, 3).map((t) => <span key={t} className="rounded-full bg-primary-soft px-1.5 text-primary">#{t}</span>)}
+                    {r.tags.slice(0, 3).map((t) => <span key={t} className="bg-surface-2 px-1.5 text-ink-2">#{t}</span>)}
                   </div>
                 </div>
                 {/* 3 · record metadata */}
@@ -139,7 +141,7 @@ function PreviewDrawer({ row, onClose }: { row: IndexRow | null; onClose: () => 
   return (
     <D.Root open={!!row} onOpenChange={(o) => { if (!o) onClose(); }}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-40 bg-[var(--overlay)] backdrop-blur-[2px] animate-fade-in" />
+        <D.Overlay className="fixed inset-0 z-40 bg-[var(--overlay)] animate-fade-in" />
         <D.Content aria-describedby={undefined} className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-line bg-surface animate-slide-in-right focus:outline-none">
           {row && cite && (
             <>
@@ -148,6 +150,7 @@ function PreviewDrawer({ row, onClose }: { row: IndexRow | null; onClose: () => 
                 <span className="font-mono text-[11px] text-muted">{formatOf(row)}</span>
                 <D.Close className="ml-auto grid h-8 w-8 place-items-center rounded-sm text-muted transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Close preview (Esc)"><X className="h-4 w-4" /></D.Close>
               </div>
+              <div className="h-24 shrink-0 overflow-hidden"><Pattern code={row.groupCode} color={row.groupColor} seed={row.id} cols={12} rows={2} className="h-full w-full" /></div>
               <div className="flex-1 overflow-y-auto px-6 py-6">
                 <D.Title className="font-display text-[1.9rem] leading-[1.15] text-ink">{row.title}</D.Title>
                 <div className="mt-3 flex flex-wrap items-center gap-2">

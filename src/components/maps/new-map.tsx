@@ -27,7 +27,7 @@ export function NewMapButton({ groups, templates, types, openInitially, defaultG
         </div>
         <Field label="Title" required><Input name="title" required autoFocus placeholder="e.g. Drivers of antimicrobial use in dairy farms" /></Field>
         <Field label="Purpose (optional)"><Textarea name="description" className="min-h-14" placeholder="What question does this map help answer?" /></Field>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field label="Kind of map"><Select name="map_type" value={type} onChange={(e) => setType(e.target.value)}>{types.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}</Select></Field>
           <Field label="Group"><Select name="group_id" defaultValue={defaultGroup ?? groups[0]?.id ?? ''}><option value="">No group (personal)</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.code} · {g.name}</option>)}</Select></Field>
           <Field label="Visible to"><Select name="visibility" defaultValue="group"><option value="group">Group members</option><option value="action">Whole Action</option><option value="private">Only me (for now)</option></Select></Field>

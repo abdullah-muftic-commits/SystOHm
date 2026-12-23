@@ -1,6 +1,6 @@
 # Administration guide
 
-Administration (sidebar → Administration) is available to people whose roles include administrative
+Administration (More → Administration) is available to people whose roles include administrative
 permissions. Every change is recorded in the audit log and in Change history, where earlier values can be
 restored.
 
@@ -8,9 +8,9 @@ restored.
 | --- | --- |
 | Overview | Health: storage, failed background jobs, email delivery, last worker run, accounts awaiting approval, audit-chain verification. |
 | People & invitations | Invite one person or a CSV list; approve, suspend, deactivate and reactivate accounts; set guest expiry; assign roles; see who uses two-factor authentication. |
-| Working Groups | Create, rename, recolour, archive groups; appoint leaders and co-leaders; coordinator access per group (read-only or full, with or without internal channels). |
+| Working Groups | Create, rename, recolour, archive groups (each group's pattern follows from its code, in the colour you choose); appoint leaders and co-leaders; coordinator access per group (read-only or full, with or without internal channels). |
 | Roles & permissions | Permission matrix for Action-wide and group roles; custom roles. System roles keep their safety limits (for example, Super Administrator never includes confidential content access). |
-| Appearance & navigation | Platform name, colours, logo, **typeface** (Inter by default, plus Newsreader & Source Sans, IBM Plex, Source and Newsreader & Jakarta), order within the main sidebar and More tools, modules on/off, home-page widgets. |
+| Appearance & navigation | Platform name, colours, logo, **typeface** (Schibsted Grotesk by default, plus Inter, Newsreader & Source Sans, IBM Plex, Source and Newsreader & Jakarta), order within the top bar and the More menu, modules on/off, home-page widgets. |
 | Content & workflows | Repository categories, metadata fields, task statuses and priorities, document review workflow, privacy notice, help texts. |
 | Email & notifications | Email templates with placeholders; outbox of captured or sent emails. |
 | Data & privacy | Storage quota and upload limits, retention periods, registration rules, read-only archival mode, workspace export, Zenodo deposits, the optional assistant, privacy requests. |

@@ -37,7 +37,7 @@ export function DepositForm({ resourceId, depositId, initial, licences, uploadTy
       description="This prepares the record only. Nothing is published until someone reviews the draft on Zenodo and publishes it there.">
       <div className="space-y-4">
         <Field label="Title" required><Input value={m.title} onChange={(e) => set('title', e.target.value)} maxLength={500} /></Field>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field label="Type"><Select value={m.uploadType} onChange={(e) => set('uploadType', e.target.value)}>{uploadTypes.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Field>
           <Field label="Licence"><Select value={m.licence} onChange={(e) => set('licence', e.target.value)}>{licences.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Field>
           <Field label="Publication date"><Input type="date" value={m.publicationDate} onChange={(e) => set('publicationDate', e.target.value)} /></Field>

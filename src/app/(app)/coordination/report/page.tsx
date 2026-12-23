@@ -40,7 +40,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
   const f = (x: Date) => x.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="max-w-5xl">
       <nav className="no-print mb-3 text-xs text-muted"><Link href="/coordination" className="hover:text-ink">Coordination centre</Link></nav>
       <PageHeader eyebrow="Coordination report" icon={<FileBarChart className="h-7 w-7 text-accent" />} title={range.label}
         subtitle={<>COST Action CA25122 (SystOHm) · {f(range.from)} – {f(new Date(range.to.getTime() - DAY))} · prepared {fmtDateTime(new Date(), u.timezone)} by {u.name}</>}
@@ -86,7 +86,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
                 <span><strong className="text-ink">{g.requestsOpened}</strong> requests opened</span>
               </span>
             </div>
-            <div className="grid gap-x-6 gap-y-4 p-5 text-sm sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-5 text-sm sm:grid-cols-2">
               <Block title="Completed tasks" empty="None in this period">{g.tasksCompleted.map((t) => <li key={t.id}><Link href={`/tasks/${t.id}`} className="hover:text-primary">{t.title}</Link></li>)}</Block>
               <Block title="Meetings" empty="None in this period">{g.meetings.map((m) => <li key={m.id}><Link href={`/meetings/${m.id}`} className="hover:text-primary">{m.title}</Link> <span className="text-xs text-muted">· {fmtDateTime(m.startsAt, u.timezone, 'd MMM')}{m.status === 'cancelled' ? ' · cancelled' : ''}</span></li>)}</Block>
               <Block title="Decisions" empty="None in this period">{g.decisions.map((x) => <li key={x.id}><Link href={`/decisions/${x.id}`} className="hover:text-primary">{x.title}</Link> <Badge tone={x.status === 'approved' ? 'success' : 'ochre'}>{x.status}</Badge></li>)}</Block>
@@ -97,7 +97,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
                   <ul className="space-y-2">{g.deliverables.map((x) => (
                     <li key={x.id} className="grid grid-cols-[1fr_9rem] items-center gap-3">
                       <span><Link href={`/deliverables/${x.id}`} className="hover:text-primary">{x.code} · {x.title}</Link><span className="block text-xs text-muted">{x.due ? `Due ${new Date(x.due).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : 'No due date'} · {x.progress?.basis ?? ''}</span></span>
-                      <span className="flex items-center gap-2"><Progress value={x.progress?.percent ?? 0} tone="accent" className="flex-1" /><span className="w-9 text-right text-xs tabular-nums text-muted">{x.progress?.percent ?? 0}%</span></span>
+                      <span className="flex items-center gap-2"><Progress value={x.progress?.percent ?? 0} className="flex-1" /><span className="w-9 text-right text-xs tabular-nums text-muted">{x.progress?.percent ?? 0}%</span></span>
                     </li>
                   ))}</ul>
                 </div>
@@ -107,7 +107,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="print-break">
           <h2 className="mb-3 font-display text-xl text-ink">Issues to follow up</h2>
           <Card>

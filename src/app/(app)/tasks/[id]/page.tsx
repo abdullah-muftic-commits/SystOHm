@@ -9,6 +9,7 @@ import { getSettings } from '@/lib/settings';
 import { ResourceToolbar, VisibilityBadge, LinksPanel, CommentsPanel } from '@/components/resource-client';
 import { ActivityFeed, KindIcon } from '@/components/items';
 import { Card, CardHeader, GroupTag, Badge } from '@/components/ui';
+import { GroupBand } from '@/components/pattern';
 import { resourceHref } from '@/lib/utils';
 import { ago } from '@/lib/time';
 import { TaskEditor, Checklist, Dependencies } from './task-client';
@@ -49,7 +50,8 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   const status = settings.task_statuses.items.find((s) => s.key === t.taskStatus);
   const canEdit = r.level >= 3;
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
+      <GroupBand code={r.groupCode} color={r.groupColor} seed={id} />
       <nav className="mb-3 flex items-center gap-1 text-xs text-muted">
         <Link href={r.groupSlug ? `/wg/${r.groupSlug}/tasks` : '/tasks'} className="hover:text-ink">{r.groupCode ? `${r.groupCode} tasks` : 'Tasks'}</Link>
         {t.parentTaskId && <><ChevronRight className="h-3 w-3" /><Link href={`/tasks/${t.parentTaskId}`} className="hover:text-ink">{t.parentTitle}</Link></>}
@@ -57,7 +59,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
       <header className="mb-6 animate-rise">
         <div className="flex items-start gap-3">
           <span className="mt-2"><TaskStatusDot id={id} status={t.taskStatus} color={status?.color ?? '#999'} canEdit={canEdit} /></span>
-          <h1 className={`font-display text-2xl font-medium leading-tight sm:text-3xl ${t.taskStatus === 'completed' ? 'text-muted line-through decoration-2' : 'text-ink'}`}>{r.title}</h1>
+          <h1 className={`font-display text-2xl leading-tight sm:text-3xl ${t.taskStatus === 'completed' ? 'text-muted line-through decoration-2' : 'text-ink'}`}>{r.title}</h1>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
           <GroupTag code={r.groupCode} color={r.groupColor} />
@@ -69,7 +71,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         <div className="mt-3"><ResourceToolbar id={id} href={`/tasks/${id}`} title={r.title} level={r.level} canShare={r.canShare} bookmarked={ctx.bookmarked} following={ctx.following}
           pinned={r.pinned} archived={!!r.archivedAt} deleted={!!r.deletedAt} kind="task" sharing={ctx.sharing} /></div>
       </header>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <TaskEditor id={id} canEdit={canEdit} description={r.description} statuses={settings.task_statuses.items} priorities={settings.task_priorities.items}
             values={{ status: t.taskStatus, priority: t.priority, start: t.startDate, due: t.dueDate, recurrence: t.recurrence, responsible: t.responsibleId ? { id: t.responsibleId, name: t.responsibleName ?? '' } : null,

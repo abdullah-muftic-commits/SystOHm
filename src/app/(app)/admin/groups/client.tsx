@@ -8,7 +8,7 @@ import { Field, Input, Select, Textarea, btn } from '@/components/ui';
 import { saveGroup, setGroupArchived, reorderGroups } from '../actions';
 import { cn } from '@/lib/utils';
 
-const SWATCHES = ['#C8643B', '#B98A23', '#5E8C4A', '#2F6B5E', '#3F6E8C', '#7A5A9A', '#B4536B', '#8A6A4F'];
+const SWATCHES = ['#D9482B', '#E5A220', '#23795A', '#148294', '#1F4E8C', '#5B4BA6', '#C93F7E', '#8A6A4F'];
 export type AdminGroup = { id: string; slug: string; code: string; name: string; kind: string; color: string; description: string | null; objectives: string | null; archivedAt: string | null; members: number; leaders: string[] };
 
 function GroupForm({ g, onDone }: { g?: AdminGroup; onDone: () => void }) {
@@ -21,8 +21,8 @@ function GroupForm({ g, onDone }: { g?: AdminGroup; onDone: () => void }) {
         <span className="rounded-md px-2 py-1 text-xs font-medium text-white transition-colors" style={{ background: color }}>{code || 'CODE'}</span>
         <span className="truncate text-sm font-medium text-ink">{name || 'Group name'}</span><span className="ml-auto text-xs text-muted">Preview</span>
       </div>
-      <div className="grid gap-3 sm:grid-cols-[8rem_1fr_10rem]">
-        <Field label="Code" required><Input name="code" value={code} onChange={(e) => setCode(e.target.value)} maxLength={12} required placeholder="WG5" /></Field>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[8rem_1fr_10rem]">
+        <Field label="Code" required><Input name="code" value={code} onChange={(e) => setCode(e.target.value)} maxLength={12} required placeholder="WG6" /></Field>
         <Field label="Name" required><Input name="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={200} /></Field>
         <Field label="Kind"><Select name="kind" defaultValue={g?.kind ?? 'wg'}><option value="wg">Working Group</option><option value="committee">Committee</option><option value="network">Network / community</option></Select></Field>
       </div>
