@@ -5,8 +5,8 @@ Not for real data: the database, files and settings live inside the codespace.
 
 ## Start a demo
 
-1. [Open the redesigned demo](https://codespaces.new/abdullah-muftic-commits/SystOHm/tree/codex/workspace-redesign)
-   and choose **Create codespace** on `codex/workspace-redesign`.
+1. [Open the demo](https://codespaces.new/abdullah-muftic-commits/SystOHm/tree/main?quickstart=1)
+   and choose **Create codespace**, or **Resume** if you already have one.
 2. Wait for “SystOHm Connect is running”. The first launch installs dependencies, loads the
    fictional data and builds the app. It can take several minutes.
 3. In **Ports**, open **3000** in your browser. Sign in as `wg1.leader@demo.systohm.example`
@@ -20,7 +20,7 @@ Save any local changes first. In the Codespace terminal, run these commands once
 
 ```bash
 git fetch origin
-git switch codex/workspace-redesign
+git switch main
 git pull --ff-only
 ```
 
@@ -31,7 +31,9 @@ without rebuilding the container, run `npm run demo`.
 ## Every time after that
 
 Reopen it from [your Codespaces](https://github.com/codespaces). The app starts automatically
-with your saved data. Reconnecting checks the web app, live editing and worker. Healthy services
+with your saved data. The `app.github.dev` address only works while the codespace is running: if it stops
+responding, reopen the codespace first, wait for “SystOHm Connect is running”, then use it again.
+Reconnecting checks the web app, live editing and worker. Healthy services
 keep running. A manual stop lasts until you run `npm run demo` or restart the Codespace.
 
 ## Share the demo

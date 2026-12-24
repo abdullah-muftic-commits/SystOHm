@@ -37,7 +37,7 @@ when `DEMO_MODE` is not `true`.
 
 ## Try it in GitHub Codespaces
 
-[Open the redesigned SystOHm Connect demo in Codespaces](https://codespaces.new/abdullah-muftic-commits/SystOHm/tree/codex/workspace-redesign).
+[Open the SystOHm Connect demo in Codespaces](https://codespaces.new/abdullah-muftic-commits/SystOHm/tree/main?quickstart=1).
 Setup runs automatically. Open port **3000** and choose a fictional account on the sign-in page.
 See the [demo guide](.devcontainer/README.md) for existing Codespaces and sharing.
 
