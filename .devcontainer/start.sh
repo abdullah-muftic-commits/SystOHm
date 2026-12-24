@@ -17,9 +17,27 @@ running() {
   demo_pid web >/dev/null && demo_pid realtime >/dev/null && demo_pid worker >/dev/null
 }
 
+# The app itself listens on 3100 and 1235; front-door.cjs holds the public ports 3000 and 1234.
+front_door() {
+  curl -fs --max-time 3 -o /dev/null http://127.0.0.1:3000/__front-door &&
+    curl -fs --max-time 3 -o /dev/null http://127.0.0.1:1234/__front-door
+}
+
 ready() {
-  curl -fs --max-time 3 -o /dev/null http://127.0.0.1:3000/login &&
-    curl -fs --max-time 3 -o /dev/null http://127.0.0.1:1234/
+  curl -fs --max-time 3 -o /dev/null http://127.0.0.1:3100/login &&
+    curl -fs --max-time 3 -o /dev/null http://127.0.0.1:1235/ && front_door
+}
+
+# Open the public address the way a browser does, to notice a broken port forward.
+check_address() {
+  [ -n "${CODESPACE_NAME:-}" ] && [ -n "${GITHUB_TOKEN:-}" ] || return 0
+  local code
+  code=$(curl -s --max-time 15 -o /dev/null -w '%{http_code}' -H "X-Github-Token: $GITHUB_TOKEN" "$APP_URL/login" || true)
+  echo "$(date -u +%FT%TZ) $APP_URL/login -> $code" >> "$LOGS/address.log"
+  if [ "$code" = 502 ]; then
+    echo "  The app is running, but GitHub's port forward answers 502."
+    echo "  In Ports: right-click 3000, Stop Forwarding Port, then Add Port 3000."
+  fi
 }
 
 if [ -n "${1:-}" ] && dependencies_current && build_current && running && ready; then
@@ -28,6 +46,10 @@ if [ -n "${1:-}" ] && dependencies_current && build_current && running && ready;
 fi
 
 stop_demo
+# Normally the container runs the front door. Start it here for codespaces created before it existed.
+if ! front_door; then
+  setsid nohup node .devcontainer/front-door.cjs > "$LOGS/front-door.log" 2>&1 </dev/null 9>&- &
+fi
 bash .devcontainer/setup.sh
 load_demo_env
 
@@ -38,8 +60,8 @@ launch() {
   setsid nohup npm "$@" > "$LOGS/$service.log" 2>&1 </dev/null 9>&- &
   echo "$!" > "$LOGS/$service.pid"
 }
-launch web start
-launch realtime run realtime
+launch web exec -- next start -p 3100
+REALTIME_PORT=1235 launch realtime run realtime
 launch worker run worker
 
 for i in {1..60}; do
@@ -57,6 +79,7 @@ for i in {1..60}; do
   Logs: $LOGS/   Restart: npm run demo   Stop: npm run demo:stop
 
 MSG
+    check_address
     exit 0
   fi
 done

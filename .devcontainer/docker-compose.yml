@@ -5,7 +5,9 @@ services:
     image: mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm
     volumes:
       - ../..:/workspaces:cached
-    command: sleep infinity
+    # Answers on ports 3000 and 1234 from the first second, before GitHub opens its port forwards
+    # (see front-door.cjs). The loop keeps the container alive and restarts the front door if it stops.
+    command: ["bash", "-c", "while true; do node /workspaces/*/.devcontainer/front-door.cjs; sleep 2; done"]
     network_mode: service:db
     depends_on:
       db:

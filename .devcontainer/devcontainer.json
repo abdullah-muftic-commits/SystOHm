@@ -10,8 +10,8 @@
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  // No "forwardPorts": Codespaces opens those before the app listens, and with network_mode: service:db
-  // that early forward can stay dead (HTTP 502). Ports are forwarded when the services start instead.
+  // front-door.cjs listens on both ports before Codespaces forwards them.
+  "forwardPorts": [3000, 1234],
   "portsAttributes": {
     "3000": { "label": "SystOHm web app", "onAutoForward": "notify" },
     "1234": { "label": "Live editing (realtime)", "onAutoForward": "silent" }

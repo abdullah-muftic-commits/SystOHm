@@ -30,9 +30,9 @@ without rebuilding the container, run `npm run demo`.
 
 ## If the page shows HTTP ERROR 502
 
-The app is running but GitHub's port forward is stuck. In **Ports**, right-click **3000** and choose
-**Stop Forwarding Port**, then **Add Port**, type `3000` and press Enter. Do the same for `1234`.
-Codespaces created before this was fixed need **Codespaces: Rebuild Container** once to stop it returning.
+GitHub's port forward is stuck. In **Ports**, right-click **3000** and choose **Stop Forwarding Port**,
+then **Add Port**, type `3000` and press Enter. Do the same for `1234`. To stop it returning, a codespace
+created before `front-door.cjs` existed needs `git pull` and **Codespaces: Rebuild Container** once.
 
 ## Every time after that
 
@@ -58,12 +58,13 @@ back to **Private** when finished.
 | `npm run demo:stop` | Stop the app (the database keeps running). |
 | `npm run demo:reset` | Delete all demo data, load fresh demo data and restart. |
 
-Logs: `.devcontainer/logs/` (`web.log`, `realtime.log`, `worker.log`, `build.log`).
+Logs: `.devcontainer/logs/` (`web.log`, `realtime.log`, `worker.log`, `build.log`, `address.log`).
 
 ## Good to know
 
 - The codespace stops after 30 minutes without use (Settings → Codespaces → Default idle timeout).
   Stop it yourself from <https://github.com/codespaces> to save your free monthly hours.
 - Deleting the codespace deletes the demo data. A new codespace sets everything up again.
-- To work on the code with instant reloads instead: `npm run demo:stop`, then `npm run dev`,
-  `npm run realtime` and `npm run worker` in three terminals.
+- To work on the code with instant reloads instead: `npm run demo:stop`, then `npm run dev -- -p 3100`,
+  `REALTIME_PORT=1235 npm run realtime` and `npm run worker` in three terminals. The browser still uses
+  port 3000: `front-door.cjs` holds 3000 and 1234 and passes connections on to 3100 and 1235.
