@@ -10,12 +10,13 @@
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  "forwardPorts": [3000, 1234],
+  // No "forwardPorts": Codespaces opens those before the app listens, and with network_mode: service:db
+  // that early forward can stay dead (HTTP 502). Ports are forwarded when the services start instead.
   "portsAttributes": {
     "3000": { "label": "SystOHm web app", "onAutoForward": "notify" },
     "1234": { "label": "Live editing (realtime)", "onAutoForward": "silent" }
   },
-  "otherPortsAttributes": { "onAutoForward": "silent" },
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
   "postCreateCommand": "bash .devcontainer/setup.sh",
   "postStartCommand": "bash .devcontainer/start.sh --ensure",
   "postAttachCommand": "bash .devcontainer/start.sh --attach",

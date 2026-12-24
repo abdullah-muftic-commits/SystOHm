@@ -28,6 +28,12 @@ Run **Codespaces: Rebuild Container** from the command palette to pick up the ne
 The normal rebuild keeps the database volume and workspace files. To try the app immediately
 without rebuilding the container, run `npm run demo`.
 
+## If the page shows HTTP ERROR 502
+
+The app is running but GitHub's port forward is stuck. In **Ports**, right-click **3000** and choose
+**Stop Forwarding Port**, then **Add Port**, type `3000` and press Enter. Do the same for `1234`.
+Codespaces created before this was fixed need **Codespaces: Rebuild Container** once to stop it returning.
+
 ## Every time after that
 
 Reopen it from [your Codespaces](https://github.com/codespaces). The app starts automatically
