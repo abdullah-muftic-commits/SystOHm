@@ -16,7 +16,7 @@ export default async function AdminOverview() {
   const manage = can(u, 'users.manage');
   // Aggregate figures only; read with the privileged connection after the layout's permission check.
   const [k] = await sys<{ active: number; pending: number; guests: number; guestsExpiring: number; invites: number; groups: number; bytes: number; emailQueued: number; emailFailed: number;
-    jobsFailed: number; lastJob: Date | null; requests: number; dbBytes: number; archival: boolean }[]>`
+    jobsFailed: number; lastJob: Date | null; workerSeen: Date | null; workerRunning: boolean; requests: number; dbBytes: number; archival: boolean }[]>`
     select (select count(*)::int from users where status = 'active' and not is_guest) as active,
            (select count(*)::int from users where status = 'pending_approval') as pending,
            (select count(*)::int from users where is_guest and status = 'active' and (guest_expires_at is null or guest_expires_at > now())) as guests,
@@ -28,6 +28,8 @@ export default async function AdminOverview() {
            (select count(*)::int from email_outbox where status = 'failed') as email_failed,
            (select count(*)::int from jobs where failed_at is not null and failed_at > now() - interval '7 days') as jobs_failed,
            (select max(done_at) from jobs) as last_job,
+           (select seen_at from worker_status) as worker_seen,
+           coalesce((select seen_at > now() - interval '5 minutes' from worker_status), false) as worker_running,
            (select count(*)::int from data_requests where status in ('open','in_progress')) as requests,
            pg_database_size(current_database())::float as db_bytes,
            coalesce((select (value->>'enabled')::boolean from platform_settings where key = 'archival_mode'), false) as archival`;
@@ -37,7 +39,6 @@ export default async function AdminOverview() {
   const changes = can(u, 'platform.configure') ? await sys<{ id: number; key: string; changedAt: Date; by: string | null }[]>`
     select id, key, changed_at, app.display_name(changed_by) as by from config_history order by id desc limit 6` : [];
   const sections = adminSections((p) => can(u, p)).filter((s) => s.key !== 'overview');
-  const workerQuiet = !k.lastJob || Date.now() - new Date(k.lastJob).getTime() > 3600_000;
 
   const tiles = [
     { label: 'Active members', value: k.active, icon: Users, tone: 'text-primary', href: '/admin/users' },
@@ -83,7 +84,8 @@ export default async function AdminOverview() {
         <Card>
           <CardHeader icon={<Activity className="text-primary" />} title="System health" />
           <ul className="space-y-2.5 px-5 pb-5 text-sm">
-            <Health ok={!workerQuiet} label="Background worker" detail={k.lastJob ? `last job ${ago(k.lastJob)}` : 'no jobs processed yet'} hint="Run “npm run worker”. It sends email, digests and reminders." />
+            <Health ok={k.workerRunning} label="Background worker" detail={k.workerRunning ? `running · ${k.lastJob ? `last job ${ago(k.lastJob)}` : 'no jobs yet'}` : k.workerSeen ? `not running, last seen ${ago(k.workerSeen)}` : 'not running'}
+              hint="Emails, digests and reminders wait until it runs. In the demo, run “npm run demo”; on a server, start the worker service." />
             <Health ok={k.emailFailed === 0} label="Email delivery" detail={`${k.emailQueued} queued · ${k.emailFailed} failed`} href="/admin/email#outbox" />
             <Health ok={k.jobsFailed === 0} label="Jobs" detail={`${k.jobsFailed} failed in the last 7 days`} />
             {can(u, 'security.audit_view') && <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-success" /><Link href="/audit?verify=1" className="text-primary hover:underline">Verify the audit chain</Link></li>}

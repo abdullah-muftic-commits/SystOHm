@@ -6,7 +6,7 @@ restored.
 
 | Section | What you can do |
 | --- | --- |
-| Overview | Health: storage, failed background jobs, email delivery, last worker run, accounts awaiting approval, audit-chain verification. |
+| Overview | Health: storage, failed background jobs, email delivery, whether the background worker is running, accounts awaiting approval, audit-chain verification. |
 | People & invitations | Invite one person or a CSV list; approve, suspend, deactivate and reactivate accounts; set guest expiry; assign roles; see who uses two-factor authentication. |
 | Working Groups | Create, rename, recolour, archive groups (each group's pattern follows from its code, in the colour you choose); appoint leaders and co-leaders; coordinator access per group (read-only or full, with or without internal channels). |
 | Roles & permissions | Permission matrix for Action-wide and group roles; custom roles. System roles keep their safety limits (for example, Super Administrator never includes confidential content access). |

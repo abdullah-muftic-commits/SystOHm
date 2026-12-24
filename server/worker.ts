@@ -19,6 +19,7 @@ const SCHEDULER_LOCK = 778_201;
 let stopping = false;
 let lastMinute = 0;
 let lastHour = 0;
+let lastSeen = 0;
 
 const log = (...a: unknown[]) => console.log(new Date().toISOString(), '[worker]', ...a);
 
@@ -55,6 +56,13 @@ async function step(name: string, fn: () => Promise<unknown>) {
   catch (e) { log(`${name} failed:`, (e as Error).message); }
 }
 
+/** Tells Administration → Overview that a worker is running, also when there is nothing to do. */
+async function reportAlive() {
+  if (Date.now() - lastSeen < 30_000) return;
+  await sys`insert into worker_status (seen_at) values (now()) on conflict (only_row) do update set seen_at = excluded.seen_at`;
+  lastSeen = Date.now();
+}
+
 async function periodic() {
   const now = Date.now();
   if (now - lastMinute < 60_000) return;
@@ -88,6 +96,7 @@ async function main() {
   while (!stopping) {
     let n = 0;
     try {
+      await reportAlive();
       n = await processJobs();
       await periodic();
     } catch (e) {

@@ -87,7 +87,7 @@ creates fictional demo accounts and content instead.
 | --- | --- |
 | Backups | `docker compose exec web npm run backup` daily (cron); copy `backups/` off the server. See [BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md). |
 | Updates | `git pull && docker compose up -d --build` (migrations run automatically). |
-| Health | Administration → Overview: storage, failed jobs, email delivery, last worker run, audit-chain check. |
+| Health | Administration → Overview: storage, failed jobs, email delivery, worker running, audit-chain check. |
 | Logs | `docker compose logs`; application errors never include document content. |
 | Scaling | Run more `worker` containers freely. The web app is stateless; the realtime server needs sticky sessions if you run more than one. |
 
