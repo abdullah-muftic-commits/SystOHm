@@ -25,14 +25,15 @@ git pull --ff-only
 ```
 
 Run **Codespaces: Rebuild Container** from the command palette to pick up the new startup hooks.
-The normal rebuild keeps the database volume and workspace files. To try the app immediately
+A rebuild keeps the demo data (`.devcontainer/data`) and workspace files. To try the app immediately
 without rebuilding the container, run `npm run demo`.
 
 ## If the page shows HTTP ERROR 502
 
-GitHub's port forward is stuck. In **Ports**, right-click **3000** and choose **Stop Forwarding Port**,
-then **Add Port**, type `3000` and press Enter. Do the same for `1234`. To stop it returning, a codespace
-created before `front-door.cjs` existed needs `git pull` and **Codespaces: Rebuild Container** once.
+Codespaces created before 24 December 2026 used two containers, and GitHub's port forward could not
+reach the app. Create a new codespace from the link above; it uses one container. Demo data does not
+move across. To get by in an old one: in **Ports**, right-click **3000**, choose **Stop Forwarding Port**,
+then **Add Port** and type `3000`. Do the same for `1234`.
 
 ## Every time after that
 
@@ -58,7 +59,7 @@ back to **Private** when finished.
 | `npm run demo:stop` | Stop the app (the database keeps running). |
 | `npm run demo:reset` | Delete all demo data, load fresh demo data and restart. |
 
-Logs: `.devcontainer/logs/` (`web.log`, `realtime.log`, `worker.log`, `build.log`, `address.log`).
+Logs: `.devcontainer/logs/` (`web.log`, `realtime.log`, `worker.log`, `build.log`, `db.log`, `address.log`).
 
 ## Good to know
 

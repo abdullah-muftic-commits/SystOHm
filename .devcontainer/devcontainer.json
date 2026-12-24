@@ -3,20 +3,16 @@
 // the web app (port 3000), the realtime server (port 1234) and the worker. See .devcontainer/README.md.
 {
   "name": "SystOHm Connect · Workspace demo",
-  "dockerComposeFile": "docker-compose.yml",
-  "service": "app",
-  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
-  "shutdownAction": "stopCompose",
+  "build": { "dockerfile": "Dockerfile" },
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  // front-door.cjs listens on both ports before Codespaces forwards them.
   "forwardPorts": [3000, 1234],
   "portsAttributes": {
     "3000": { "label": "SystOHm web app", "onAutoForward": "notify" },
     "1234": { "label": "Live editing (realtime)", "onAutoForward": "silent" }
   },
-  "otherPortsAttributes": { "onAutoForward": "ignore" },
+  "otherPortsAttributes": { "onAutoForward": "silent" },
   "postCreateCommand": "bash .devcontainer/setup.sh",
   "postStartCommand": "bash .devcontainer/start.sh --ensure",
   "postAttachCommand": "bash .devcontainer/start.sh --attach",

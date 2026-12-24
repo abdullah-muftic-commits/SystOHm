@@ -17,12 +17,6 @@ running() {
   demo_pid web >/dev/null && demo_pid realtime >/dev/null && demo_pid worker >/dev/null
 }
 
-# The app itself listens on 3100 and 1235; front-door.cjs holds the public ports 3000 and 1234.
-front_door() {
-  curl -fs --max-time 3 -o /dev/null http://127.0.0.1:3000/__front-door &&
-    curl -fs --max-time 3 -o /dev/null http://127.0.0.1:1234/__front-door
-}
-
 ready() {
   curl -fs --max-time 3 -o /dev/null http://127.0.0.1:3100/login &&
     curl -fs --max-time 3 -o /dev/null http://127.0.0.1:1235/ && front_door
@@ -46,10 +40,7 @@ if [ -n "${1:-}" ] && dependencies_current && build_current && running && ready;
 fi
 
 stop_demo
-# Normally the container runs the front door. Start it here for codespaces created before it existed.
-if ! front_door; then
-  setsid nohup node .devcontainer/front-door.cjs > "$LOGS/front-door.log" 2>&1 </dev/null 9>&- &
-fi
+ensure_front_door
 bash .devcontainer/setup.sh
 load_demo_env
 

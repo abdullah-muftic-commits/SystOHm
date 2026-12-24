@@ -9,5 +9,6 @@ playwright-report/
 *.tsbuildinfo
 next-env.d.ts
 .devcontainer/logs/
+.devcontainer/data/
 .env.backup-*
 .taste-skill/

@@ -18,6 +18,20 @@ load_demo_env() {
   done < .env
 }
 
+# The app itself listens on 3100 and 1235; front-door.cjs holds the public ports 3000 and 1234, so there
+# is a "starting" page while the app is installed, built or restarted.
+front_door() {
+  curl -fs --max-time 3 -o /dev/null http://127.0.0.1:3000/__front-door &&
+    curl -fs --max-time 3 -o /dev/null http://127.0.0.1:1234/__front-door
+}
+ensure_front_door() {
+  if ! front_door; then
+    setsid nohup node .devcontainer/front-door.cjs > "$LOGS/front-door.log" 2>&1 </dev/null 9>&- &
+    for _ in {1..15}; do sleep 0.3; front_door && break; done
+  fi
+  return 0
+}
+
 if [ -n "${CODESPACE_NAME:-}" ]; then
   domain="${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
   APP_URL="https://${CODESPACE_NAME}-3000.${domain}"

@@ -1,17 +1,11 @@
 /*
- * Holds the public demo ports (3000 and 1234) from the moment the container starts, and passes every
- * connection through to the app on its internal ports (3100 and 1235).
- *
- * Why: GitHub opens its port forwards when the codespace starts. If nothing answers at that moment, the
- * forward can stay dead and shows HTTP 502 even after the app is up. This process always answers, and it
- * keeps running while the app is rebuilt or restarted.
+ * Holds the public demo ports (3000 and 1234) and passes every connection through to the app on its
+ * internal ports (3100 and 1235). Until the app answers, visitors see a page that says it is starting;
+ * this process keeps running while the app is installed, built or restarted.
  *
  * Connections are passed through byte for byte, so WebSockets, streaming and headers are untouched.
  */
 const net = require('node:net');
-
-// The container starts this as root; it needs no privileges.
-if (process.getuid?.() === 0) { try { process.setgid(1000); process.setuid(1000); } catch { /* no such user: keep going */ } }
 
 const ROUTES = [[3000, 3100], [1234, 1235]];
 const PING = 'GET /__front-door ';

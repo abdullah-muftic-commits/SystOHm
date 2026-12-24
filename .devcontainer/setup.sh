@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source .devcontainer/demo.sh
 echo "== SystOHm Connect: setting up the demo =="
+ensure_front_door
 
 if [ ! -f .env ]; then
   (umask 077
@@ -30,6 +31,7 @@ if ! dependencies_current; then
   npm ci --no-audit --no-fund
   sha256sum package-lock.json > node_modules/.demo-lock-hash
 fi
+bash .devcontainer/db.sh
 node .devcontainer/db.cjs wait
 npm run db:migrate
 users=$(node .devcontainer/db.cjs users)
